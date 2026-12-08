@@ -75,7 +75,7 @@ function intro() {
 (function preload() {
   const loader = $('#loader');
   if (!loader) return intro();
-  const num = $('#loader-num'), bar = $('#loader-bar');
+  const num = $('#loader-num'), arc = $('#loader-arc');
   if (!hasGsap || reduce) { loader.remove(); return intro(); }
   lenis && lenis.stop();
   const state = { v: 0 };
@@ -91,15 +91,17 @@ function intro() {
     const goal = Math.min(target, t);
     state.v += (goal - state.v) * 0.12;
     if (goal === 1 && state.v > 0.995) state.v = 1;
-    num.textContent = String(Math.round(state.v * 100)).padStart(3, '0');
-    bar.style.transform = `scaleX(${state.v})`;
+    num.textContent = String(Math.round(state.v * 100));
+    arc.style.strokeDashoffset = String(100 - state.v * 100);
     if (state.v < 1) return requestAnimationFrame(tick);
     gsap.timeline({ onComplete: () => { loader.remove(); lenis && lenis.start(); } })
-      .to('.loader__count, .loader__top, .loader__bottom', { yPercent: -30, opacity: 0, duration: 0.7, ease: 'power3.in', stagger: 0.04 })
-      .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, '-=0.25')
+      .to('.loader__ring', { scale: 0.86, duration: 0.35, ease: 'power2.in' })
+      .to('.loader__ring, .loader__caption', { scale: 1.25, opacity: 0, duration: 0.45, ease: 'power3.in' })
+      // the white screen closes into a circle in the middle, uncovering the dark site
+      .to(loader, { clipPath: 'circle(0% at 50% 50%)', duration: 1, ease: 'expo.inOut' }, '-=0.2')
       .add(intro, '-=0.55');
   };
-  loader.style.clipPath = 'inset(0 0 0% 0)';
+  loader.style.clipPath = 'circle(150% at 50% 50%)';
   requestAnimationFrame(tick);
   setTimeout(() => { target = 1; }, 6000); // never hang on a slow asset
 })();
@@ -237,7 +239,7 @@ if (hasGsap && !reduce) {
 
   // ----- divisions: horizontal pinned scroll
   const mm = gsap.matchMedia();
-  mm.add('(min-width: 0px)', () => {
+  mm.add('(min-width: 681px)', () => {
     const trackEl = $('#div-track');
     const distance = () => Math.max(0, trackEl.scrollWidth - window.innerWidth);
     const tween = gsap.to(trackEl, {
@@ -249,12 +251,22 @@ if (hasGsap && !reduce) {
         onUpdate: (st) => { $('#div-progress').style.transform = `scaleX(${st.progress})`; },
       },
     });
+    return () => gsap.set(trackEl, { clearProps: 'transform' });
     $$('.dcard__media img').forEach((img) => {
       gsap.fromTo(img, { xPercent: -6 }, { xPercent: 6, ease: 'none', scrollTrigger: { trigger: img.closest('.dcard'), containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
     });
     $$('.dcard').forEach((card) => {
       gsap.fromTo(card, { rotateY: -14, opacity: 0.35 }, { rotateY: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left 105%', end: 'left 45%', scrub: true } });
     });
+  });
+
+  // phones: cards are swiped natively; the bar shows how far
+  mm.add('(max-width: 680px)', () => {
+    const trackEl = $('#div-track'), bar = $('#div-progress');
+    const upd = () => { const max = trackEl.scrollWidth - trackEl.clientWidth; bar.style.transform = `scaleX(${max > 0 ? 0.25 + 0.75 * trackEl.scrollLeft / max : 1})`; };
+    trackEl.addEventListener('scroll', upd, { passive: true }); upd();
+    gsap.from('.dcard', { opacity: 0, y: 40, duration: 1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: trackEl, start: 'top 85%' } });
+    return () => trackEl.removeEventListener('scroll', upd);
   });
 
   // card tilt follows the pointer
@@ -301,6 +313,15 @@ if (fine && hasGsap && !reduce) {
   });
   list.addEventListener('pointerleave', () => gsap.to(float, { opacity: 0, scale: 0.6, rotate: 0, duration: 0.4 }));
   $$('.svc__body').forEach((b) => b.addEventListener('pointerenter', () => gsap.to(float, { opacity: 0, scale: 0.6, duration: 0.3 })));
+}
+
+// ---------- Phone action bar ----------
+const actionbar = $('#actionbar');
+if (actionbar && 'IntersectionObserver' in window) {
+  let pastHero = false, atContact = false;
+  const sync = () => actionbar.classList.toggle('is-on', pastHero && !atContact);
+  new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; sync(); }, { threshold: 0.25 }).observe($('.hero'));
+  new IntersectionObserver((es) => { atContact = es.some((e) => e.isIntersecting); sync(); }, { threshold: 0.05 }).observe($('#contact'));
 }
 
 // ---------- N'Djamena clock (UTC+1, no DST) ----------
