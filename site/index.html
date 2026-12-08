@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SahelTech · Technology built for the Sahel</title>
   <meta name="description" content="SahelTech is a technology and business-services company in N'Djamena: websites and apps, business software, IT support, CCTV and security, digital payments, travel and visas.">
   <meta name="theme-color" content="#050608">
@@ -21,10 +21,17 @@
 
   <!-- Preloader -->
   <div class="loader" id="loader" aria-hidden="true">
-    <div class="loader__top mono"><span>SahelTech</span><span>12°08′N · 15°03′E</span></div>
-    <div class="loader__count"><span id="loader-num">000</span></div>
-    <div class="loader__bar"><span id="loader-bar"></span></div>
-    <div class="loader__bottom mono"><span>N'Djamena, Chad</span><span>Loading the dunes</span></div>
+    <div class="loader__ring">
+      <svg viewBox="0 0 120 120">
+        <circle class="loader__track" cx="60" cy="60" r="54"/>
+        <circle class="loader__arc" id="loader-arc" cx="60" cy="60" r="54" pathLength="100"/>
+      </svg>
+      <div class="loader__center">
+        <img src="assets/brand/mark-512.png" alt="" width="40" height="40">
+        <span class="loader__num" id="loader-num">0</span>
+      </div>
+    </div>
+    <p class="loader__caption mono">N'Djamena · 12°08′N 15°03′E</p>
   </div>
 
   <!-- Cursor -->
@@ -77,6 +84,7 @@
           <span class="line"><span>for the <em>Sahel.</em></span></span>
         </h1>
         <div class="hero__foot">
+          <p class="hero__touch mono reveal-up"><i class="hint-dot"></i> Touch &amp; hold the dunes</p>
           <p class="hero__lead reveal-up">We build and look after the technology your business runs on, from N'Djamena, for companies, organisations and people across Chad.</p>
           <div class="hero__ctas reveal-up">
             <a class="btn btn--solid magnetic" href="#contact" data-cursor="Go"><span>Discuss your project</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -282,6 +290,12 @@
       </div>
     </section>
   </main>
+
+  <!-- Phone action bar -->
+  <div class="actionbar" id="actionbar">
+    <a class="actionbar__btn" href="tel:+23565227059"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call</span></a>
+    <a class="actionbar__btn actionbar__btn--main" href="#contact"><span>Start a project</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
 
   <footer class="footer">
     <div class="wrap">
