@@ -100,7 +100,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 /* Header */
 .header { position: fixed; inset: 0 0 auto; z-index: 120; display: flex; align-items: center; justify-content: space-between; padding: calc(22px + env(safe-area-inset-top)) var(--edge) 22px; transition: transform .6s var(--ease); mix-blend-mode: normal; }
 .header.is-hidden { transform: translateY(-110%); }
-.header__logo { font-family: var(--sans); font-weight: 700; font-size: 24px; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
+.header__logo { padding: 10px 0; font-family: var(--sans); font-weight: 700; font-size: 24px; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
 .header__logo span { color: var(--accent); }
 .header__right { display: flex; align-items: center; gap: 14px; }
 .header__clock { color: var(--ink-2); display: flex; align-items: center; gap: 8px; margin-right: 10px; }
