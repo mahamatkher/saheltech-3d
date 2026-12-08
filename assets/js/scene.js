@@ -46,9 +46,9 @@ export function initDunes(canvas, { onHold } = {}) {
     uHold: { value: 0 },
     uMouse: { value: new THREE.Vector2(99, 99) },
     uMouseAmt: { value: 0 },
-    uInk: { value: new THREE.Color('#c9c7c3') },
+    uInk: { value: new THREE.Color('#1b1d22') },
     uAccent: { value: new THREE.Color('#2f6bff') },
-    uSand: { value: new THREE.Color('#d9a25b') },
+    uSand: { value: new THREE.Color('#c4802e') },
     uPixel: { value: Math.min(window.devicePixelRatio, 2) },
   };
 
@@ -106,7 +106,7 @@ export function initDunes(canvas, { onHold } = {}) {
         float side = 1.0 - smoothstep(11.0, 17.5, abs(vX));
         vec3 col = mix(uInk, uSand, vCrest*0.35*uHold);
         col = mix(col, uAccent, clamp(vGlow*1.2 + uHold*vCrest*0.7, 0.0, 1.0));
-        float a = (0.16 + 0.55*far) * near * side + vGlow*0.5;
+        float a = (0.10 + 0.42*far) * near * side + vGlow*0.55;
         gl_FragColor = vec4(col, a * (0.55 + 0.45*far));
       }
     `,
@@ -130,7 +130,6 @@ export function initDunes(canvas, { onHold } = {}) {
     uniforms,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */`
       ${NOISE}
       uniform float uWind, uTime, uHold, uPixel;
@@ -146,7 +145,7 @@ export function initDunes(canvas, { onHold } = {}) {
         gl_Position = projectionMatrix * mv;
         gl_PointSize = (1.0 + aSeed*1.6) * uPixel * (6.0 / -mv.z);
         float edge = 1.0 - smoothstep(13.0, 18.0, abs(p.x));
-        vA = (0.18 + uHold*0.55) * edge * (0.4 + aSeed*0.6);
+        vA = (0.22 + uHold*0.6) * edge * (0.4 + aSeed*0.6);
       }
     `,
     fragmentShader: /* glsl */`
