@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SahelTech · Technology built for the Sahel</title>
+  <meta name="description" content="SahelTech is a technology and business-services company in N'Djamena: websites and apps, business software, IT support, CCTV and security, digital payments, travel and visas.">
+  <meta name="theme-color" content="#050608">
+  <link rel="icon" href="assets/brand/favicon.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <meta property="og:title" content="SahelTech">
+  <meta property="og:description" content="Technology, digital and business services from N'Djamena.">
+  <meta property="og:image" content="assets/brand/og-image.jpg">
+  <link rel="preload" href="assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Preloader -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__top mono"><span>SahelTech</span><span>12°08′N · 15°03′E</span></div>
+    <div class="loader__count"><span id="loader-num">000</span></div>
+    <div class="loader__bar"><span id="loader-bar"></span></div>
+    <div class="loader__bottom mono"><span>N'Djamena, Chad</span><span>Loading the dunes</span></div>
+  </div>
+
+  <!-- Cursor -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <div class="cursor__dot"></div>
+    <div class="cursor__ring"><svg viewBox="0 0 60 60"><circle class="cursor__track" cx="30" cy="30" r="27"/><circle class="cursor__progress" id="cursor-progress" cx="30" cy="30" r="27"/></svg></div>
+    <span class="cursor__label mono" id="cursor-label"></span>
+  </div>
+
+  <!-- Header -->
+  <header class="header" id="header">
+    <a class="header__logo" href="#top" aria-label="SahelTech, back to top"><img src="assets/brand/logo-on-dark.png" alt="SahelTech" width="500" height="100"></a>
+    <div class="header__right">
+      <span class="header__clock mono" aria-label="Local time in N'Djamena"><i class="pulse"></i><span id="clock">--:--</span> NDJ</span>
+      <a class="btn btn--ghost magnetic" href="#contact" data-cursor="Write"><span>Start a project</span></a>
+      <button class="menu-btn magnetic" id="menu-btn" aria-expanded="false" aria-controls="menu"><span class="menu-btn__lines"><i></i><i></i></span><span class="menu-btn__text">Menu</span></button>
+    </div>
+  </header>
+
+  <!-- Overlay menu -->
+  <nav class="menu" id="menu" aria-label="Main" hidden>
+    <div class="menu__bg"></div>
+    <div class="menu__inner">
+      <ol class="menu__list">
+        <li><a href="#services"><span class="mono">01</span><em>Services</em></a></li>
+        <li><a href="#divisions"><span class="mono">02</span><em>Divisions</em></a></li>
+        <li><a href="#approach"><span class="mono">03</span><em>How we work</em></a></li>
+        <li><a href="#about"><span class="mono">04</span><em>About</em></a></li>
+        <li><a href="#contact"><span class="mono">05</span><em>Contact</em></a></li>
+      </ol>
+      <div class="menu__aside">
+        <p class="mono label">Reach us</p>
+        <a class="link" href="tel:+23565227059">+235 65 22 70 59</a>
+        <a class="link" href="mailto:kherou02@gmail.com">kherou02@gmail.com</a>
+        <p class="mono label">Office</p>
+        <p>N'Djamena, Chad</p>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <canvas class="hero__canvas" id="dunes" aria-hidden="true"></canvas>
+      <div class="hero__grain" aria-hidden="true"></div>
+      <div class="hero__content">
+        <p class="eyebrow mono reveal-up"><span class="star">✦</span> Technology · Digital · Travel</p>
+        <h1 class="hero__title">
+          <span class="line"><span>Technology built</span></span>
+          <span class="line"><span>for the <em>Sahel.</em></span></span>
+        </h1>
+        <div class="hero__foot">
+          <p class="hero__lead reveal-up">We build and look after the technology your business runs on, from N'Djamena, for companies, organisations and people across Chad.</p>
+          <div class="hero__ctas reveal-up">
+            <a class="btn btn--solid magnetic" href="#contact" data-cursor="Go"><span>Discuss your project</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="link mono" href="tel:+23565227059">Call +235 65 22 70 59</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero__hint mono" aria-hidden="true">
+        <span><i class="hint-dot"></i> Move across the dunes</span>
+        <span class="hero__hold">Press &amp; hold to raise the harmattan</span>
+      </div>
+      <div class="hero__scroll mono" aria-hidden="true"><span>Scroll</span><i></i></div>
+    </section>
+
+    <!-- Statement -->
+    <section class="statement section" id="about">
+      <div class="wrap">
+        <p class="eyebrow mono"><span class="star">✦</span> Who we are</p>
+        <p class="statement__text split-words">SahelTech brings software, IT support, security systems, digital payments and travel under one roof. We know the local conditions, from internet connections to the way people pay, and we build with them in mind.</p>
+        <div class="statement__grid">
+          <div class="fact"><span class="mono label">Office</span><strong>N'Djamena</strong></div>
+          <div class="fact"><span class="mono label">Divisions</span><strong>Technology, Digital, Travel</strong></div>
+          <div class="fact"><span class="mono label">Services</span><strong>Six, one contact</strong></div>
+          <div class="fact"><span class="mono label">Clients</span><strong>Businesses, organisations, individuals</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>Innovation</span><b>✦</b><span><em>Reliability</em></span><b>✦</b><span>Customer focus</span><b>✦</b><span><em>Security</em></span><b>✦</b><span>Integrity</span><b>✦</b>
+        <span>Innovation</span><b>✦</b><span><em>Reliability</em></span><b>✦</b><span>Customer focus</span><b>✦</b><span><em>Security</em></span><b>✦</b><span>Integrity</span><b>✦</b>
+      </div>
+    </div>
+
+    <!-- Services -->
+    <section class="services section" id="services">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow mono"><span class="star">✦</span> What we do</p>
+          <h2 class="h2"><span class="line"><span>Six services.</span></span><span class="line"><span><em>One</em> company.</span></span></h2>
+          <p class="section-head__note">Not sure which one you need? Describe the problem and we will point you to the right team.</p>
+        </div>
+        <ul class="svc" id="svc">
+          <li class="svc__item" data-img="assets/img/svc-web.webp">
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">01</span><span class="svc__name">Websites &amp; mobile apps</span><span class="svc__tag mono">Technology</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <div class="svc__body"><div class="svc__inner">
+              <p>We build websites and mobile apps for businesses and organisations, designed around the people who will use them and built to grow with you.</p>
+              <ul class="chips mono"><li>Company websites &amp; portals</li><li>Online shops</li><li>Android &amp; iOS apps</li></ul>
+            </div></div>
+          </li>
+          <li class="svc__item" data-img="assets/img/svc-software.webp">
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">02</span><span class="svc__name">Business software</span><span class="svc__tag mono">Technology</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <div class="svc__body"><div class="svc__inner">
+              <p>Ready-made software rarely matches the way a business really works. We build software around your processes, so it takes over repetitive tasks and gives you clear reports.</p>
+              <ul class="chips mono"><li>ERP &amp; CRM systems</li><li>Process automation</li><li>Database design</li></ul>
+            </div></div>
+          </li>
+          <li class="svc__item" data-img="assets/img/svc-support.webp">
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">03</span><span class="svc__name">IT support &amp; training</span><span class="svc__tag mono">Technology</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <div class="svc__body"><div class="svc__inner">
+              <p>We keep your computers and network working, and train your staff to use their tools with confidence.</p>
+              <ul class="chips mono"><li>Helpdesk support</li><li>Network set-up &amp; management</li><li>IT training for staff</li></ul>
+            </div></div>
+          </li>
+          <li class="svc__item" data-img="assets/img/svc-cctv.webp">
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">04</span><span class="svc__name">CCTV &amp; security</span><span class="svc__tag mono">Technology</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <div class="svc__body"><div class="svc__inner">
+              <p>We design, install and maintain camera, access-control and alarm systems for offices, shops and other premises.</p>
+              <ul class="chips mono"><li>HD surveillance cameras</li><li>Access control</li><li>Alarms &amp; alerts</li></ul>
+            </div></div>
+          </li>
+          <li class="svc__item" data-img="assets/img/svc-payments.webp">
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">05</span><span class="svc__name">Digital payments</span><span class="svc__tag mono">Digital</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <div class="svc__body"><div class="svc__inner">
+              <p>We connect your business to payment gateways and mobile money, so customers can pay you more easily and you can keep track of what comes in.</p>
+              <ul class="chips mono"><li>Payment gateway integration</li><li>Mobile money</li><li>Secure payment portals</li></ul>
+            </div></div>
+          </li>
+          <li class="svc__item" data-img="assets/img/svc-travel.webp">
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">06</span><span class="svc__name">Travel &amp; visas</span><span class="svc__tag mono">Travel</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <div class="svc__body"><div class="svc__inner">
+              <p>For work trips or personal travel, we prepare visa files and book flights and hotels, and we keep you informed at each step.</p>
+              <ul class="chips mono"><li>Visa applications</li><li>Flight &amp; hotel booking</li><li>Business travel</li></ul>
+            </div></div>
+          </li>
+        </ul>
+      </div>
+      <div class="svc-float" id="svc-float" aria-hidden="true"><img alt="" id="svc-float-img"></div>
+    </section>
+
+    <!-- Divisions: horizontal pinned scroll -->
+    <section class="divisions" id="divisions">
+      <div class="divisions__pin">
+        <div class="divisions__head wrap">
+          <p class="eyebrow mono"><span class="star">✦</span> Three divisions</p>
+          <p class="divisions__note">Every service belongs to one of them. When a project needs more than one, you still have a single contact person.</p>
+        </div>
+        <div class="divisions__track" id="div-track">
+          <article class="dcard" data-tilt>
+            <div class="dcard__media"><img src="assets/img/code-1200.webp" alt="" loading="lazy"></div>
+            <div class="dcard__body">
+              <span class="mono dcard__idx">I / III</span>
+              <h3>SahelTech <em>Technology</em></h3>
+              <p>Our engineering team: software, mobile apps, IT infrastructure and security.</p>
+              <ul class="mono"><li>Web &amp; mobile</li><li>Custom software</li><li>Security &amp; CCTV</li><li>IT support</li></ul>
+            </div>
+          </article>
+          <article class="dcard" data-tilt>
+            <div class="dcard__media"><img src="assets/img/payment-1200.webp" alt="" loading="lazy"></div>
+            <div class="dcard__body">
+              <span class="mono dcard__idx">II / III</span>
+              <h3>SahelTech <em>Digital</em></h3>
+              <p>Payments and financial technology: gateways that connect local customers to regional and international networks.</p>
+              <ul class="mono"><li>Digital payments</li><li>Mobile money</li><li>Moving paper processes online</li></ul>
+            </div>
+          </article>
+          <article class="dcard" data-tilt>
+            <div class="dcard__media"><img src="assets/img/travel-1200.webp" alt="" loading="lazy"></div>
+            <div class="dcard__body">
+              <span class="mono dcard__idx">III / III</span>
+              <h3>SahelTech <em>Travel</em></h3>
+              <p>Visas, flights and hotels for business and personal trips, with rooms confirmed before you leave.</p>
+              <ul class="mono"><li>Visa assistance</li><li>Flights</li><li>Hotels</li><li>Business travel</li></ul>
+            </div>
+          </article>
+          <div class="dcard dcard--end">
+            <p class="h2"><span>One contact,</span> <em>three teams.</em></p>
+            <a class="btn btn--ghost magnetic" href="#contact" data-cursor="Write"><span>Talk to us</span></a>
+          </div>
+        </div>
+        <div class="divisions__progress"><span id="div-progress"></span></div>
+      </div>
+    </section>
+
+    <!-- Approach -->
+    <section class="approach section" id="approach">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow mono"><span class="star">✦</span> How we work</p>
+          <h2 class="h2"><span class="line"><span>A system is only useful</span></span><span class="line"><span>if people <em>can use it.</em></span></span></h2>
+        </div>
+        <ol class="steps">
+          <li class="step"><span class="step__n mono">Step 01</span><h3>Show it early</h3><p>We show you working versions as we go, not only at the end.</p><i class="step__line"></i></li>
+          <li class="step"><span class="step__n mono">Step 02</span><h3>Build in parts</h3><p>We build in parts, so the system can be extended later.</p><i class="step__line"></i></li>
+          <li class="step"><span class="step__n mono">Step 03</span><h3>Phone first</h3><p>We design for phones first, because that is how most people will use it.</p><i class="step__line"></i></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Mission -->
+    <section class="mission section">
+      <div class="wrap mission__grid">
+        <div>
+          <p class="eyebrow mono"><span class="star">✦</span> Mission</p>
+          <p class="mission__text split-words">To deliver reliable solutions in technology, digital services, security and travel that make our clients' work simpler and help them grow.</p>
+        </div>
+        <div>
+          <p class="eyebrow mono"><span class="star">✦</span> Vision</p>
+          <p class="mission__text split-words">To become a trusted technology and business-services company in Chad and across Africa.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="contact section" id="contact">
+      <div class="wrap contact__grid">
+        <div class="contact__intro">
+          <p class="eyebrow mono"><span class="star">✦</span> Contact</p>
+          <h2 class="h2 contact__title"><span class="line"><span>Tell us what</span></span><span class="line"><span>you <em>need.</em></span></span></h2>
+          <p>The right person will get back to you, usually within 24 hours.</p>
+          <dl class="contact__dl">
+            <div><dt class="mono label">Phone</dt><dd><a class="link" href="tel:+23565227059">+235 65 22 70 59</a></dd></div>
+            <div><dt class="mono label">Email</dt><dd><a class="link" href="mailto:kherou02@gmail.com">kherou02@gmail.com</a></dd></div>
+            <div><dt class="mono label">Office</dt><dd>N'Djamena, Chad</dd></div>
+          </dl>
+        </div>
+        <form class="form" id="contact-form" novalidate data-fallback="kherou02@gmail.com">
+          <div class="field"><input id="f-name" name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder=" "><label for="f-name">Your name *</label><span class="field__err" aria-live="polite"></span></div>
+          <div class="field"><input id="f-email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder=" "><label for="f-email">Email *</label><span class="field__err" aria-live="polite"></span></div>
+          <div class="field"><input id="f-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder=" "><label for="f-phone">Phone</label><span class="field__err" aria-live="polite"></span></div>
+          <fieldset class="topics">
+            <legend class="mono label">What is it about? *</legend>
+            <label><input type="radio" name="topic" value="web" required><span>Websites &amp; apps</span></label>
+            <label><input type="radio" name="topic" value="software"><span>Business software</span></label>
+            <label><input type="radio" name="topic" value="support"><span>IT support</span></label>
+            <label><input type="radio" name="topic" value="security"><span>CCTV &amp; security</span></label>
+            <label><input type="radio" name="topic" value="payments"><span>Payments</span></label>
+            <label><input type="radio" name="topic" value="travel"><span>Travel &amp; visas</span></label>
+            <label><input type="radio" name="topic" value="partnership"><span>Partnership</span></label>
+            <label><input type="radio" name="topic" value="general"><span>Something else</span></label>
+            <span class="field__err" data-for="topic" aria-live="polite"></span>
+          </fieldset>
+          <div class="field"><textarea id="f-msg" name="message" required minlength="10" maxlength="5000" rows="4" placeholder=" "></textarea><label for="f-msg">Your message *</label><span class="field__err" aria-live="polite"></span></div>
+          <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="form__foot">
+            <button class="btn btn--solid magnetic" type="submit" data-cursor="Send"><span>Send message</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <p class="form__status" id="form-status" role="status"></p>
+          </div>
+          <p class="form__note mono">We only use your details to answer your message.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__grid">
+        <div><p class="mono label">Business enquiries</p><a class="link" href="mailto:kherou02@gmail.com">kherou02@gmail.com</a><br><a class="link" href="tel:+23565227059">+235 65 22 70 59</a></div>
+        <div><p class="mono label">Office</p><p>N'Djamena, Chad<br>12°08′ N, 15°03′ E</p></div>
+        <div><p class="mono label">Explore</p><a class="link" href="#services">Services</a><br><a class="link" href="#divisions">Divisions</a><br><a class="link" href="#about">About</a></div>
+        <div class="footer__top"><button class="btn btn--ghost magnetic" id="to-top" data-cursor="Up"><span>Back to top ↑</span></button></div>
+      </div>
+      <p class="footer__word" aria-hidden="true">Sahel<em>Tech</em></p>
+      <div class="footer__base mono"><span>© <span id="year">2026</span> SahelTech</span><span>Technology · Digital · Travel</span></div>
+    </div>
+  </footer>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.js" } }</script>
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
