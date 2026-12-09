@@ -62,24 +62,8 @@ const startDunes = () => import('./scene.js').then(({ initDunes }) => {
 if ('requestIdleCallback' in window) requestIdleCallback(startDunes, { timeout: 300 }); else setTimeout(startDunes, 50);
 
 // ---------- Intro ----------
-function intro() {
-  const title = $('.hero__title');
-  if (!hasGsap || reduce) {
-    title.style.visibility = 'visible';
-    $$('.reveal-up').forEach((el) => { el.style.opacity = 1; el.style.transform = 'none'; });
-    return;
-  }
-  gsap.set(title, { visibility: 'visible', animation: 'none' });
-  const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-  tl.from('.hero__title .line > span', { yPercent: 110, duration: 1.2, stagger: 0.1 })
-    .to('.hero .reveal-up', { opacity: 1, y: 0, duration: 1.2, stagger: 0.1 }, '-=1.0')
-    // the header's CSS transform transition fights GSAP, so animate its children instead
-    .from('.header > *', { y: -40, opacity: 0, duration: 1, stagger: 0.08 }, '-=1.2')
-    .from('.hero__hint span, .hero__scroll', { opacity: 0, x: 20, duration: 1, stagger: 0.08 }, '-=1');
-}
-
-// No loading screen: the page shows at once and the intro plays straight away.
-intro();
+// The opening animation of the first screen is pure CSS (see "Intro" in style.css),
+// so it starts at the first paint without waiting for any script.
 
 // ---------- Header: hide on scroll down ----------
 const header = $('#header');
