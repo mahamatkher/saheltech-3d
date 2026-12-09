@@ -4,7 +4,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const failed = [];
 page.on('requestfailed', (r) => failed.push(r.url()));
 page.on('response', (r) => { if (r.status() >= 400) failed.push(r.status() + ' ' + r.url()); });
-await page.goto('http://localhost:5173/');
+await page.goto(process.argv[2] || 'http://localhost:5173/');
 await page.waitForSelector('#loader', { state: 'detached', timeout: 10000 });
 await page.evaluate(() => document.querySelector('#svc').scrollIntoView({ block: 'center' }));
 await page.waitForTimeout(1800);

@@ -1,9 +1,13 @@
 /*! © 2026 SahelTech. All rights reserved. This design and code belong to SahelTech; do not copy or reuse without written permission.
-    Fonts: Instrument Serif and Plus Jakarta Sans, SIL Open Font License 1.1 (assets/fonts/OFL.txt). */
+    Fonts: Instrument Serif, Plus Jakarta Sans and Markazi Text, SIL Open Font License 1.1 (assets/fonts/OFL.txt). */
 @font-face { font-family: "Serif"; src: url("../fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Serif"; src: url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Jakarta"; src: url("../fonts/jakarta.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212; }
 @font-face { font-family: "Jakarta"; src: url("../fonts/jakarta-ext.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20C0, U+2113; }
+/* Arabic letters in headlines: Markazi Text, only downloaded by pages that contain Arabic.
+   Declared for italic too, so Arabic accents stay upright (Arabic has no italics). */
+@font-face { font-family: "Serif"; src: url("../fonts/markazi-arabic.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+060C, U+061B, U+061F, U+0621-063A, U+0640-0652, U+0660-066D, U+0670, U+200C-200F; }
+@font-face { font-family: "Serif"; src: url("../fonts/markazi-arabic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+060C, U+061B, U+061F, U+0621-063A, U+0640-0652, U+0660-066D, U+0670, U+200C-200F; }
 
 :root {
   --bg: #ffffff;
@@ -91,6 +95,12 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 .header__logo span { color: var(--accent); }
 .header__right { display: flex; align-items: center; gap: 14px; }
 .menu-btn { display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 500; font-size: 15px; }
+/* Language switch (the Arabic label uses the phone's own font, so the French page downloads no Arabic font) */
+.lang { display: inline-grid; place-items: center; min-width: 52px; height: 52px; padding: 0 16px; border-radius: 999px; border: 1px solid #0b0c0f26; background: #ffffffb3; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: .04em; transition: background .35s, color .35s, border-color .35s; }
+.lang:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.lang[lang="ar"], .lang-link[lang="ar"] { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; letter-spacing: 0; }
+.lang[lang="ar"] { padding: 0; font-size: 21px; font-weight: 500; }
+.lang-link[lang="ar"] { font-size: 18px; }
 .menu-btn__lines { display: grid; gap: 5px; width: 18px; }
 .menu-btn__lines i { display: block; height: 1.5px; background: currentColor; transition: transform .5s var(--ease); }
 .menu-open .menu-btn__lines i:first-child { transform: translateY(3.25px) rotate(45deg); }
@@ -391,7 +401,62 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   .mono { font-size: 13px; }
   .header__logo { font-size: 28px; }
 }
+/* Arabic page: Arabic typography */
+:root[lang="ar"] { --mono: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+:root[lang="ar"] body { font-size: 17px; line-height: 1.8; }
+:root[lang="ar"] .mono { font-size: 13px; letter-spacing: 0; }
+:root[lang="ar"] .h2, :root[lang="ar"] .hero__title, :root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text, :root[lang="ar"] .svc__name, :root[lang="ar"] .menu__list a, :root[lang="ar"] .marquee__track, :root[lang="ar"] .dcard h3, :root[lang="ar"] .step h3 { letter-spacing: 0; }
+:root[lang="ar"] .hero__title { line-height: 1.1; }
+:root[lang="ar"] .h2 { line-height: 1.15; }
+:root[lang="ar"] .line { padding-bottom: .14em; }
+:root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text { line-height: 1.5; }
+:root[lang="ar"] .svc__name, :root[lang="ar"] .dcard h3, :root[lang="ar"] .step h3, :root[lang="ar"] .marquee__track { line-height: 1.25; }
+:root[lang="ar"] .menu__list a { line-height: 1.2; }
+:root[lang="ar"] .btn, :root[lang="ar"] .menu-btn, :root[lang="ar"] .actionbar__btn { font-size: 16px; }
+
+/* Right-to-left layout: mirror everything that is placed on the left or right */
+[dir="rtl"] .skip { left: auto; right: 12px; }
+[dir="rtl"] .link::after { transform-origin: left; }
+[dir="rtl"] .link:hover::after { transform-origin: right; }
+[dir="rtl"] .btn svg, [dir="rtl"] .actionbar__btn--main svg { transform: scaleX(-1); }
+[dir="rtl"] .btn:hover svg { transform: scaleX(-1) translateX(4px); }
+[dir="rtl"] .menu__bg { clip-path: circle(0% at 80px 46px); }
+[dir="rtl"] .menu.is-open .menu__bg { clip-path: circle(150% at 80px 46px); }
+[dir="rtl"] .menu__list a:hover { padding-left: 0; padding-right: 20px; }
+[dir="rtl"] .hero__hint { right: auto; left: var(--edge); text-align: left; }
+[dir="rtl"] .fact { padding: 24px 0 0 24px; border-right: 0; border-left: 1px solid var(--line); }
+[dir="rtl"] .fact + .fact { padding-right: 24px; }
+[dir="rtl"] .fact:last-child { border-left: 0; }
+@keyframes marquee-rtl { to { transform: translateX(50%); } }
+[dir="rtl"] .marquee__track { animation-name: marquee-rtl; }
+[dir="rtl"] .svc__row { text-align: right; }
+[dir="rtl"] .svc__inner { padding-left: 0; padding-right: 104px; }
+[dir="rtl"] .divisions__progress span, [dir="rtl"] .step__line { transform-origin: right; }
+[dir="rtl"] .field label { left: auto; right: 0; transform-origin: right top; }
+[dir="rtl"] .field input[type="email"], [dir="rtl"] .field input[type="tel"] { direction: ltr; text-align: right; }
+[dir="rtl"] .hp { left: auto; right: -9999px; }
+[dir="rtl"] .cursor { direction: ltr; }   /* the pointer ring is a drawing, not text: never mirrored */
+[dir="rtl"] .menu__aside [dir="ltr"] { text-align: right; }
+[dir="rtl"] .footer__word { direction: ltr; text-align: right; }
+@media (hover: hover) {
+  [dir="rtl"] .svc__row:hover .svc__name { transform: translateX(-24px); }
+}
+@media (max-width: 1000px) {
+  [dir="rtl"] .fact { padding-bottom: 24px; }
+  [dir="rtl"] .fact:nth-child(2) { border-left: 0; }
+  [dir="rtl"] .fact:nth-child(3) { padding-left: 24px; padding-right: 0; }
+}
+@media (max-width: 680px) {
+  .lang { min-width: 44px; height: 44px; }
+  [dir="rtl"] .svc__inner { padding-right: 52px; }
+  [dir="rtl"] .fact, [dir="rtl"] .fact + .fact { padding: 18px 0; border-left: 0; }
+}
+@media (max-width: 420px) {
+  .header__right { gap: 8px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [dir="rtl"] .marquee__track { animation: none; }
   .marquee__track, .hero__scroll i { animation: none; }
   .hero__title .line > span, .hero .reveal-up, .header > *, .hero__hint, .hero__scroll { animation: none !important; }
   .menu__bg, .menu__list a, .menu__aside, .dcard { transition: none !important; }

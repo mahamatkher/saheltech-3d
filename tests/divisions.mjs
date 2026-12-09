@@ -1,6 +1,7 @@
 // Divisions section on phones: pinned sideways scroll, and card text must fit.
 import { chromium } from 'playwright-core';
 const url = process.argv[2] || 'http://localhost:5173/';
+const tag = new URL(url).pathname.replace(/\W+/g, '') || 'fr';   // screenshots per language: shots/div-fr-..., shots/div-ar-...
 const sizes = [['320x568', 320, 568], ['375x667', 375, 667], ['390x844', 390, 844], ['430x932', 430, 932], ['768x1024', 768, 1024], ['1440x900', 1440, 900]];
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 for (const [n, w, h] of sizes) {
@@ -21,10 +22,15 @@ for (const [n, w, h] of sizes) {
       }).filter(Boolean);
       const cards = [...document.querySelectorAll('.dcard')].map((c) => c.getBoundingClientRect());
       const bottom = Math.max(...cards.map((c) => c.bottom));
-      return { pinned: Math.abs(pinTop) < 2, overflow: over, cardBottomVsScreen: Math.round(bottom - innerHeight) };
+      // which cards are at least half on screen (shows the cards move the right way, also right to left)
+      const shown = [...document.querySelectorAll('.divisions__track > *')].map((c, i) => {
+        const b = c.getBoundingClientRect(), seen = Math.min(b.right, innerWidth) - Math.max(b.left, 0);
+        return seen > b.width / 2 ? i + 1 : null;
+      }).filter(Boolean);
+      return { pinned: Math.abs(pinTop) < 2, overflow: over, cardBottomVsScreen: Math.round(bottom - innerHeight), shown };
     });
-    out.push(`${k}:${r.pinned ? 'pinned' : 'NOT-pinned'} ${r.overflow.join(',') || 'fits'} bottom${r.cardBottomVsScreen}`);
-    await page.screenshot({ path: `shots/div-${n}-${k}.png` });
+    out.push(`${k}:${r.pinned ? 'pinned' : 'NOT-pinned'} ${r.overflow.join(',') || 'fits'} bottom${r.cardBottomVsScreen} cards[${r.shown}]`);
+    await page.screenshot({ path: `shots/div-${tag}-${n}-${k}.png` });
   }
   console.log(n, out.join(' | '));
   await page.close();

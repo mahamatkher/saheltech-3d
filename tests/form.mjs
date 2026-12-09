@@ -16,7 +16,7 @@ for (const mode of ['ok', 'fail']) {
   await page.waitForTimeout(1200);
   if (mode === 'ok') {
     await page.click('#contact-form button[type=submit]');
-    console.log('empty submit errors:', await page.$$eval('.field__err', (e) => e.map((x) => x.textContent).filter(Boolean)).then((a) => a.length));
+    console.log('empty submit errors:', await page.$$eval('.field__err', (e) => e.map((x) => x.textContent).filter(Boolean)).then((a) => `${a.length}: ${a.join(' | ')}`));
   }
   await page.fill('#f-name', 'Test Person'); await page.fill('#f-email', 'test@example.com');
   await page.check('input[value=web]', { force: true }); await page.fill('#f-msg', 'We need a new company website.');
@@ -25,7 +25,8 @@ for (const mode of ['ok', 'fail']) {
   await page.waitForFunction(() => document.querySelector('#form-status').textContent.length > 0);
   console.log(mode, 'confirmation shown after', Date.now() - t0, 'ms:', await page.textContent('#form-status'));
   await page.waitForTimeout(3500);
-  console.log(mode, 'final status:', await page.textContent('#form-status'), '| fields sent:', posted && [...new URLSearchParams(posted).keys()].join(','));
+  console.log(mode, 'final status:', await page.textContent('#form-status'), '| fields sent:', posted && [...new URLSearchParams(posted).keys()].join(','),
+    '| subject, topic, language:', posted && ['_subject', 'Topic', 'Language'].map((k) => new URLSearchParams(posted).get(k)).join(' / '));
   await page.close();
 }
 await browser.close();
