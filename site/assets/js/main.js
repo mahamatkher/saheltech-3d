@@ -1,3 +1,4 @@
+// © 2026 SahelTech. All rights reserved. Do not copy or reuse without written permission.
 // SahelTech site behaviour: menu, cursor, scroll animations, divisions, form.
 // No libraries: everything uses built-in browser features to keep the page light.
 const $ = (s, r = document) => r.querySelector(s);

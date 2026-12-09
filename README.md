@@ -25,9 +25,18 @@ The form sends messages straight to kherou02@gmail.com through FormSubmit (forms
     npm i                         # playwright-core (uses installed Chrome)
     node tests/check.mjs          # screenshots in shots/, console errors, overflow
     node tests/form.mjs           # form validation and fallback
+    node tests/visual.mjs <dir>   # full-page screenshots; compare two runs to prove a change is invisible
+
+## Copyright
+© 2026 SahelTech. All rights reserved: see [LICENSE](LICENSE). The photos, fonts and social
+media logos belong to their owners and are used under their licenses: see [CREDITS.md](CREDITS.md).
+The page source, stylesheet and scripts carry the same notice, and the logo images carry it in
+their metadata.
 
 ## Files
+- `LICENSE`: copyright notice (all rights reserved)
+- `CREDITS.md`: photos, fonts and logos that belong to others, with their licenses
 - `src/index.html`: page structure and copy (built into `site/index.html`)
 - `src/style.css`: design system and layout (inlined by `build.mjs`)
-- `site/assets/js/main.js`: preloader, menu, cursor, scroll animations, form
+- `site/assets/js/main.js`: menu, cursor, scroll animations, divisions, form
 - `site/assets/js/scene.js`: WebGL hero in plain WebGL (dune lines, drifting sand, hover and hold)

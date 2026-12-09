@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 
 let html = readFileSync('src/index.html', 'utf8');
 const css = readFileSync('src/style.css', 'utf8')
-  .replace(/\/\*[\s\S]*?\*\//g, '')       // comments
+  .replace(/\/\*(?!!)[\s\S]*?\*\//g, '')   // comments, except the /*! copyright notice
   .replace(/\s*\n\s*/g, '\n')              // indentation
   .replace(/\n+/g, '\n')
   .replace(/url\("\.\.\/fonts\//g, 'url("assets/fonts/')

@@ -1,3 +1,4 @@
+// © 2026 SahelTech. All rights reserved. Do not copy or reuse without written permission.
 // Hero WebGL scene: a field of dune contour lines plus drifting sand.
 // Pointer raises the sand under it; press and hold raises the wind (harmattan).
 // Plain WebGL, no library, so it stays a few KB.
