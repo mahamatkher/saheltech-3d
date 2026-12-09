@@ -256,8 +256,8 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 .social { max-width: 232px; list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 0; padding: 0; }
 .social a { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); transition: background .35s, color .35s, border-color .35s, transform .35s var(--ease); }
 .social a[aria-disabled="true"] { cursor: default; }
-.social a[href]:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-3px); }
-.social svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.social a[href]:hover { background: var(--brand, var(--accent)); border-color: var(--brand, var(--accent)); color: #fff; transform: translateY(-3px); }
+.social svg { width: 19px; height: 19px; fill: currentColor; }
 .footer__word { font-family: var(--serif); font-size: clamp(90px, 22.5vw, 380px); line-height: .8; letter-spacing: -.045em; margin: clamp(60px, 8vw, 120px) 0 24px; white-space: nowrap; color: var(--ink); }
 .footer__word em { color: var(--accent); }
 .footer__base { display: flex; justify-content: space-between; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 20px; }
