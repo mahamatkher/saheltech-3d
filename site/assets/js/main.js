@@ -284,13 +284,6 @@ if (actionbar && 'IntersectionObserver' in window) {
   new IntersectionObserver((es) => { atContact = es.some((e) => e.isIntersecting); sync(); }, { threshold: 0.05 }).observe($('#contact'));
 }
 
-// ---------- N'Djamena clock (UTC+1, no DST) ----------
-const clock = $('#clock');
-const tickClock = () => {
-  const d = new Date(Date.now() + 3600e3);
-  clock.textContent = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
-};
-tickClock(); setInterval(tickClock, 15e3);
 $('#year').textContent = new Date().getFullYear();
 
 // ---------- Contact form ----------
