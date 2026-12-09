@@ -1,4 +1,4 @@
-// SahelTech site behaviour: preloader, smooth scroll, menu, cursor, scroll animations, form.
+// SahelTech site behaviour: smooth scroll, menu, cursor, scroll animations, form.
 const { gsap, ScrollTrigger, Lenis } = window;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -48,7 +48,8 @@ const cursor = $('#cursor');
 const progressCircle = $('#cursor-progress');
 let dunes = null;
 const canvas = $('#dunes');
-import('./scene.js').then(({ initDunes }) => {
+// start the 3D after the first paint so text appears first
+const startDunes = () => import('./scene.js').then(({ initDunes }) => {
   dunes = initDunes(canvas, {
     onHold(p, holding) {
       if (!progressCircle) return;
@@ -57,53 +58,28 @@ import('./scene.js').then(({ initDunes }) => {
     },
   });
 }).catch(() => canvas.classList.add('no-webgl'));
+// wait until the browser is idle after first paint (max 300 ms)
+if ('requestIdleCallback' in window) requestIdleCallback(startDunes, { timeout: 300 }); else setTimeout(startDunes, 50);
 
-// ---------- Preloader + intro ----------
+// ---------- Intro ----------
 function intro() {
+  const title = $('.hero__title');
   if (!hasGsap || reduce) {
+    title.style.visibility = 'visible';
     $$('.reveal-up').forEach((el) => { el.style.opacity = 1; el.style.transform = 'none'; });
     return;
   }
+  gsap.set(title, { visibility: 'visible', animation: 'none' });
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-  tl.from('.hero__title .line > span', { yPercent: 110, duration: 1.4, stagger: 0.12 })
+  tl.from('.hero__title .line > span', { yPercent: 110, duration: 1.2, stagger: 0.1 })
     .to('.hero .reveal-up', { opacity: 1, y: 0, duration: 1.2, stagger: 0.1 }, '-=1.0')
     // the header's CSS transform transition fights GSAP, so animate its children instead
     .from('.header > *', { y: -40, opacity: 0, duration: 1, stagger: 0.08 }, '-=1.2')
     .from('.hero__hint span, .hero__scroll', { opacity: 0, x: 20, duration: 1, stagger: 0.08 }, '-=1');
 }
 
-(function preload() {
-  const loader = $('#loader');
-  if (!loader) return intro();
-  const arc = $('#loader-arc');
-  if (!hasGsap || reduce) { loader.remove(); return intro(); }
-  lenis && lenis.stop();
-  const state = { v: 0 };
-  let target = 0;
-  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-  const loaded = new Promise((res) => (document.readyState === 'complete' ? res() : window.addEventListener('load', res, { once: true })));
-  // progress follows real loading, with a short minimum so the count reads
-  fontsReady.then(() => { target = Math.max(target, 0.55); });
-  loaded.then(() => { target = 1; });
-  const minTime = 1400, start = performance.now();
-  const tick = () => {
-    const t = Math.min(1, (performance.now() - start) / minTime);
-    const goal = Math.min(target, t);
-    state.v += (goal - state.v) * 0.12;
-    if (goal === 1 && state.v > 0.995) state.v = 1;
-    arc.style.strokeDashoffset = String(100 - state.v * 100);
-    if (state.v < 1) return requestAnimationFrame(tick);
-    gsap.timeline({ onComplete: () => { loader.remove(); lenis && lenis.start(); } })
-      .to('.loader__ring', { scale: 0.86, duration: 0.35, ease: 'power2.in' })
-      .to('.loader__ring', { scale: 1.25, opacity: 0, duration: 0.45, ease: 'power3.in' })
-      // the white screen closes into a circle in the middle, uncovering the dark site
-      .to(loader, { clipPath: 'circle(0% at 50% 50%)', duration: 1, ease: 'expo.inOut' }, '-=0.2')
-      .add(intro, '-=0.55');
-  };
-  loader.style.clipPath = 'circle(150% at 50% 50%)';
-  requestAnimationFrame(tick);
-  setTimeout(() => { target = 1; }, 6000); // never hang on a slow asset
-})();
+// No loading screen: the page shows at once and the intro plays straight away.
+intro();
 
 // ---------- Header: hide on scroll down ----------
 const header = $('#header');
