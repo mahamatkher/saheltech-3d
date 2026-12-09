@@ -238,7 +238,10 @@ export function initDunes(canvas, { onHold } = {}) {
     renderer.render(scene, camera);
     if (visible && running) raf = requestAnimationFrame(tick);
   }
-  loop();
+  // Compile shaders off the main thread where supported, then fade the canvas in,
+  // so the page's text paints first.
+  const start = () => { loop(); requestAnimationFrame(() => canvas.classList.add('is-ready')); };
+  (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).then(start, start);
 
   return {
     setScroll(p) { scroll = p; },
