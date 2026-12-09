@@ -199,7 +199,7 @@ if (hasGsap && !reduce) {
 
   // ----- divisions: horizontal pinned scroll
   const mm = gsap.matchMedia();
-  mm.add('(min-width: 681px)', () => {
+  mm.add('(min-width: 0px)', () => {
     const trackEl = $('#div-track');
     const distance = () => Math.max(0, trackEl.scrollWidth - window.innerWidth);
     const tween = gsap.to(trackEl, {
@@ -218,15 +218,6 @@ if (hasGsap && !reduce) {
     $$('.dcard').forEach((card) => {
       gsap.fromTo(card, { rotateY: -14, opacity: 0.35 }, { rotateY: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left 105%', end: 'left 45%', scrub: true } });
     });
-  });
-
-  // phones: cards are swiped natively; the bar shows how far
-  mm.add('(max-width: 680px)', () => {
-    const trackEl = $('#div-track'), bar = $('#div-progress');
-    const upd = () => { const max = trackEl.scrollWidth - trackEl.clientWidth; bar.style.transform = `scaleX(${max > 0 ? 0.25 + 0.75 * trackEl.scrollLeft / max : 1})`; };
-    trackEl.addEventListener('scroll', upd, { passive: true }); upd();
-    gsap.from('.dcard', { opacity: 0, y: 40, duration: 1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: trackEl, start: 'top 85%' } });
-    return () => trackEl.removeEventListener('scroll', upd);
   });
 
   // card tilt follows the pointer
@@ -278,8 +269,10 @@ if (fine && hasGsap && !reduce) {
 // ---------- Phone action bar ----------
 const actionbar = $('#actionbar');
 if (actionbar && 'IntersectionObserver' in window) {
-  let pastHero = false, atContact = false;
-  const sync = () => actionbar.classList.toggle('is-on', pastHero && !atContact);
+  let pastHero = false, atContact = false, atDivisions = false;
+  // hidden over the contact form and over the pinned division cards (it would cover them)
+  const sync = () => actionbar.classList.toggle('is-on', pastHero && !atContact && !atDivisions);
+  new IntersectionObserver(([e]) => { atDivisions = e.isIntersecting; sync(); }, { threshold: 0.5 }).observe($('.divisions__pin'));
   new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; sync(); }, { threshold: 0.25 }).observe($('.hero'));
   new IntersectionObserver((es) => { atContact = es.some((e) => e.isIntersecting); sync(); }, { threshold: 0.05 }).observe($('#contact'));
 }
