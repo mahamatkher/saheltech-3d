@@ -12,10 +12,7 @@ Live on GitHub Pages from the `gh-pages` branch, which holds a copy of `site/`. 
 are in `site/assets/vendor`, and it loads no CDN or external fonts.
 
 ## Contact form
-The form POSTs JSON to `/api/contact`, using the same fields as the SahelTech server in
-`../SahelTech/server/server.mjs`. When `site/` is served by that server, messages go to its inbox.
-On a plain static host the endpoint doesn't exist, so the form opens the visitor's email app
-with the message filled in, addressed to kherou02@gmail.com.
+The form sends messages straight to kherou02@gmail.com through FormSubmit (formsubmit.co), which works on static hosting. If FormSubmit is unreachable, the form opens the visitor's email app with the message filled in.
 
 ## Checks
     npm i                         # playwright-core (uses installed Chrome)

@@ -374,33 +374,51 @@ form.addEventListener('submit', async (e) => {
     return;
   }
   const btn = form.querySelector('button[type="submit"]');
+  const label = btn.querySelector('span');
   btn.disabled = true;
-  let res = null;
+  label.textContent = 'Sending…';
+  statusEl.className = 'form__status';
+  statusEl.textContent = '';
+  const done = () => { btn.disabled = false; label.textContent = 'Send message'; };
+
+  // Messages go straight to the inbox through FormSubmit (works on static hosting).
+  let sent = false, reason = '';
   try {
-    res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) });
-  } catch { /* offline or no server */ }
-  btn.disabled = false;
-  if (res && res.ok) {
+    const res = await fetch(`https://formsubmit.co/ajax/${form.dataset.fallback}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        _subject: `Website message: ${TOPIC_LABELS[d.topic]} (from ${d.name})`,
+        _template: 'table',
+        _captcha: 'false',
+        _replyto: d.email,
+        _honey: d.website,
+        Name: d.name,
+        Email: d.email,
+        Phone: d.phone || 'Not given',
+        Topic: TOPIC_LABELS[d.topic],
+        Message: d.message,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    sent = res.ok && String(data.success) === 'true';
+    reason = data.message || '';
+  } catch { reason = 'network'; }
+  done();
+
+  if (sent) {
     form.reset();
     statusEl.className = 'form__status ok';
-    statusEl.textContent = 'Thank you. Your message has reached our team and we will reply by email, usually within 24 hours.';
+    statusEl.textContent = 'Thank you. Your message has been sent. We will reply by email, usually within 24 hours.';
     return;
   }
-  let data = {};
-  try { data = res ? await res.json() : {}; } catch { /* not JSON */ }
-  if (res && res.status === 422 && data.fields) {
-    Object.entries(data.fields).forEach(([k, v]) => setErr(k, v));
+  if (reason === 'network' && !navigator.onLine) {
     statusEl.className = 'form__status err';
-    statusEl.textContent = data.error || 'Please correct the highlighted fields.';
+    statusEl.textContent = 'You seem to be offline. Check your connection and press Send again.';
     return;
   }
-  if (res && res.status === 429) {
-    statusEl.className = 'form__status err';
-    statusEl.textContent = 'Too many attempts. Please wait a few minutes, or email us directly.';
-    return;
-  }
-  // No message server here (static hosting): hand the message to the visitor's email app.
-  statusEl.className = 'form__status';
-  statusEl.textContent = `Opening your email app. If nothing opens, write to ${form.dataset.fallback}.`;
+  // Service unavailable: hand the message to the visitor's email app so it is not lost.
+  statusEl.className = 'form__status err';
+  statusEl.textContent = `We could not send it from the site. Opening your email app instead. If nothing opens, write to ${form.dataset.fallback}.`;
   mailtoFallback(d);
 });
