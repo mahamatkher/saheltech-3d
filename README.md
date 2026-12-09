@@ -5,8 +5,14 @@ connections: no libraries (plain WebGL, CSS transitions, IntersectionObserver), 
 compressed for the page, code and fonts. With data saver on or on 2G, the 3D is skipped.
 It's an original design in the style of award-winning studio sites.
 
-## Run locally
+## Edit and run locally
+Edit `src/index.html` and `src/style.css`, then run the build, which writes `site/index.html`
+with the stylesheet inlined (one less download on slow connections):
+
+    node build.mjs
     node serve.mjs          # http://localhost:5173
+
+Scripts live in `site/assets/js/` and are edited in place.
 
 ## Deploy
 Live on GitHub Pages from the `gh-pages` branch, which holds a copy of `site/`. To update it, run `git subtree push --prefix site origin gh-pages`. You can also upload `site/` to any static host:
@@ -21,7 +27,7 @@ The form sends messages straight to kherou02@gmail.com through FormSubmit (forms
     node tests/form.mjs           # form validation and fallback
 
 ## Files
-- `site/index.html`: page structure and copy (taken from the existing SahelTech site)
-- `site/assets/css/style.css`: design system and layout
+- `src/index.html`: page structure and copy (built into `site/index.html`)
+- `src/style.css`: design system and layout (inlined by `build.mjs`)
 - `site/assets/js/main.js`: preloader, menu, cursor, scroll animations, form
 - `site/assets/js/scene.js`: WebGL hero in plain WebGL (dune lines, drifting sand, hover and hold)

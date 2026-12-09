@@ -22,7 +22,7 @@ const cursor = $('#cursor');
 const progressCircle = $('#cursor-progress');
 let dunes = null;
 const canvas = $('#dunes');
-const startDunes = () => import('./scene.js').then(({ initDunes }) => {
+const startDunes = () => import('./scene.js' + new URL(import.meta.url).search).then(({ initDunes }) => {
   dunes = initDunes(canvas, {
     onHold(p, holding) {
       if (!progressCircle) return;
