@@ -253,6 +253,10 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 .footer { padding: clamp(72px, 9vw, 120px) 0 28px; overflow: hidden; }
 .footer__grid { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 32px; color: var(--ink-2); line-height: 1.9; }
 .footer__grid p { margin: 0; }
+.social { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 0; padding: 0; }
+.social a { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); transition: background .35s, color .35s, border-color .35s, transform .35s var(--ease); }
+.social a:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-3px); }
+.social svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .footer__word { font-family: var(--serif); font-size: clamp(90px, 22.5vw, 380px); line-height: .8; letter-spacing: -.045em; margin: clamp(60px, 8vw, 120px) 0 24px; white-space: nowrap; color: var(--ink); }
 .footer__word em { color: var(--accent); }
 .footer__base { display: flex; justify-content: space-between; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 20px; }
@@ -344,7 +348,6 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 }
 @media (max-width: 420px) {
   .footer__grid { grid-template-columns: 1fr; gap: 24px; }
-  .footer__top { justify-self: start; }
   .btn { height: 48px; padding: 0 20px; }
   .menu__list a { gap: 14px; }
 }

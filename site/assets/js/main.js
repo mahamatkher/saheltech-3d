@@ -123,7 +123,6 @@ $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
   if (wasOpen) setMenu(false);
   setTimeout(() => scrollTo(id === '#' ? '#top' : id), wasOpen ? 450 : 0);
 }));
-$('#to-top').addEventListener('click', () => scrollTo('#top'));
 
 // ---------- Cursor + magnetic ----------
 if (fine && !reduce && hasGsap) {
