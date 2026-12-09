@@ -301,15 +301,17 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   .svc__name { font-size: clamp(26px, 7.6vw, 36px); }
   .svc__inner p { font-size: 16px; }
   .chips li { font-size: 11px; padding: 7px 12px; }
-  /* divisions: swipeable cards instead of pinned scroll */
-  .divisions { padding: 88px 0 72px; }
-  .divisions__pin { height: auto; padding-top: 0; gap: 28px; overflow: visible; }
-  .divisions__track { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .divisions__track::-webkit-scrollbar { display: none; }
-  .dcard { scroll-snap-align: center; flex: 0 0 84vw; height: auto; min-height: 520px; grid-template-rows: 200px 1fr; }
-  .dcard--end { flex-basis: 84vw; min-height: 300px; }
-  .dcard--end .h2 { font-size: 40px; }
-  .divisions__progress { margin-top: 0; }
+  /* divisions: same pinned sideways scroll as on laptops, cards scaled down to the phone */
+  .divisions__pin { padding-top: calc(66px + env(safe-area-inset-top)); padding-bottom: 14px; gap: 16px; }
+  .divisions__head { gap: 8px; }
+  .divisions__note { font-size: 14px; line-height: 1.45; }
+  .divisions__track { gap: 12px; }
+  .dcard { width: 86vw; height: min(64svh, 560px); grid-template-columns: 1fr; grid-template-rows: 34% 1fr; border-radius: 8px; }
+  .dcard__body { padding: 16px 18px; gap: 10px; }
+  .dcard h3 { font-size: clamp(26px, 8vw, 34px); }
+  .dcard p { font-size: 13.5px; line-height: 1.45; }
+  .dcard ul li { padding: 6px 0; font-size: 10.5px; }
+  .dcard--end .h2 { font-size: clamp(34px, 10vw, 44px); }
   .step h3 { margin-top: 20px; }
   .contact__dl dd { font-size: 18px; }
   .field input, .field textarea, .field label { font-size: 17px; }
@@ -333,8 +335,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   .section-head__note { justify-self: start; }
   .hero__content::before { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(#ffffff00, #ffffffd9 40%); z-index: -1; }
   .divisions__head { flex-direction: column; align-items: flex-start; }
-  .dcard { width: 84vw; }
-  .dcard--end { width: 84vw; padding: 28px; }
+  .dcard--end { width: 86vw; padding: 28px; }
   .statement__grid { grid-template-columns: 1fr; }
   .fact, .fact + .fact { padding: 18px 0; border-right: 0; border-bottom: 1px solid var(--line); }
   .footer__base { flex-direction: column; gap: 6px; }
@@ -348,6 +349,16 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   .btn { height: 48px; padding: 0 20px; }
   .menu__list a { gap: 14px; }
 }
+/* Short phones (e.g. 320x568, 375x667): tighter cards so everything still fits */
+@media (max-width: 680px) and (max-height: 720px) {
+  .divisions__pin { gap: 12px; padding-top: 62px; }
+  .divisions__note { font-size: 13px; }
+  .dcard { height: 66svh; grid-template-rows: 27% 1fr; }
+  .dcard__body { padding: 12px 16px; gap: 6px; }
+  .dcard h3 { font-size: 25px; }
+  .dcard p { font-size: 12.5px; line-height: 1.4; }
+  .dcard ul li { padding: 4px 0; font-size: 10px; }
+}
 /* Short landscape screens (phones turned sideways) */
 @media (max-height: 520px) and (orientation: landscape) {
   .hero__content { padding-top: 90px; padding-bottom: 28px; }
@@ -356,7 +367,8 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   .hero__hint, .hero__scroll { display: none; }
   .eyebrow { margin-bottom: 14px; }
   .divisions__pin { gap: 14px; padding-top: 64px; }
-  .divisions__note { display: none; }
+  .divisions__note { font-size: 12px; max-width: 46ch; }
+  .divisions__head { flex-direction: row; align-items: flex-end; }
   .dcard { height: 68vh; grid-template-columns: 1fr 1.2fr; grid-template-rows: none; }
   .dcard h3 { font-size: 30px; }
   .dcard ul, .dcard p { font-size: 12px; }
