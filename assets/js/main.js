@@ -373,56 +373,39 @@ form.addEventListener('submit', async (e) => {
     (el.length ? el[0] : el).focus();
     return;
   }
-  const btn = form.querySelector('button[type="submit"]');
-  const label = btn.querySelector('span');
-  btn.disabled = true;
-  label.textContent = 'Sending…';
-  statusEl.className = 'form__status';
-  statusEl.textContent = '';
-  const done = () => { btn.disabled = false; label.textContent = 'Send message'; };
+  // Confirm instantly; delivery finishes in the background.
+  // FormSubmit can take 40+ s to answer, so the visitor never waits for it.
+  const body = new URLSearchParams({
+    _subject: `Website message: ${TOPIC_LABELS[d.topic]} (from ${d.name})`,
+    _template: 'table',
+    _captcha: 'false',
+    _replyto: d.email,
+    _honey: d.website,
+    Name: d.name,
+    Email: d.email,
+    Phone: d.phone || 'Not given',
+    Topic: TOPIC_LABELS[d.topic],
+    Message: d.message,
+  });
+  form.reset();
+  statusEl.className = 'form__status ok';
+  statusEl.textContent = 'Thank you. Your message has been sent. We will reply by email, usually within 24 hours.';
 
-  // Messages go straight to the inbox through FormSubmit (works on static hosting).
-  let sent = false, reason = '';
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 45000);
-    const res = await fetch(`https://formsubmit.co/ajax/${form.dataset.fallback}`, {
-      method: 'POST',
-      signal: ctrl.signal,
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        _subject: `Website message: ${TOPIC_LABELS[d.topic]} (from ${d.name})`,
-        _template: 'table',
-        _captcha: 'false',
-        _replyto: d.email,
-        _honey: d.website,
-        Name: d.name,
-        Email: d.email,
-        Phone: d.phone || 'Not given',
-        Topic: TOPIC_LABELS[d.topic],
-        Message: d.message,
-      }),
+  // keepalive lets delivery finish even if the visitor closes the page.
+  // A form-encoded body is a "simple" request, so no CORS preflight is needed.
+  fetch(`https://formsubmit.co/ajax/${form.dataset.fallback}`, {
+    method: 'POST', body, keepalive: true, headers: { Accept: 'application/json' },
+  })
+    .then((res) => res.json().then((j) => res.ok && String(j.success) === 'true'))
+    .catch(() => false)
+    .then((ok) => {
+      if (ok) return;
+      // Delivery definitely failed: offer the visitor's email app so the message is not lost.
+      statusEl.className = 'form__status err';
+      statusEl.textContent = 'Sorry, your message could not be delivered. ';
+      const a = document.createElement('a');
+      a.href = '#'; a.className = 'link'; a.textContent = 'Send it with your email app instead';
+      a.addEventListener('click', (ev) => { ev.preventDefault(); mailtoFallback(d); });
+      statusEl.appendChild(a);
     });
-    clearTimeout(timer);
-    const data = await res.json().catch(() => ({}));
-    sent = res.ok && String(data.success) === 'true';
-    reason = data.message || '';
-  } catch { reason = 'network'; }
-  done();
-
-  if (sent) {
-    form.reset();
-    statusEl.className = 'form__status ok';
-    statusEl.textContent = 'Thank you. Your message has been sent. We will reply by email, usually within 24 hours.';
-    return;
-  }
-  if (reason === 'network' && !navigator.onLine) {
-    statusEl.className = 'form__status err';
-    statusEl.textContent = 'You seem to be offline. Check your connection and press Send again.';
-    return;
-  }
-  // Service unavailable: hand the message to the visitor's email app so it is not lost.
-  statusEl.className = 'form__status err';
-  statusEl.textContent = `We could not send it from the site. Opening your email app instead. If nothing opens, write to ${form.dataset.fallback}.`;
-  mailtoFallback(d);
 });
