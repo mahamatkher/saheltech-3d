@@ -384,8 +384,11 @@ form.addEventListener('submit', async (e) => {
   // Messages go straight to the inbox through FormSubmit (works on static hosting).
   let sent = false, reason = '';
   try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 45000);
     const res = await fetch(`https://formsubmit.co/ajax/${form.dataset.fallback}`, {
       method: 'POST',
+      signal: ctrl.signal,
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         _subject: `Website message: ${TOPIC_LABELS[d.topic]} (from ${d.name})`,
@@ -400,6 +403,7 @@ form.addEventListener('submit', async (e) => {
         Message: d.message,
       }),
     });
+    clearTimeout(timer);
     const data = await res.json().catch(() => ({}));
     sent = res.ok && String(data.success) === 'true';
     reason = data.message || '';
