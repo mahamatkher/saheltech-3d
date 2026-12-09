@@ -1,54 +1,27 @@
-// SahelTech site behaviour: smooth scroll, menu, cursor, scroll animations, form.
-const { gsap, ScrollTrigger, Lenis } = window;
+// SahelTech site behaviour: menu, cursor, scroll animations, divisions, form.
+// No libraries: everything uses built-in browser features to keep the page light.
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-const hasGsap = !!(gsap && ScrollTrigger);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// Very slow connection or data saver on: skip the 3D and photo preloading.
+const conn = navigator.connection || {};
+const lite = !!(conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''));
+if (lite) document.documentElement.classList.add('lite');
 
-if (hasGsap) gsap.registerPlugin(ScrollTrigger);
-
-// ---------- Smooth scroll ----------
-let lenis = null;
-if (Lenis && !reduce) {
-  lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
-  if (hasGsap) {
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
-  } else {
-    const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
-    requestAnimationFrame(raf);
-  }
-}
 const scrollTo = (target) => {
-  const el = typeof target === 'string' ? (target === '#top' ? 0 : $(target)) : target;
-  if (lenis) lenis.scrollTo(el, { offset: 0, duration: 1.6 });
-  else if (el === 0) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-  else el && el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  const behavior = reduce ? 'auto' : 'smooth';
+  if (target === '#top') return window.scrollTo({ top: 0, behavior });
+  const el = $(target);
+  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior });
 };
-
-// ---------- Split helpers ----------
-function splitWords(el) {
-  const words = el.textContent.trim().split(/\s+/);
-  el.textContent = '';
-  words.forEach((w, i) => {
-    const s = document.createElement('span');
-    s.className = 'w';
-    s.textContent = w;
-    el.appendChild(s);
-    if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
-  });
-  el.setAttribute('aria-label', words.join(' '));
-  return $$('.w', el);
-}
 
 // ---------- Hero WebGL ----------
 const cursor = $('#cursor');
 const progressCircle = $('#cursor-progress');
 let dunes = null;
 const canvas = $('#dunes');
-// start the 3D after the first paint so text appears first
 const startDunes = () => import('./scene.js').then(({ initDunes }) => {
   dunes = initDunes(canvas, {
     onHold(p, holding) {
@@ -58,80 +31,59 @@ const startDunes = () => import('./scene.js').then(({ initDunes }) => {
     },
   });
 }).catch(() => canvas.classList.add('no-webgl'));
-// wait until the browser is idle after first paint (max 300 ms)
-if ('requestIdleCallback' in window) requestIdleCallback(startDunes, { timeout: 300 }); else setTimeout(startDunes, 50);
+// start the 3D after the first paint so the text appears first
+if (!lite) {
+  if ('requestIdleCallback' in window) requestIdleCallback(startDunes, { timeout: 300 }); else setTimeout(startDunes, 50);
+}
 
-// ---------- Intro ----------
-// The opening animation of the first screen is pure CSS (see "Intro" in style.css),
-// so it starts at the first paint without waiting for any script.
-
-// ---------- Header: hide on scroll down ----------
+// ---------- Overlay menu (CSS transitions, see .menu.is-open) ----------
 const header = $('#header');
-let lastY = 0;
-const onScroll = (y) => {
-  if (!document.body.classList.contains('menu-open')) header.classList.toggle('is-hidden', y > 200 && y > lastY);
-  lastY = y;
-  if (dunes) {
-    const h = window.innerHeight;
-    dunes.setScroll(Math.min(1, Math.max(0, y / h)));
-  }
-};
-// Lenis drives the real window scroll, so the native event covers both cases.
-window.addEventListener('scroll', () => onScroll(window.scrollY), { passive: true });
-
-// ---------- Overlay menu ----------
 const menu = $('#menu'), menuBtn = $('#menu-btn');
-let menuTl = null;
+let menuTimer = 0;
 function setMenu(open) {
+  clearTimeout(menuTimer);
   menuBtn.setAttribute('aria-expanded', String(open));
   menuBtn.querySelector('.menu-btn__text').textContent = open ? 'Close' : 'Menu';
   document.body.classList.toggle('menu-open', open);
   if (open) {
     menu.hidden = false;
     header.classList.remove('is-hidden');
-    lenis && lenis.stop();
-    if (hasGsap && !reduce) {
-      menuTl && menuTl.kill();
-      menuTl = gsap.timeline()
-        .fromTo('.menu__bg', { clipPath: 'circle(0% at calc(100% - 80px) 46px)' }, { clipPath: 'circle(150% at calc(100% - 80px) 46px)', duration: 1, ease: 'expo.inOut' })
-        .from('.menu__list a', { yPercent: 110, duration: 0.9, stagger: 0.06, ease: 'expo.out' }, '-=0.45')
-        .from('.menu__aside > *', { opacity: 0, y: 14, duration: 0.6, stagger: 0.04 }, '-=0.7');
-    } else {
-      $('.menu__bg').style.clipPath = 'none';
-    }
+    requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
     setTimeout(() => $('.menu__list a').focus({ preventScroll: true }), 50);
   } else {
-    lenis && lenis.start();
-    if (hasGsap && !reduce) {
-      menuTl && menuTl.kill();
-      menuTl = gsap.timeline({ onComplete: () => { menu.hidden = true; } })
-        .to('.menu__list a, .menu__aside > *', { opacity: 0, duration: 0.25 })
-        .to('.menu__bg', { clipPath: 'circle(0% at calc(100% - 80px) 46px)', duration: 0.8, ease: 'expo.inOut' }, '-=0.1')
-        .set('.menu__list a, .menu__aside > *', { clearProps: 'opacity' });
-    } else menu.hidden = true;
+    menu.classList.remove('is-open');
+    menuTimer = setTimeout(() => { menu.hidden = true; }, reduce ? 0 : 800);
   }
 }
 menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
 
-// In-page links go through Lenis
 $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
   const id = a.getAttribute('href');
-  if (id.length < 2 && id !== '#') return;
+  if (id.length < 2) return;
   e.preventDefault();
   const wasOpen = !menu.hidden;
   if (wasOpen) setMenu(false);
-  setTimeout(() => scrollTo(id === '#' ? '#top' : id), wasOpen ? 450 : 0);
+  setTimeout(() => scrollTo(id), wasOpen ? 350 : 0);
 }));
 
-// ---------- Cursor + magnetic ----------
-if (fine && !reduce && hasGsap) {
+// ---------- Cursor + magnetic buttons ----------
+if (fine && !reduce) {
   document.documentElement.classList.add('has-cursor');
   const dot = $('.cursor__dot'), ring = $('.cursor__ring'), label = $('#cursor-label');
-  const xDot = gsap.quickTo(dot, 'x', { duration: 0.1 }), yDot = gsap.quickTo(dot, 'y', { duration: 0.1 });
-  const xRing = gsap.quickTo([ring, label], 'x', { duration: 0.45, ease: 'power3' }), yRing = gsap.quickTo([ring, label], 'y', { duration: 0.45, ease: 'power3' });
-  window.addEventListener('pointermove', () => gsap.to(cursor, { opacity: 1, duration: 0.3 }), { once: true });
-  window.addEventListener('pointermove', (e) => { xDot(e.clientX); yDot(e.clientY); xRing(e.clientX); yRing(e.clientY); });
+  const m = { x: -100, y: -100, rx: -100, ry: -100 };
+  let on = false;
+  window.addEventListener('pointermove', (e) => {
+    m.x = e.clientX; m.y = e.clientY;
+    if (!on) { on = true; m.rx = m.x; m.ry = m.y; cursor.style.opacity = 1; requestAnimationFrame(follow); }
+  });
+  function follow() {
+    m.rx += (m.x - m.rx) * 0.2; m.ry += (m.y - m.ry) * 0.2;
+    dot.style.transform = `translate(${m.x}px, ${m.y}px)`;
+    const t = `translate(${m.rx}px, ${m.ry}px)`;
+    ring.style.transform = t; label.style.transform = `${t} translate(-50%, -50%)`;
+    requestAnimationFrame(follow);
+  }
   document.addEventListener('pointerover', (e) => {
     const t = e.target.closest('[data-cursor], a, button, label, input, textarea');
     const text = t && t.dataset.cursor;
@@ -139,109 +91,160 @@ if (fine && !reduce && hasGsap) {
     cursor.classList.toggle('is-label', !!text);
     cursor.classList.toggle('is-hover', !!t && !text);
   });
-  document.addEventListener('pointerleave', () => gsap.to(cursor, { opacity: 0, duration: 0.2 }));
-  document.addEventListener('pointerenter', () => gsap.to(cursor, { opacity: 1, duration: 0.2 }));
+  document.documentElement.addEventListener('pointerleave', () => { cursor.style.opacity = 0; });
+  document.documentElement.addEventListener('pointerenter', () => { cursor.style.opacity = 1; });
 
   $$('.magnetic').forEach((el) => {
-    const xs = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'elastic.out(1, 0.4)' });
-    const ys = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'elastic.out(1, 0.4)' });
     el.addEventListener('pointermove', (e) => {
       const r = el.getBoundingClientRect();
-      xs((e.clientX - r.left - r.width / 2) * 0.3);
-      ys((e.clientY - r.top - r.height / 2) * 0.35);
+      el.style.transition = 'transform .25s ease-out';
+      el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.3}px, ${(e.clientY - r.top - r.height / 2) * 0.35}px)`;
     });
-    el.addEventListener('pointerleave', () => { xs(0); ys(0); });
+    el.addEventListener('pointerleave', () => {
+      el.style.transition = 'transform .7s cubic-bezier(.34, 1.8, .64, 1)';
+      el.style.transform = '';
+    });
   });
 }
 
-// ---------- Scroll animations ----------
-if (hasGsap && !reduce) {
-  // headline lines outside the hero
-  $$('.section .h2, .divisions .h2').forEach((h) => {
-    const spans = $$('.line > span', h);
-    if (!spans.length) return;
-    gsap.from(spans, { yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: h, start: 'top 85%' } });
+// ---------- Reveal on scroll (IntersectionObserver + CSS transitions) ----------
+function splitWords(el) {
+  const words = el.textContent.trim().split(/\s+/);
+  el.setAttribute('aria-label', words.join(' '));
+  el.textContent = '';
+  words.forEach((w, i) => {
+    const s = document.createElement('span');
+    s.className = 'w'; s.textContent = w; s.setAttribute('aria-hidden', 'true');
+    el.appendChild(s);
+    if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
   });
+  return $$('.w', el);
+}
 
-  // word-by-word brightening
-  $$('.split-words').forEach((el) => {
-    const words = splitWords(el);
-    gsap.to(words, { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true } });
-  });
-
-  gsap.from('.fact', { opacity: 0, y: 30, duration: 1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '.statement__grid', start: 'top 90%' } });
-  gsap.from('.svc__item', { opacity: 0, y: 40, duration: 1, stagger: 0.06, ease: 'expo.out', scrollTrigger: { trigger: '#svc', start: 'top 85%' } });
-  gsap.from('.section-head__note, .eyebrow:not(.hero .eyebrow)', { opacity: 0, y: 16, duration: 1, ease: 'expo.out', stagger: 0, scrollTrigger: { trigger: '.services', start: 'top 80%' } });
-
-  // marquee speeds up with scroll velocity
-  const track = $('.marquee__track');
-  if (track && lenis) {
-    lenis.on('scroll', ({ velocity }) => {
-      const s = 1 + Math.min(4, Math.abs(velocity) * 0.25);
-      track.style.animationDuration = `${38 / s}s`;
+const splits = [];
+if (!reduce && 'IntersectionObserver' in window) {
+  document.documentElement.classList.add('anim');
+  const groups = [
+    ['.section .h2 .line > span', 0.1, 'rv-line'],
+    ['.statement__grid .fact', 0.08],
+    ['#svc .svc__item', 0.06],
+    ['.section-head__note', 0],
+    ['.section .eyebrow, .divisions .eyebrow', 0],
+    ['.step', 0.15, 'rv-step'],
+    ['.footer__word', 0],
+  ];
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    io.unobserve(e.target);
+  }), { rootMargin: '0px 0px -12% 0px' });
+  for (const [sel, stagger, extra] of groups) {
+    // stagger siblings that share a parent
+    const byParent = new Map();
+    $$(sel).forEach((el) => {
+      const key = el.closest('.h2, .statement__grid, #svc, .steps') || el;
+      const i = byParent.get(key) || 0; byParent.set(key, i + 1);
+      el.classList.add('rv'); if (extra) el.classList.add(extra);
+      el.style.setProperty('--d', `${i * stagger}s`);
+      io.observe(el);
     });
   }
-
-  // steps: line draws, then content rises
-  $$('.step').forEach((step, i) => {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: '.steps', start: 'top 80%' } });
-    tl.to($('.step__line', step), { scaleX: 1, duration: 1.2, ease: 'expo.inOut', delay: i * 0.15 })
-      .from(step.querySelectorAll('.step__n, h3, p'), { opacity: 0, y: 24, duration: 0.9, stagger: 0.06, ease: 'expo.out' }, '-=0.6');
-  });
-
-  // footer wordmark rises
-  gsap.from('.footer__word', { yPercent: 40, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.footer', start: 'top 80%' } });
-
-  // hero content drifts and fades while scrolling away
-  gsap.to('.hero__content', { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to('.hero__hint, .hero__scroll', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '30% top', scrub: true } });
-
-  // ----- divisions: horizontal pinned scroll
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 681px)', () => {
-    const trackEl = $('#div-track');
-    const distance = () => Math.max(0, trackEl.scrollWidth - window.innerWidth);
-    const tween = gsap.to(trackEl, {
-      x: () => -distance(),
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '.divisions', start: 'top top', end: () => `+=${distance()}`, pin: '.divisions__pin',
-        scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
-        onUpdate: (st) => { $('#div-progress').style.transform = `scaleX(${st.progress})`; },
-      },
-    });
-    return () => gsap.set(trackEl, { clearProps: 'transform' });
-    $$('.dcard__media img').forEach((img) => {
-      gsap.fromTo(img, { xPercent: -6 }, { xPercent: 6, ease: 'none', scrollTrigger: { trigger: img.closest('.dcard'), containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
-    });
-    $$('.dcard').forEach((card) => {
-      gsap.fromTo(card, { rotateY: -14, opacity: 0.35 }, { rotateY: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left 105%', end: 'left 45%', scrub: true } });
-    });
-  });
-
-  // phones: cards are swiped natively; the bar shows how far
-  mm.add('(max-width: 680px)', () => {
-    const trackEl = $('#div-track'), bar = $('#div-progress');
-    const upd = () => { const max = trackEl.scrollWidth - trackEl.clientWidth; bar.style.transform = `scaleX(${max > 0 ? 0.25 + 0.75 * trackEl.scrollLeft / max : 1})`; };
-    trackEl.addEventListener('scroll', upd, { passive: true }); upd();
-    gsap.from('.dcard', { opacity: 0, y: 40, duration: 1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: trackEl, start: 'top 85%' } });
-    return () => trackEl.removeEventListener('scroll', upd);
-  });
-
-  // card tilt follows the pointer
-  if (fine) $$('[data-tilt]').forEach((card) => {
-    const inner = card;
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
-      gsap.to(inner, { rotateX: -py * 6, rotateY: px * 8, transformPerspective: 1200, duration: 0.6, ease: 'power3' });
-    });
-    card.addEventListener('pointerleave', () => gsap.to(inner, { rotateX: 0, rotateY: 0, duration: 0.9, ease: 'elastic.out(1, 0.5)' }));
-  });
-
-  window.addEventListener('load', () => ScrollTrigger.refresh());
-  document.fonts && document.fonts.ready.then(() => ScrollTrigger.refresh());
+  $$('.split-words').forEach((el) => splits.push({ el, words: splitWords(el) }));
 }
+
+// ---------- Scroll-driven effects (one rAF per frame) ----------
+const heroContent = $('.hero__content'), heroHints = $$('.hero__hint, .hero__scroll');
+const divSection = $('.divisions'), divPin = $('.divisions__pin'), divTrack = $('#div-track'), divBar = $('#div-progress');
+const dcards = $$('.dcard'), dimgs = $$('.dcard__media img');
+const wide = window.matchMedia('(min-width: 681px)');
+let divDistance = 0, divShown = 0, lastY = window.scrollY, ticking = false;
+
+function layoutDivisions() {
+  if (wide.matches && !reduce) {
+    divTrack.style.transform = '';
+    divDistance = Math.max(0, divTrack.scrollWidth - window.innerWidth);
+    // the section is as tall as the sideways distance, and the pin sticks while you scroll it
+    divSection.style.height = `${divPin.offsetHeight + divDistance}px`;
+    divSection.classList.add('is-pinned');
+  } else {
+    divSection.style.height = '';
+    divSection.classList.remove('is-pinned');
+    divTrack.style.transform = '';
+    dcards.forEach((c) => c.style.removeProperty('--ry'));
+  }
+  update();
+}
+
+function update() {
+  ticking = false;
+  const y = window.scrollY, vh = window.innerHeight;
+  // header hides on scroll down
+  if (!document.body.classList.contains('menu-open')) header.classList.toggle('is-hidden', y > 200 && y > lastY);
+  lastY = y;
+  // hero drifts and fades away, 3D camera follows
+  if (y < vh * 1.2) {
+    const p = clamp(y / vh);
+    if (!reduce) {
+      heroContent.style.transform = `translateY(${-p * 18}%)`;
+      heroContent.style.opacity = String(1 - p);
+      heroHints.forEach((h) => { h.style.opacity = String(1 - clamp(p / 0.3)); });
+    }
+    if (dunes) dunes.setScroll(p);
+  }
+  // words brighten as they scroll through
+  for (const { el, words } of splits) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom < -50 || r.top > vh + 50) continue;
+    const p = clamp((vh * 0.8 - r.top) / (r.height + vh * 0.35));
+    const n = words.length * p;
+    words.forEach((w, i) => { w.style.opacity = String(0.14 + 0.86 * clamp(n - i)); });
+  }
+  // divisions: sideways movement while pinned
+  if (divSection.classList.contains('is-pinned')) {
+    const target = clamp(-divSection.getBoundingClientRect().top / (divDistance || 1));
+    divShown += (target - divShown) * 0.18; // smoothing
+    if (Math.abs(target - divShown) < 0.0005) divShown = target;
+    const x = -divShown * divDistance;
+    divTrack.style.transform = `translate3d(${x}px, 0, 0)`;
+    divBar.style.transform = `scaleX(${divShown})`;
+    const W = window.innerWidth;
+    dcards.forEach((c) => {
+      const left = c.offsetLeft + x;
+      const k = clamp((W * 1.05 - left) / (W * 0.6));
+      c.style.setProperty('--ry', `${-14 * (1 - k)}deg`);
+      c.style.opacity = String(0.35 + 0.65 * k);
+    });
+    dimgs.forEach((img) => {
+      const c = img.closest('.dcard'), left = c.offsetLeft + x;
+      const k = clamp((W - left) / (W + c.offsetWidth));
+      img.style.transform = `scale(1.15) translateX(${-6 + 12 * k}%)`;
+    });
+    if (divShown !== target) requestTick();
+  }
+}
+function requestTick() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+window.addEventListener('scroll', requestTick, { passive: true });
+window.addEventListener('resize', layoutDivisions);
+wide.addEventListener && wide.addEventListener('change', layoutDivisions);
+window.addEventListener('load', layoutDivisions);
+layoutDivisions();
+
+// phones: cards are swiped natively; the bar shows how far
+divTrack.addEventListener('scroll', () => {
+  if (divSection.classList.contains('is-pinned')) return;
+  const max = divTrack.scrollWidth - divTrack.clientWidth;
+  divBar.style.transform = `scaleX(${max > 0 ? 0.25 + 0.75 * divTrack.scrollLeft / max : 1})`;
+}, { passive: true });
+
+// card tilt follows the pointer (combined with the scroll rotation through CSS variables)
+if (fine && !reduce) $$('[data-tilt]').forEach((card) => {
+  card.addEventListener('pointermove', (e) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--tx', `${-((e.clientY - r.top) / r.height - 0.5) * 6}deg`);
+    card.style.setProperty('--ty', `${((e.clientX - r.left) / r.width - 0.5) * 8}deg`);
+  });
+  card.addEventListener('pointerleave', () => { card.style.setProperty('--tx', '0deg'); card.style.setProperty('--ty', '0deg'); });
+});
 
 // ---------- Services accordion + floating image ----------
 $$('.svc__row').forEach((btn) => btn.addEventListener('click', () => {
@@ -250,28 +253,29 @@ $$('.svc__row').forEach((btn) => btn.addEventListener('click', () => {
   $$('.svc__item.is-open').forEach((o) => { if (o !== item) { o.classList.remove('is-open'); $('.svc__row', o).setAttribute('aria-expanded', 'false'); } });
   item.classList.toggle('is-open', open);
   btn.setAttribute('aria-expanded', String(open));
-  if (hasGsap) setTimeout(() => ScrollTrigger.refresh(), 750);
 }));
 
-if (fine && hasGsap && !reduce) {
-  const float = $('#svc-float'), img = $('#svc-float-img');
-  const fx = gsap.quickTo(float, 'x', { duration: 0.7, ease: 'power3' }), fy = gsap.quickTo(float, 'y', { duration: 0.7, ease: 'power3' });
-  let lastX = 0;
-  const list = $('#svc');
+if (fine && !reduce && !lite) {
+  const float = $('#svc-float'), img = $('#svc-float-img'), list = $('#svc');
+  const f = { x: 0, y: 0, tx: 0, ty: 0, rot: 0, run: false };
+  let loaded = false;
+  const step = () => {
+    f.x += (f.tx - f.x) * 0.15; f.y += (f.ty - f.y) * 0.15;
+    const rot = clamp((f.tx - f.x) * 0.08, -12, 12);
+    float.style.transform = `translate(${f.x}px, ${f.y}px) rotate(${rot}deg)`;
+    if (f.run) requestAnimationFrame(step);
+  };
   $$('.svc__item').forEach((item) => {
-    const pre = new Image(); pre.src = item.dataset.img;
     $('.svc__row', item).addEventListener('pointerenter', () => {
+      if (!loaded) { loaded = true; $$('.svc__item').forEach((i) => { new Image().src = i.dataset.img; }); }
       img.src = item.dataset.img;
-      gsap.to(float, { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' });
+      float.classList.add('is-on');
     });
   });
-  list.addEventListener('pointermove', (e) => {
-    fx(e.clientX + 40); fy(e.clientY);
-    gsap.to(float, { rotate: Math.max(-12, Math.min(12, (e.clientX - lastX) * 0.6)), duration: 0.5 });
-    lastX = e.clientX;
-  });
-  list.addEventListener('pointerleave', () => gsap.to(float, { opacity: 0, scale: 0.6, rotate: 0, duration: 0.4 }));
-  $$('.svc__body').forEach((b) => b.addEventListener('pointerenter', () => gsap.to(float, { opacity: 0, scale: 0.6, duration: 0.3 })));
+  list.addEventListener('pointerenter', (e) => { f.x = f.tx = e.clientX + 40; f.y = f.ty = e.clientY; if (!f.run) { f.run = true; requestAnimationFrame(step); } });
+  list.addEventListener('pointermove', (e) => { f.tx = e.clientX + 40; f.ty = e.clientY; });
+  list.addEventListener('pointerleave', () => { float.classList.remove('is-on'); f.run = false; });
+  $$('.svc__body').forEach((b) => b.addEventListener('pointerenter', () => float.classList.remove('is-on')));
 }
 
 // ---------- Phone action bar ----------

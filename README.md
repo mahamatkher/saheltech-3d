@@ -1,7 +1,8 @@
 # SahelTech 3D site
 
-A one-page SahelTech site: dark editorial layout with a WebGL dune field in the hero
-(three.js), smooth scroll (Lenis) and scroll animations (GSAP + ScrollTrigger).
+A one-page SahelTech site with a WebGL dune field in the hero. It is built to be light for slow
+connections: no libraries (plain WebGL, CSS transitions, IntersectionObserver), about 95 KB
+compressed for the page, code and fonts. With data saver on or on 2G, the 3D is skipped.
 It's an original design in the style of award-winning studio sites.
 
 ## Run locally
@@ -23,4 +24,4 @@ The form sends messages straight to kherou02@gmail.com through FormSubmit (forms
 - `site/index.html`: page structure and copy (taken from the existing SahelTech site)
 - `site/assets/css/style.css`: design system and layout
 - `site/assets/js/main.js`: preloader, menu, cursor, scroll animations, form
-- `site/assets/js/scene.js`: WebGL hero (dune lines, drifting sand, hover and hold interaction)
+- `site/assets/js/scene.js`: WebGL hero in plain WebGL (dune lines, drifting sand, hover and hold)
