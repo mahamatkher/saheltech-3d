@@ -285,6 +285,24 @@ if (actionbar && 'IntersectionObserver' in window) {
 
 $('#year').textContent = new Date().getFullYear();
 
+// ---------- Social links ----------
+// Paste each page's full address between the quotes. An icon becomes clickable
+// as soon as it has an address; until then it shows but goes nowhere.
+const SOCIAL_LINKS = {
+  facebook: '',   // e.g. 'https://www.facebook.com/yourpage'
+  instagram: '',  // e.g. 'https://www.instagram.com/yourname'
+  linkedin: '',   // e.g. 'https://www.linkedin.com/company/yourcompany'
+  tiktok: '',     // e.g. 'https://www.tiktok.com/@yourname'
+  x: '',          // e.g. 'https://x.com/yourname'
+  youtube: '',    // e.g. 'https://www.youtube.com/@yourchannel'
+  telegram: '',   // e.g. 'https://t.me/yourname'
+};
+$$('[data-social]').forEach((a) => {
+  const url = SOCIAL_LINKS[a.dataset.social];
+  if (url) { a.href = url; a.dataset.cursor = 'Open'; }
+  else { a.setAttribute('aria-disabled', 'true'); a.title = `${a.getAttribute('aria-label')} (coming soon)`; }
+});
+
 // ---------- Contact form ----------
 const form = $('#contact-form');
 const statusEl = $('#form-status');
