@@ -75,7 +75,7 @@ function intro() {
 (function preload() {
   const loader = $('#loader');
   if (!loader) return intro();
-  const num = $('#loader-num'), arc = $('#loader-arc');
+  const arc = $('#loader-arc');
   if (!hasGsap || reduce) { loader.remove(); return intro(); }
   lenis && lenis.stop();
   const state = { v: 0 };
@@ -91,12 +91,11 @@ function intro() {
     const goal = Math.min(target, t);
     state.v += (goal - state.v) * 0.12;
     if (goal === 1 && state.v > 0.995) state.v = 1;
-    num.textContent = String(Math.round(state.v * 100));
     arc.style.strokeDashoffset = String(100 - state.v * 100);
     if (state.v < 1) return requestAnimationFrame(tick);
     gsap.timeline({ onComplete: () => { loader.remove(); lenis && lenis.start(); } })
       .to('.loader__ring', { scale: 0.86, duration: 0.35, ease: 'power2.in' })
-      .to('.loader__ring, .loader__caption', { scale: 1.25, opacity: 0, duration: 0.45, ease: 'power3.in' })
+      .to('.loader__ring', { scale: 1.25, opacity: 0, duration: 0.45, ease: 'power3.in' })
       // the white screen closes into a circle in the middle, uncovering the dark site
       .to(loader, { clipPath: 'circle(0% at 50% 50%)', duration: 1, ease: 'expo.inOut' }, '-=0.2')
       .add(intro, '-=0.55');
@@ -172,6 +171,7 @@ if (fine && !reduce && hasGsap) {
   const dot = $('.cursor__dot'), ring = $('.cursor__ring'), label = $('#cursor-label');
   const xDot = gsap.quickTo(dot, 'x', { duration: 0.1 }), yDot = gsap.quickTo(dot, 'y', { duration: 0.1 });
   const xRing = gsap.quickTo([ring, label], 'x', { duration: 0.45, ease: 'power3' }), yRing = gsap.quickTo([ring, label], 'y', { duration: 0.45, ease: 'power3' });
+  window.addEventListener('pointermove', () => gsap.to(cursor, { opacity: 1, duration: 0.3 }), { once: true });
   window.addEventListener('pointermove', (e) => { xDot(e.clientX); yDot(e.clientY); xRing(e.clientX); yRing(e.clientY); });
   document.addEventListener('pointerover', (e) => {
     const t = e.target.closest('[data-cursor], a, button, label, input, textarea');
