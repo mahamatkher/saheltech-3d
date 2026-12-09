@@ -6,6 +6,9 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// Messages in the page's language (written into each page by build.mjs from src/i18n/)
+const T = JSON.parse($('#i18n').textContent);
+const rtl = document.documentElement.dir === 'rtl';
 // Very slow connection or data saver on: skip the 3D and photo preloading.
 const conn = navigator.connection || {};
 const lite = !!(conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''));
@@ -44,7 +47,7 @@ let menuTimer = 0;
 function setMenu(open) {
   clearTimeout(menuTimer);
   menuBtn.setAttribute('aria-expanded', String(open));
-  menuBtn.querySelector('.menu-btn__text').textContent = open ? 'Close' : 'Menu';
+  menuBtn.querySelector('.menu-btn__text').textContent = open ? T.close : T.menu;
   document.body.classList.toggle('menu-open', open);
   if (open) {
     menu.hidden = false;
@@ -58,6 +61,11 @@ function setMenu(open) {
 }
 menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+
+// remember the language a visitor picks, so the home address opens in it next time
+$$('[data-lang]').forEach((a) => a.addEventListener('click', () => {
+  try { localStorage.setItem('lang', a.dataset.lang); } catch (err) { /* storage blocked: still switches */ }
+}));
 
 $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
   const id = a.getAttribute('href');
@@ -205,20 +213,20 @@ function update() {
     const target = clamp(-divSection.getBoundingClientRect().top / (divDistance || 1));
     divShown += (target - divShown) * 0.18; // smoothing
     if (Math.abs(target - divShown) < 0.0005) divShown = target;
-    const x = -divShown * divDistance;
+    const x = (rtl ? 1 : -1) * divShown * divDistance;   // Arabic: the cards come in from the left
     divTrack.style.transform = `translate3d(${x}px, 0, 0)`;
     divBar.style.transform = `scaleX(${divShown})`;
     const W = window.innerWidth;
     dcards.forEach((c) => {
-      const left = c.offsetLeft + x;
-      const k = clamp((W * 1.05 - left) / (W * 0.6));
-      c.style.setProperty('--ry', `${-14 * (1 - k)}deg`);
+      const left = c.offsetLeft + x, right = left + c.offsetWidth;
+      const k = rtl ? clamp((right + W * 0.05) / (W * 0.6)) : clamp((W * 1.05 - left) / (W * 0.6));
+      c.style.setProperty('--ry', `${(rtl ? 14 : -14) * (1 - k)}deg`);
       c.style.opacity = String(0.35 + 0.65 * k);
     });
     dimgs.forEach((img) => {
       const c = img.closest('.dcard'), left = c.offsetLeft + x;
-      const k = clamp((W - left) / (W + c.offsetWidth));
-      img.style.transform = `scale(1.15) translateX(${-6 + 12 * k}%)`;
+      const k = rtl ? clamp((left + c.offsetWidth) / (W + c.offsetWidth)) : clamp((W - left) / (W + c.offsetWidth));
+      img.style.transform = `scale(1.15) translateX(${(rtl ? -1 : 1) * (-6 + 12 * k)}%)`;
     });
     if (divShown !== target) requestTick();
   }
@@ -234,7 +242,7 @@ layoutDivisions();
 divTrack.addEventListener('scroll', () => {
   if (divSection.classList.contains('is-pinned')) return;
   const max = divTrack.scrollWidth - divTrack.clientWidth;
-  divBar.style.transform = `scaleX(${max > 0 ? 0.25 + 0.75 * divTrack.scrollLeft / max : 1})`;
+  divBar.style.transform = `scaleX(${max > 0 ? 0.25 + 0.75 * Math.abs(divTrack.scrollLeft) / max : 1})`;
 }, { passive: true });
 
 // card tilt follows the pointer (combined with the scroll rotation through CSS variables)
@@ -273,8 +281,9 @@ if (fine && !reduce && !lite) {
       float.classList.add('is-on');
     });
   });
-  list.addEventListener('pointerenter', (e) => { f.x = f.tx = e.clientX + 40; f.y = f.ty = e.clientY; if (!f.run) { f.run = true; requestAnimationFrame(step); } });
-  list.addEventListener('pointermove', (e) => { f.tx = e.clientX + 40; f.ty = e.clientY; });
+  const off = rtl ? -40 : 40;
+  list.addEventListener('pointerenter', (e) => { f.x = f.tx = e.clientX + off; f.y = f.ty = e.clientY; if (!f.run) { f.run = true; requestAnimationFrame(step); } });
+  list.addEventListener('pointermove', (e) => { f.tx = e.clientX + off; f.ty = e.clientY; });
   list.addEventListener('pointerleave', () => { float.classList.remove('is-on'); f.run = false; });
   $$('.svc__body').forEach((b) => b.addEventListener('pointerenter', () => float.classList.remove('is-on')));
 }
@@ -304,8 +313,8 @@ const SOCIAL_LINKS = {
 };
 $$('[data-social]').forEach((a) => {
   const url = SOCIAL_LINKS[a.dataset.social];
-  if (url) { a.href = url; a.dataset.cursor = 'Open'; }
-  else { a.setAttribute('aria-disabled', 'true'); a.title = `${a.getAttribute('aria-label')} (coming soon)`; }
+  if (url) { a.href = url; a.dataset.cursor = T.open; }
+  else { a.setAttribute('aria-disabled', 'true'); a.title = `${a.getAttribute('aria-label')} ${T.soon}`; }
 });
 
 // ---------- Contact form ----------
@@ -323,17 +332,18 @@ function setErr(name, msg) {
 }
 function validate(d) {
   const errs = {};
-  if (d.name.length < 2) errs.name = 'Enter your name.';
-  if (!EMAIL_RE.test(d.email)) errs.email = 'Enter a valid email address.';
-  if (d.phone && !/^[+\d][\d\s().-]{5,}$/.test(d.phone)) errs.phone = 'Enter a valid phone number or leave it empty.';
-  if (!TOPIC_LABELS[d.topic]) errs.topic = 'Choose a topic.';
-  if (d.message.length < 10) errs.message = 'Tell us a little more (at least 10 characters).';
+  if (d.name.length < 2) errs.name = T.errName;
+  if (!EMAIL_RE.test(d.email)) errs.email = T.errEmail;
+  if (d.phone && !/^[+\d][\d\s().-]{5,}$/.test(d.phone)) errs.phone = T.errPhone;
+  if (!TOPIC_LABELS[d.topic]) errs.topic = T.errTopic;
+  if (d.message.length < 10) errs.message = T.errMessage;
   ['name', 'email', 'phone', 'topic', 'message'].forEach((k) => setErr(k, errs[k]));
   return errs;
 }
 function mailtoFallback(d) {
   const body = `${d.message}\n\n${d.name}\n${d.email}${d.phone ? `\n${d.phone}` : ''}`;
-  location.href = `mailto:${form.dataset.fallback}?subject=${encodeURIComponent(`${TOPIC_LABELS[d.topic]} (website)`)}&body=${encodeURIComponent(body)}`;
+  const topic = form.querySelector(`input[name="topic"][value="${d.topic}"]`).nextElementSibling.textContent;   // in the page's language
+  location.href = `mailto:${form.dataset.fallback}?subject=${encodeURIComponent(`${topic} · SahelTech`)}&body=${encodeURIComponent(body)}`;
 }
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -360,11 +370,12 @@ form.addEventListener('submit', async (e) => {
     Email: d.email,
     Phone: d.phone || 'Not given',
     Topic: TOPIC_LABELS[d.topic],
+    Language: T.langName,   // the visitor's language, to reply in it
     Message: d.message,
   });
   form.reset();
   statusEl.className = 'form__status ok';
-  statusEl.textContent = 'Thank you. Your message has been sent. We will reply by email, usually within 24 hours.';
+  statusEl.textContent = T.sent;
 
   // keepalive lets delivery finish even if the visitor closes the page.
   // A form-encoded body is a "simple" request, so no CORS preflight is needed.
@@ -377,9 +388,9 @@ form.addEventListener('submit', async (e) => {
       if (ok) return;
       // Delivery definitely failed: offer the visitor's email app so the message is not lost.
       statusEl.className = 'form__status err';
-      statusEl.textContent = 'Sorry, your message could not be delivered. ';
+      statusEl.textContent = T.failed;
       const a = document.createElement('a');
-      a.href = '#'; a.className = 'link'; a.textContent = 'Send it with your email app instead';
+      a.href = '#'; a.className = 'link'; a.textContent = T.fallback;
       a.addEventListener('click', (ev) => { ev.preventDefault(); mailtoFallback(d); });
       statusEl.appendChild(a);
     });

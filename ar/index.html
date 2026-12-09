@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<!--
+  © 2026 SahelTech. All rights reserved.
+  The design, code and text of this website belong to SahelTech and may not be copied
+  or reused without written permission. The photos, fonts and social media logos belong
+  to their owners and are used under their licenses (fonts: assets/fonts/OFL.txt).
+-->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SahelTech · تقنية مصممة للساحل</title>
+  <meta name="description" content="SahelTech شركة للتقنية وخدمات الأعمال في إنجامينا: مواقع وتطبيقات، وبرمجيات أعمال، ودعم تقني، وكاميرات مراقبة وأنظمة أمن، ومدفوعات رقمية، وسفر وتأشيرات.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="author" content="SahelTech">
+  <meta name="copyright" content="© 2026 SahelTech. جميع الحقوق محفوظة.">
+  <link rel="icon" href="../assets/brand/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+  <meta property="og:title" content="SahelTech">
+  <meta property="og:description" content="خدمات التقنية والحلول الرقمية وخدمات الأعمال من إنجامينا.">
+  <meta property="og:image" content="https://mahamatkher.github.io/saheltech-3d/assets/brand/og-image.jpg">
+  <meta property="og:url" content="https://mahamatkher.github.io/saheltech-3d/ar/">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <link rel="canonical" href="https://mahamatkher.github.io/saheltech-3d/ar/">
+  <link rel="alternate" hreflang="fr" href="https://mahamatkher.github.io/saheltech-3d/">
+  <link rel="alternate" hreflang="ar" href="https://mahamatkher.github.io/saheltech-3d/ar/">
+  <link rel="alternate" hreflang="x-default" href="https://mahamatkher.github.io/saheltech-3d/">
+  <style>
+/*! © 2026 SahelTech. All rights reserved. This design and code belong to SahelTech; do not copy or reuse without written permission.
+Fonts: Instrument Serif, Plus Jakarta Sans and Markazi Text, SIL Open Font License 1.1 (assets/fonts/OFL.txt). */
+@font-face { font-family: "Serif"; src: url("../assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Serif"; src: url("../assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Jakarta"; src: url("../assets/fonts/jakarta.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212; }
+@font-face { font-family: "Jakarta"; src: url("../assets/fonts/jakarta-ext.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20C0, U+2113; }
+@font-face { font-family: "Serif"; src: url("../assets/fonts/markazi-arabic.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+060C, U+061B, U+061F, U+0621-063A, U+0640-0652, U+0660-066D, U+0670, U+200C-200F; }
+@font-face { font-family: "Serif"; src: url("../assets/fonts/markazi-arabic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+060C, U+061B, U+061F, U+0621-063A, U+0640-0652, U+0660-066D, U+0670, U+200C-200F; }
+:root {
+--bg: #ffffff;
+--bg-2: #f4f4f2;
+--ink: #0b0c0f;
+--ink-2: #55565c;
+--ink-3: #8b8c92;
+--line: #e2e2e5;
+--accent: #2f6bff;
+--accent-2: #2f6bff;
+--sand: #d9a25b;
+--serif: "Serif", "Times New Roman", serif;
+--sans: "Jakarta", system-ui, -apple-system, "Segoe UI", sans-serif;
+--mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Roboto Mono", "DejaVu Sans Mono", monospace;
+--ease: cubic-bezier(.22, 1, .36, 1);
+--pad: clamp(20px, 4vw, 56px);
+--maxw: 1680px;
+--edge: max(var(--pad), calc((100vw - var(--maxw)) / 2 + var(--pad)));
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-x: clip; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+em { font-family: var(--serif); font-style: italic; font-weight: 400; }
+::selection { background: var(--accent); color: #fff; }
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; border-radius: 2px; }
+.mono { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.label { color: var(--ink-3); margin: 0 0 8px; }
+.wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 var(--pad); }
+.section { padding: clamp(96px, 14vw, 200px) 0; position: relative; }
+.eyebrow { color: var(--ink-2); margin: 0 0 28px; display: flex; align-items: center; gap: 10px; }
+.star { color: var(--accent); font-size: 14px; }
+.skip { position: fixed; left: 12px; top: -60px; z-index: 300; background: var(--ink); color: var(--bg); padding: 10px 14px; }
+.skip:focus { top: 12px; }
+.h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 7.2vw, 120px); line-height: .95; letter-spacing: -.02em; margin: 0; }
+.h2 em { color: var(--accent-2); }
+.line { display: block; overflow: hidden; padding-bottom: .06em; }
+.line > span { display: inline-block; will-change: transform; }
+.link { position: relative; display: inline-block; }
+.link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease); }
+.link:hover::after { transform: scaleX(1); transform-origin: left; }
+.btn { position: relative; display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 26px; border-radius: 999px; font-size: 15px; font-weight: 500; overflow: hidden; isolation: isolate; white-space: nowrap; }
+.btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform .5s var(--ease); }
+.btn:hover svg { transform: translateX(4px); }
+.btn::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; transform: translateY(101%); transition: transform .6s var(--ease); }
+.btn:hover::before { transform: translateY(0); }
+.btn--solid { background: var(--accent); color: #fff; }
+.btn--solid::before { background: var(--ink); }
+.btn--solid:hover { color: var(--bg); }
+.btn--ghost { border: 1px solid #0b0c0f26; color: var(--ink); background: #ffffffb3; backdrop-filter: blur(10px); }
+.btn--ghost::before { background: var(--ink); }
+.btn--ghost:hover { color: var(--bg); }
+.btn span, .btn svg { transition: color .4s; }
+.hero__canvas.is-ready { opacity: 1; }
+.cursor { position: fixed; left: 0; top: 0; z-index: 250; pointer-events: none; display: none; opacity: 0; }
+.has-cursor .cursor { display: block; }
+.has-cursor, .has-cursor a, .has-cursor button, .has-cursor label { cursor: none; }
+.cursor__dot { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--ink); }
+.cursor__ring { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; transition: width .4s var(--ease), height .4s var(--ease), margin .4s var(--ease); }
+.cursor__ring svg { width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
+.cursor__track { fill: none; stroke: #0b0c0f40; stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill .3s; }
+.cursor__progress { fill: none; stroke: var(--accent-2); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 170; stroke-dashoffset: 170; }
+.cursor__label { position: absolute; left: 0; top: 0; color: var(--bg); font-size: 11px; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+.cursor.is-label .cursor__ring { width: 84px; height: 84px; margin: -42px 0 0 -42px; }
+.cursor.is-label .cursor__track { fill: var(--ink); stroke: transparent; }
+.cursor.is-label .cursor__label { opacity: 1; }
+.cursor.is-label .cursor__dot { opacity: 0; }
+.cursor.is-hover .cursor__ring { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+.header { position: fixed; inset: 0 0 auto; z-index: 120; display: flex; align-items: center; justify-content: space-between; padding: calc(22px + env(safe-area-inset-top)) var(--edge) 22px; transition: transform .6s var(--ease); mix-blend-mode: normal; }
+.header.is-hidden { transform: translateY(-110%); }
+.header__logo { padding: 10px 0; font-family: var(--sans); font-weight: 700; font-size: 24px; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
+.header__logo span { color: var(--accent); }
+.header__right { display: flex; align-items: center; gap: 14px; }
+.menu-btn { display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 500; font-size: 15px; }
+.lang { display: inline-grid; place-items: center; min-width: 52px; height: 52px; padding: 0 16px; border-radius: 999px; border: 1px solid #0b0c0f26; background: #ffffffb3; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: .04em; transition: background .35s, color .35s, border-color .35s; }
+.lang:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.lang[lang="ar"], .lang-link[lang="ar"] { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; letter-spacing: 0; }
+.lang[lang="ar"] { padding: 0; font-size: 21px; font-weight: 500; }
+.lang-link[lang="ar"] { font-size: 18px; }
+.menu-btn__lines { display: grid; gap: 5px; width: 18px; }
+.menu-btn__lines i { display: block; height: 1.5px; background: currentColor; transition: transform .5s var(--ease); }
+.menu-open .menu-btn__lines i:first-child { transform: translateY(3.25px) rotate(45deg); }
+.menu-open .menu-btn__lines i:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+.menu { position: fixed; inset: 0; z-index: 110; }
+.menu[hidden] { display: none; }
+.menu__bg { position: absolute; inset: 0; background: var(--bg-2); clip-path: circle(0% at calc(100% - 80px) 46px); transition: clip-path .85s cubic-bezier(.76, 0, .24, 1); }
+.menu.is-open .menu__bg { clip-path: circle(150% at calc(100% - 80px) 46px); }
+.menu__inner { position: relative; height: 100%; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: 1.6fr 1fr; align-items: end; gap: 40px; padding: 110px var(--edge) var(--pad); }
+.menu__list { list-style: none; margin: 0; padding: 0; }
+.menu__list li { overflow: hidden; border-top: 1px solid var(--line); }
+.menu__list a { display: flex; align-items: baseline; gap: 24px; padding: 6px 0; font-family: var(--serif); font-size: clamp(36px, min(7vw, 9vh), 104px); line-height: 1.02; transform: translateY(110%); transition: transform .5s var(--ease), color .4s, padding .5s var(--ease); }
+.menu.is-open .menu__list a { transform: none; transition: transform .9s var(--ease) calc(.35s + var(--i, 0) * .06s), color .4s, padding .5s var(--ease); }
+.menu__list li:nth-child(2) a { --i: 1; } .menu__list li:nth-child(3) a { --i: 2; } .menu__list li:nth-child(4) a { --i: 3; } .menu__list li:nth-child(5) a { --i: 4; }
+.menu__list a span { color: var(--ink-3); }
+.menu__list a:hover { color: var(--accent-2); padding-left: 20px; }
+.menu__aside { display: grid; gap: 6px; align-content: end; color: var(--ink-2); opacity: 0; transition: opacity .3s; }
+.menu.is-open .menu__aside { opacity: 1; transition: opacity .6s .55s; }
+.menu__aside .label { margin-top: 24px; }
+.hero { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.hero__grain { position: absolute; inset: 0; pointer-events: none; opacity: .045; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+.hero__content { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding: 120px var(--edge) clamp(72px, 12vh, 140px); pointer-events: none; }
+.hero__content a { pointer-events: auto; }
+.hero__title { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, min(11.5vw, 19vh), 210px); line-height: .9; letter-spacing: -.03em; margin: 0 0 40px; }
+.hero__title em { color: var(--accent-2); }
+.hero__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; flex-wrap: wrap; }
+.hero__lead { text-shadow: 0 0 18px var(--bg), 0 0 6px var(--bg); max-width: 440px; margin: 0; color: var(--ink-2); font-size: 17px; }
+.hero__ctas { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.hero__ctas .link { color: var(--ink-2); padding: 14px 0; }
+.hero__hint { position: absolute; z-index: 2; top: 50%; right: var(--edge); transform: translateY(-50%); display: grid; gap: 10px; text-align: right; color: var(--ink-3); pointer-events: none; }
+.hero__hint { text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
+.hero__hint span { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.hint-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.hero__hold { color: var(--ink-2); }
+.hero__scroll { position: absolute; z-index: 2; left: 50%; bottom: 28px; transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; color: var(--ink-3); }
+.hero__scroll i { width: 1px; height: 40px; background: linear-gradient(var(--ink-2), transparent); animation: drip 2s var(--ease) infinite; transform-origin: top; }
+@keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.statement__text, .mission__text { font-family: var(--serif); font-size: clamp(30px, 4.2vw, 68px); line-height: 1.08; letter-spacing: -.01em; margin: 0; max-width: 22ch; max-width: 1180px; }
+.split-words .w { display: inline-block; opacity: .14; transition: none; }
+.statement__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: clamp(64px, 9vw, 120px); border-top: 1px solid var(--line); }
+.fact { padding: 24px 24px 0 0; border-right: 1px solid var(--line); }
+.fact + .fact { padding-left: 24px; }
+.fact:last-child { border-right: 0; }
+.fact .label { display: block; }
+.fact strong { font-weight: 400; font-size: 18px; }
+.marquee { border-block: 1px solid var(--line); overflow: hidden; padding: 28px 0; }
+.marquee__track { display: flex; align-items: center; gap: 48px; width: max-content; font-family: var(--serif); font-size: clamp(48px, 7vw, 110px); line-height: 1; white-space: nowrap; animation: marquee 38s linear infinite; }
+.marquee__track b { color: var(--accent); font-size: .4em; font-weight: 400; }
+.marquee__track em { color: transparent; -webkit-text-stroke: 1px var(--ink-2); }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.section-head { display: grid; grid-template-columns: 1fr; gap: 0; margin-bottom: clamp(56px, 7vw, 96px); position: relative; }
+.section-head__note { max-width: 340px; color: var(--ink-2); margin: 32px 0 0; justify-self: end; }
+.svc { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.svc__item { border-bottom: 1px solid var(--line); position: relative; }
+.svc__row { width: 100%; display: grid; grid-template-columns: 80px 1fr auto 40px; align-items: center; gap: 24px; padding: clamp(22px, 3vw, 38px) 0; text-align: left; position: relative; }
+.svc__row::before { content: ""; position: absolute; inset: 0 calc(var(--pad) * -1); background: var(--ink); transform: scaleY(0); transform-origin: bottom; transition: transform .6s var(--ease); z-index: -1; }
+.svc__item { isolation: isolate; }
+.svc__num { color: var(--ink-3); transition: color .4s; }
+.svc__name { font-family: var(--serif); font-size: clamp(32px, 4.6vw, 76px); line-height: 1; letter-spacing: -.01em; transition: transform .6s var(--ease), color .4s; }
+.svc__tag { color: var(--ink-3); transition: color .4s; }
+.svc__plus { position: relative; width: 22px; height: 22px; justify-self: end; }
+.svc__plus::before, .svc__plus::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: currentColor; transition: transform .5s var(--ease); }
+.svc__plus::after { transform: rotate(90deg); }
+.svc__row[aria-expanded="true"] .svc__plus::after { transform: rotate(0); }
+@media (hover: hover) {
+.svc__row:hover::before { transform: scaleY(1); }
+.svc__row:hover { color: var(--bg); }
+.svc__row:hover .svc__name { transform: translateX(24px); }
+.svc__row:hover .svc__num, .svc__row:hover .svc__tag { color: #9a9ba0; }
+}
+.svc__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .7s var(--ease); }
+.svc__item.is-open .svc__body { grid-template-rows: 1fr; }
+.svc__inner { overflow: hidden; padding-left: 104px; }
+.svc__inner p { max-width: 620px; color: var(--ink-2); font-size: 18px; margin: 0 0 20px; }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 36px; padding: 0; }
+.chips li { border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; color: var(--ink-2); }
+.svc-float { position: fixed; left: 0; top: 0; width: 300px; height: 210px; margin: -105px 0 0 -150px; pointer-events: none; z-index: 60; will-change: transform; }
+.svc-float img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; opacity: 0; transform: scale(.6); transition: opacity .35s, transform .5s var(--ease); }
+.svc-float.is-on img { opacity: 1; transform: none; }
+.divisions { position: relative; background: var(--bg-2); }
+.divisions__pin { padding-top: 70px; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; gap: 40px; }
+.divisions__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
+.divisions__head .eyebrow { margin: 0; }
+.divisions__note { max-width: 420px; color: var(--ink-2); margin: 0; }
+.divisions__track { display: flex; gap: clamp(16px, 2vw, 32px); padding: 0 var(--pad); width: max-content; perspective: 1200px; }
+.dcard { width: min(78vw, 980px); height: min(62vh, 560px); min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; transform: perspective(1200px) rotateX(var(--tx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--ty, 0deg))); transition: transform .4s ease-out; will-change: transform; }
+.divisions.is-pinned .divisions__pin { position: sticky; top: 0; }
+.divisions__track { will-change: transform; }
+.dcard__media { overflow: hidden; position: relative; }
+.dcard__media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); filter: grayscale(.4) contrast(1.05); }
+.dcard__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, #2f6bff26, transparent 60%); mix-blend-mode: multiply; }
+.dcard__body { padding: clamp(24px, 3vw, 48px); display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+.dcard__idx { color: var(--ink-3); }
+.dcard h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 4vw, 64px); line-height: .95; margin: 0; }
+.dcard h3 em { color: var(--accent-2); display: block; }
+.dcard p { color: var(--ink-2); margin: 0; }
+.dcard ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.dcard ul li { padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+.dcard--end { width: min(60vw, 640px); grid-template-columns: 1fr; place-content: center; justify-items: start; gap: 32px; padding: 48px; background: transparent; border-style: dashed; }
+.divisions__progress { margin: 0 var(--pad); height: 1px; background: var(--line); }
+.divisions__progress span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 32px); }
+.step { position: relative; padding: 32px 0 0; border-top: 1px solid var(--line); }
+.step__line { position: absolute; top: -1px; left: 0; height: 1px; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.step__n { color: var(--accent-2); }
+.step h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 3.4vw, 52px); margin: 40px 0 12px; line-height: 1; }
+.step p { color: var(--ink-2); margin: 0; max-width: 34ch; }
+.mission { border-top: 1px solid var(--line); }
+.mission__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 96px); }
+.mission__text { font-size: clamp(28px, 3vw, 46px); }
+.contact { background: var(--bg-2); }
+.contact__grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(48px, 7vw, 120px); align-items: start; }
+.contact__title { margin-bottom: 28px; }
+.contact__intro > p { color: var(--ink-2); max-width: 380px; }
+.contact__dl { margin: 48px 0 0; display: grid; gap: 22px; }
+.contact__dl dd { margin: 0; font-size: 20px; }
+.form { display: grid; gap: 28px; }
+.field { position: relative; }
+.field input, .field textarea { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); font: 400 20px/1.4 var(--sans); padding: 26px 0 12px; border-radius: 0; resize: vertical; transition: border-color .3s; }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--accent-2); }
+.field label { position: absolute; left: 0; top: 26px; color: var(--ink-3); font-size: 20px; pointer-events: none; transform-origin: left top; transition: transform .4s var(--ease), color .3s; }
+.field input:focus + label, .field input:not(:placeholder-shown) + label, .field textarea:focus + label, .field textarea:not(:placeholder-shown) + label { transform: translateY(-24px) scale(.62); color: var(--ink-2); }
+.field__err { display: block; color: #c8361f; font-size: 13px; min-height: 0; margin-top: 6px; }
+.field.has-err input, .field.has-err textarea { border-color: #c8361f; }
+.topics { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.topics legend { padding: 0; margin-bottom: 12px; }
+.topics label { position: relative; }
+.topics input { position: absolute; opacity: 0; inset: 0; }
+.topics label span { display: inline-block; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); font-size: 14px; transition: background .3s, color .3s, border-color .3s; }
+.topics label:hover span { border-color: var(--ink-2); color: var(--ink); }
+.topics input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.topics input:focus-visible + span { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.topics .field__err { flex-basis: 100%; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form__foot { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.form__status { margin: 0; color: var(--ink-2); font-size: 15px; }
+.form__status.ok { color: #12804a; }
+.form__status.err { color: #c8361f; }
+.form__note { color: var(--ink-3); margin: 0; }
+.btn[disabled] { opacity: .6; pointer-events: none; }
+.footer { padding: clamp(72px, 9vw, 120px) 0 28px; overflow: hidden; }
+.footer__grid { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 32px; color: var(--ink-2); line-height: 1.9; }
+.footer__grid p { margin: 0; }
+.social { max-width: 232px; list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 0; padding: 0; }
+.social a { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); transition: background .35s, color .35s, border-color .35s, transform .35s var(--ease); }
+.social a[aria-disabled="true"] { cursor: default; }
+.social a[href]:hover { background: var(--brand, var(--accent)); border-color: var(--brand, var(--accent)); color: #fff; transform: translateY(-3px); }
+.social svg { width: 19px; height: 19px; fill: currentColor; }
+.footer__word { font-family: var(--serif); font-size: clamp(90px, 22.5vw, 380px); line-height: .8; letter-spacing: -.045em; margin: clamp(60px, 8vw, 120px) 0 24px; white-space: nowrap; color: var(--ink); }
+.footer__word em { color: var(--accent); }
+.footer__base { display: flex; justify-content: space-between; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 20px; }
+.anim .rv { opacity: 0; transform: translateY(30px); transition: opacity 1s var(--ease) var(--d, 0s), transform 1.1s var(--ease) var(--d, 0s); }
+.anim .rv.in { opacity: 1; transform: none; }
+.anim .rv-line { opacity: 1; transform: translateY(110%); transition: transform 1.2s var(--ease) var(--d, 0s); }
+.anim .rv-step { opacity: 1; transform: none; }
+.anim .rv-step .step__line { transition: transform 1.2s cubic-bezier(.7, 0, .2, 1) var(--d, 0s); }
+.anim .rv-step.in .step__line { transform: scaleX(1); }
+.anim .rv-step .step__n, .anim .rv-step h3, .anim .rv-step p { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease) calc(var(--d, 0s) + .6s), transform .9s var(--ease) calc(var(--d, 0s) + .6s); }
+.anim .rv-step.in .step__n, .anim .rv-step.in h3, .anim .rv-step.in p { opacity: 1; transform: none; }
+.lite .hero__canvas, .lite .hero__hint { display: none; }
+.actionbar { display: none; }
+.hero__touch { display: none; }
+@keyframes intro-rise { from { transform: translateY(110%); } }
+@keyframes intro-fade { from { opacity: 0; transform: translateY(24px); } }
+@keyframes intro-drop { from { opacity: 0; transform: translateY(-30px); } }
+.hero__title .line > span { animation: intro-rise 1.2s cubic-bezier(.16, 1, .3, 1) backwards; }
+.hero__title .line:nth-child(2) > span { animation-delay: .1s; }
+.hero .reveal-up { animation: intro-fade 1.1s cubic-bezier(.16, 1, .3, 1) .25s backwards; }
+.hero .reveal-up ~ .reveal-up { animation-delay: .35s; }
+.header > * { animation: intro-drop 1s cubic-bezier(.16, 1, .3, 1) backwards; }
+.header > :nth-child(2) { animation-delay: .08s; }
+.hero__hint, .hero__scroll { animation: intro-fade 1s ease .5s backwards; }
+@media (max-width: 1000px) {
+.statement__grid { grid-template-columns: 1fr 1fr; }
+.fact:nth-child(2) { border-right: 0; }
+.fact:nth-child(3) { padding-left: 0; }
+.fact { padding-bottom: 24px; }
+.steps, .mission__grid, .contact__grid { grid-template-columns: 1fr; }
+.menu__inner { grid-template-columns: 1fr; }
+.dcard { grid-template-columns: 1fr; grid-template-rows: 40% 1fr; height: min(70vh, 620px); }
+.footer__grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 680px) {
+.section { padding: 88px 0; }
+.hero__touch { display: flex; align-items: center; gap: 8px; color: var(--ink-2); margin: 0 0 14px; }
+.hero__title { font-size: clamp(46px, 14.5vw, 72px); margin-bottom: 22px; }
+.hero__lead { font-size: 16px; }
+.hero__ctas { width: 100%; gap: 10px; }
+.hero__ctas .btn { width: 100%; justify-content: center; }
+.hero__ctas .link { margin: 0 auto; }
+.h2 { font-size: clamp(40px, 12vw, 60px); }
+.statement__text, .mission__text { font-size: clamp(26px, 7.4vw, 36px); }
+.marquee { padding: 18px 0; }
+.marquee__track { font-size: 44px; gap: 28px; }
+.svc__name { font-size: clamp(26px, 7.6vw, 36px); }
+.svc__inner p { font-size: 16px; }
+.chips li { font-size: 11px; padding: 7px 12px; }
+.divisions { padding: 88px 0 72px; }
+.divisions__pin { height: auto; padding-top: 0; gap: 28px; overflow: visible; }
+.divisions__track { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.divisions__track::-webkit-scrollbar { display: none; }
+.dcard { scroll-snap-align: center; flex: 0 0 84vw; height: auto; min-height: 520px; grid-template-rows: 200px 1fr; }
+.dcard--end { flex-basis: 84vw; min-height: 300px; }
+.dcard--end .h2 { font-size: 40px; }
+.divisions__progress { margin-top: 0; }
+.step h3 { margin-top: 20px; }
+.contact__dl dd { font-size: 18px; }
+.field input, .field textarea, .field label { font-size: 17px; }
+.form__foot .btn { width: 100%; justify-content: center; }
+.footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.footer__word { font-size: 25vw; }
+.actionbar { position: fixed; z-index: 100; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 8px; padding: 6px; border-radius: 999px; background: #ffffffe6; border: 1px solid #0b0c0f1a; box-shadow: 0 10px 30px #0b0c0f1f; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transform: translateY(150%); transition: transform .6s var(--ease); }
+.actionbar.is-on { transform: none; }
+.actionbar__btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 999px; font-size: 15px; font-weight: 500; color: var(--ink); }
+.actionbar__btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.actionbar__btn--main { flex: 1.6; background: var(--accent); color: #fff; }
+.header { padding: 16px var(--pad); }
+.header__logo { font-size: 20px; }
+.header .btn--ghost { display: none; }
+.menu-btn { height: 44px; padding: 0 18px; }
+.hero__hint { top: auto; bottom: 200px; display: none; }
+.hero__scroll { display: none; }
+.svc__row { grid-template-columns: 40px 1fr 24px; gap: 12px; }
+.svc__tag { display: none; }
+.svc__inner { padding-left: 52px; }
+.section-head__note { justify-self: start; }
+.hero__content::before { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(#ffffff00, #ffffffd9 40%); z-index: -1; }
+.divisions__head { flex-direction: column; align-items: flex-start; }
+.dcard { width: 84vw; }
+.dcard--end { width: 84vw; padding: 28px; }
+.statement__grid { grid-template-columns: 1fr; }
+.fact, .fact + .fact { padding: 18px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+.footer__base { flex-direction: column; gap: 6px; }
+}
+@media (max-width: 1000px) {
+.hero__hint { display: none; }
+}
+@media (max-width: 420px) {
+.footer__grid { grid-template-columns: 1fr; gap: 24px; }
+.btn { height: 48px; padding: 0 20px; }
+.menu__list a { gap: 14px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+.hero__content { padding-top: 90px; padding-bottom: 28px; }
+.hero__title { font-size: clamp(36px, 15vh, 80px); margin-bottom: 16px; }
+.hero__lead { font-size: 14px; max-width: 380px; }
+.hero__hint, .hero__scroll { display: none; }
+.eyebrow { margin-bottom: 14px; }
+.divisions__pin { gap: 14px; padding-top: 64px; }
+.divisions__note { display: none; }
+.dcard { height: 68vh; grid-template-columns: 1fr 1.2fr; grid-template-rows: none; }
+.dcard h3 { font-size: 30px; }
+.dcard ul, .dcard p { font-size: 12px; }
+.dcard ul li { padding: 4px 0; }
+.dcard__body { padding: 16px 20px; gap: 8px; }
+.menu__inner { grid-template-columns: 1.4fr 1fr; padding-top: 80px; }
+.menu__list a { font-size: 34px; }
+}
+@media (min-width: 1921px) {
+html { font-size: 18px; }
+body { font-size: 18px; }
+.mono { font-size: 13px; }
+.header__logo { font-size: 28px; }
+}
+:root[lang="ar"] { --mono: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+:root[lang="ar"] body { font-size: 17px; line-height: 1.8; }
+:root[lang="ar"] .mono { font-size: 13px; letter-spacing: 0; }
+:root[lang="ar"] .h2, :root[lang="ar"] .hero__title, :root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text, :root[lang="ar"] .svc__name, :root[lang="ar"] .menu__list a, :root[lang="ar"] .marquee__track, :root[lang="ar"] .dcard h3, :root[lang="ar"] .step h3 { letter-spacing: 0; }
+:root[lang="ar"] .hero__title { line-height: 1.1; }
+:root[lang="ar"] .h2 { line-height: 1.15; }
+:root[lang="ar"] .line { padding-bottom: .14em; }
+:root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text { line-height: 1.5; }
+:root[lang="ar"] .svc__name, :root[lang="ar"] .dcard h3, :root[lang="ar"] .step h3, :root[lang="ar"] .marquee__track { line-height: 1.25; }
+:root[lang="ar"] .menu__list a { line-height: 1.2; }
+:root[lang="ar"] .btn, :root[lang="ar"] .menu-btn, :root[lang="ar"] .actionbar__btn { font-size: 16px; }
+[dir="rtl"] .skip { left: auto; right: 12px; }
+[dir="rtl"] .link::after { transform-origin: left; }
+[dir="rtl"] .link:hover::after { transform-origin: right; }
+[dir="rtl"] .btn svg, [dir="rtl"] .actionbar__btn--main svg { transform: scaleX(-1); }
+[dir="rtl"] .btn:hover svg { transform: scaleX(-1) translateX(4px); }
+[dir="rtl"] .menu__bg { clip-path: circle(0% at 80px 46px); }
+[dir="rtl"] .menu.is-open .menu__bg { clip-path: circle(150% at 80px 46px); }
+[dir="rtl"] .menu__list a:hover { padding-left: 0; padding-right: 20px; }
+[dir="rtl"] .hero__hint { right: auto; left: var(--edge); text-align: left; }
+[dir="rtl"] .fact { padding: 24px 0 0 24px; border-right: 0; border-left: 1px solid var(--line); }
+[dir="rtl"] .fact + .fact { padding-right: 24px; }
+[dir="rtl"] .fact:last-child { border-left: 0; }
+@keyframes marquee-rtl { to { transform: translateX(50%); } }
+[dir="rtl"] .marquee__track { animation-name: marquee-rtl; }
+[dir="rtl"] .svc__row { text-align: right; }
+[dir="rtl"] .svc__inner { padding-left: 0; padding-right: 104px; }
+[dir="rtl"] .divisions__progress span, [dir="rtl"] .step__line { transform-origin: right; }
+[dir="rtl"] .field label { left: auto; right: 0; transform-origin: right top; }
+[dir="rtl"] .field input[type="email"], [dir="rtl"] .field input[type="tel"] { direction: ltr; text-align: right; }
+[dir="rtl"] .hp { left: auto; right: -9999px; }
+[dir="rtl"] .cursor { direction: ltr; }
+[dir="rtl"] .menu__aside [dir="ltr"] { text-align: right; }
+[dir="rtl"] .footer__word { direction: ltr; text-align: right; }
+@media (hover: hover) {
+[dir="rtl"] .svc__row:hover .svc__name { transform: translateX(-24px); }
+}
+@media (max-width: 1000px) {
+[dir="rtl"] .fact { padding-bottom: 24px; }
+[dir="rtl"] .fact:nth-child(2) { border-left: 0; }
+[dir="rtl"] .fact:nth-child(3) { padding-left: 24px; padding-right: 0; }
+}
+@media (max-width: 680px) {
+.lang { min-width: 44px; height: 44px; }
+[dir="rtl"] .svc__inner { padding-right: 52px; }
+[dir="rtl"] .fact, [dir="rtl"] .fact + .fact { padding: 18px 0; border-left: 0; }
+}
+@media (max-width: 420px) {
+.header__right { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+[dir="rtl"] .marquee__track { animation: none; }
+.marquee__track, .hero__scroll i { animation: none; }
+.hero__title .line > span, .hero .reveal-up, .header > *, .hero__hint, .hero__scroll { animation: none !important; }
+.menu__bg, .menu__list a, .menu__aside, .dcard { transition: none !important; }
+}
+</style>
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+
+  <!-- Cursor -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <div class="cursor__dot"></div>
+    <div class="cursor__ring"><svg viewBox="0 0 60 60"><circle class="cursor__track" cx="30" cy="30" r="27"/><circle class="cursor__progress" id="cursor-progress" cx="30" cy="30" r="27"/></svg></div>
+    <span class="cursor__label mono" id="cursor-label"></span>
+  </div>
+
+  <!-- Header -->
+  <header class="header" id="header">
+    <a class="header__logo" href="#top" aria-label="SahelTech، العودة إلى أعلى الصفحة">Sahel<span>Tech</span></a>
+    <div class="header__right">
+      <a class="lang magnetic" href="../" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">FR</a>
+      <a class="btn btn--ghost magnetic" href="#contact" data-cursor="اكتب"><span>ابدأ مشروعك</span></a>
+      <button class="menu-btn magnetic" id="menu-btn" aria-expanded="false" aria-controls="menu"><span class="menu-btn__lines"><i></i><i></i></span><span class="menu-btn__text">القائمة</span></button>
+    </div>
+  </header>
+
+  <!-- Overlay menu -->
+  <nav class="menu" id="menu" aria-label="القائمة الرئيسية" hidden>
+    <div class="menu__bg"></div>
+    <div class="menu__inner">
+      <ol class="menu__list">
+        <li><a href="#services"><span class="mono">01</span><em>الخدمات</em></a></li>
+        <li><a href="#divisions"><span class="mono">02</span><em>الأقسام</em></a></li>
+        <li><a href="#approach"><span class="mono">03</span><em>طريقة عملنا</em></a></li>
+        <li><a href="#about"><span class="mono">04</span><em>من نحن</em></a></li>
+        <li><a href="#contact"><span class="mono">05</span><em>تواصل معنا</em></a></li>
+      </ol>
+      <div class="menu__aside">
+        <p class="mono label">للتواصل</p>
+        <a class="link" href="tel:+23565227059" dir="ltr">+235 65 22 70 59</a>
+        <a class="link" href="mailto:kherou02@gmail.com" dir="ltr">kherou02@gmail.com</a>
+        <p class="mono label">المكتب</p>
+        <p>إنجامينا، تشاد</p>
+        <p class="mono label">اللغة</p><a class="link lang-link" href="../" hreflang="fr" lang="fr" data-lang="fr">Français</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <canvas class="hero__canvas" id="dunes" aria-hidden="true"></canvas>
+      <div class="hero__grain" aria-hidden="true"></div>
+      <div class="hero__content">
+        <p class="eyebrow mono reveal-up"><span class="star">✦</span> تقنية · حلول رقمية · سفر</p>
+        <h1 class="hero__title">
+          <span class="line"><span>تقنية مصممة</span></span>
+          <span class="line"><span>من أجل <em>الساحل.</em></span></span>
+        </h1>
+        <div class="hero__foot">
+          <p class="hero__touch mono reveal-up"><i class="hint-dot"></i> اضغط مطولًا على الكثبان</p>
+          <p class="hero__lead reveal-up">من إنجامينا، نبني التقنية التي يقوم عليها عملك ونتولى رعايتها، للشركات والمؤسسات والأفراد في جميع أنحاء تشاد.</p>
+          <div class="hero__ctas reveal-up">
+            <a class="btn btn--solid magnetic" href="#contact" data-cursor="هيا"><span>ناقش مشروعك معنا</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="link mono" href="tel:+23565227059">اتصل بنا <span dir="ltr">+235 65 22 70 59</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="hero__hint mono" aria-hidden="true">
+        <span><i class="hint-dot"></i> مرّر المؤشر فوق الكثبان</span>
+        <span class="hero__hold">اضغط مطولًا لتهبّ رياح الهرمتان</span>
+      </div>
+      <div class="hero__scroll mono" aria-hidden="true"><span>مرّر للأسفل</span><i></i></div>
+    </section>
+
+    <!-- Statement -->
+    <section class="statement section" id="about">
+      <div class="wrap">
+        <p class="eyebrow mono"><span class="star">✦</span> من نحن</p>
+        <p class="statement__text split-words">تجمع SahelTech تحت سقف واحد البرمجيات والدعم التقني وأنظمة الأمن والمدفوعات الرقمية والسفر. نعرف الظروف المحلية، من جودة الاتصال بالإنترنت إلى طرق الدفع لدى الناس، ونبني حلولنا على أساسها.</p>
+        <div class="statement__grid">
+          <div class="fact"><span class="mono label">المكتب</span><strong>إنجامينا</strong></div>
+          <div class="fact"><span class="mono label">الأقسام</span><strong>التقنية، الحلول الرقمية، السفر</strong></div>
+          <div class="fact"><span class="mono label">الخدمات</span><strong>ست خدمات، وجهة تواصل واحدة</strong></div>
+          <div class="fact"><span class="mono label">العملاء</span><strong>الشركات، المؤسسات، الأفراد</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>الابتكار</span><b>✦</b><span><em>الموثوقية</em></span><b>✦</b><span>الاهتمام بالعميل</span><b>✦</b><span><em>الأمان</em></span><b>✦</b><span>النزاهة</span><b>✦</b>
+        <span>الابتكار</span><b>✦</b><span><em>الموثوقية</em></span><b>✦</b><span>الاهتمام بالعميل</span><b>✦</b><span><em>الأمان</em></span><b>✦</b><span>النزاهة</span><b>✦</b>
+      </div>
+    </div>
+
+    <!-- Services -->
+    <section class="services section" id="services">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow mono"><span class="star">✦</span> ما نقدمه</p>
+          <h2 class="h2"><span class="line"><span>ست خدمات.</span></span><span class="line"><span>شركة <em>واحدة.</em></span></span></h2>
+          <p class="section-head__note">لست متأكدًا من الخدمة التي تحتاجها؟ صف لنا المشكلة وسنوجهك إلى الفريق المناسب.</p>
+        </div>
+        <ul class="svc" id="svc">
+          <li class="svc__item" data-img="../assets/img/svc-web.webp">
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">01</span><span class="svc__name">المواقع وتطبيقات الجوال</span><span class="svc__tag mono">تقنية</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <div class="svc__body"><div class="svc__inner">
+              <p>نصمم مواقع إلكترونية وتطبيقات جوال للشركات والمؤسسات، تراعي احتياجات من سيستخدمها، وتنمو مع نمو عملك.</p>
+              <ul class="chips mono"><li>مواقع الشركات والبوابات</li><li>المتاجر الإلكترونية</li><li>تطبيقات أندرويد و iOS</li></ul>
+            </div></div>
+          </li>
+          <li class="svc__item" data-img="../assets/img/svc-software.webp">
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">02</span><span class="svc__name">برمجيات الأعمال</span><span class="svc__tag mono">تقنية</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <div class="svc__body"><div class="svc__inner">
+              <p>نادرًا ما تناسب البرمجيات الجاهزة طريقة عمل المؤسسة فعليًا. لذلك نبني برمجيات حول إجراءاتك، تتولى المهام المتكررة وتمنحك تقارير واضحة.</p>
+              <ul class="chips mono"><li>أنظمة ERP و CRM</li><li>أتمتة الإجراءات</li><li>تصميم قواعد البيانات</li></ul>
+            </div></div>
+          </li>
+          <li class="svc__item" data-img="../assets/img/svc-support.webp">
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">03</span><span class="svc__name">الدعم التقني والتدريب</span><span class="svc__tag mono">تقنية</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <div class="svc__body"><div class="svc__inner">
+              <p>نحافظ على عمل أجهزتك وشبكتك، وندرّب موظفيك على استخدام أدواتهم بثقة.</p>
+              <ul class="chips mono"><li>مكتب الدعم الفني</li><li>إعداد الشبكات وإدارتها</li><li>تدريب الموظفين على المعلوماتية</li></ul>
+            </div></div>
+          </li>
+          <li class="svc__item" data-img="../assets/img/svc-cctv.webp">
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">04</span><span class="svc__name">كاميرات المراقبة والأمن</span><span class="svc__tag mono">تقنية</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <div class="svc__body"><div class="svc__inner">
+              <p>نصمم أنظمة الكاميرات والتحكم في الدخول والإنذار، ونركّبها ونتولى صيانتها، للمكاتب والمحلات وغيرها من المنشآت.</p>
+              <ul class="chips mono"><li>كاميرات مراقبة عالية الدقة</li><li>التحكم في الدخول</li><li>الإنذارات والتنبيهات</li></ul>
+            </div></div>
+          </li>
+          <li class="svc__item" data-img="../assets/img/svc-payments.webp">
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">05</span><span class="svc__name">المدفوعات الرقمية</span><span class="svc__tag mono">رقمي</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <div class="svc__body"><div class="svc__inner">
+              <p>نربط عملك ببوابات الدفع وخدمات الدفع عبر الهاتف المحمول، ليدفع لك عملاؤك بسهولة أكبر وتتابع ما يصلك من أموال.</p>
+              <ul class="chips mono"><li>ربط بوابات الدفع</li><li>الدفع عبر الهاتف المحمول</li><li>بوابات دفع آمنة</li></ul>
+            </div></div>
+          </li>
+          <li class="svc__item" data-img="../assets/img/svc-travel.webp">
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">06</span><span class="svc__name">السفر والتأشيرات</span><span class="svc__tag mono">سفر</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <div class="svc__body"><div class="svc__inner">
+              <p>لرحلات العمل أو السفر الشخصي، نجهّز ملفات التأشيرة ونحجز تذاكر الطيران والفنادق، ونطلعك على كل خطوة.</p>
+              <ul class="chips mono"><li>طلبات التأشيرة</li><li>حجز الطيران والفنادق</li><li>سفر الأعمال</li></ul>
+            </div></div>
+          </li>
+        </ul>
+      </div>
+      <div class="svc-float" id="svc-float" aria-hidden="true"><img alt="" id="svc-float-img"></div>
+    </section>
+
+    <!-- Divisions: horizontal pinned scroll -->
+    <section class="divisions" id="divisions">
+      <div class="divisions__pin">
+        <div class="divisions__head wrap">
+          <p class="eyebrow mono"><span class="star">✦</span> ثلاثة أقسام</p>
+          <p class="divisions__note">تنتمي كل خدمة إلى أحد هذه الأقسام. وإذا احتاج مشروعك إلى أكثر من قسم، يبقى لك شخص واحد تتواصل معه.</p>
+        </div>
+        <div class="divisions__track" id="div-track">
+          <article class="dcard" data-tilt>
+            <div class="dcard__media"><img src="../assets/img/div-code-560.webp" srcset="../assets/img/div-code-560.webp 560w, ../assets/img/div-code-960.webp 960w" sizes="(max-width: 680px) 84vw, (max-width: 1000px) 78vw, 42vw" width="560" height="373" alt="" loading="lazy" decoding="async"></div>
+            <div class="dcard__body">
+              <span class="mono dcard__idx">I / III</span>
+              <h3>SahelTech <em>للتقنية</em></h3>
+              <p>فريقنا الهندسي: البرمجيات وتطبيقات الجوال والبنية التحتية للمعلوماتية والأمن.</p>
+              <ul class="mono"><li>الويب والجوال</li><li>برمجيات حسب الطلب</li><li>الأمن وكاميرات المراقبة</li><li>الدعم التقني</li></ul>
+            </div>
+          </article>
+          <article class="dcard" data-tilt>
+            <div class="dcard__media"><img src="../assets/img/div-payment-560.webp" srcset="../assets/img/div-payment-560.webp 560w, ../assets/img/div-payment-960.webp 960w" sizes="(max-width: 680px) 84vw, (max-width: 1000px) 78vw, 42vw" width="560" height="373" alt="" loading="lazy" decoding="async"></div>
+            <div class="dcard__body">
+              <span class="mono dcard__idx">II / III</span>
+              <h3>SahelTech <em>الرقمية</em></h3>
+              <p>المدفوعات والتقنية المالية: بوابات تربط العملاء المحليين بالشبكات الإقليمية والدولية.</p>
+              <ul class="mono"><li>المدفوعات الرقمية</li><li>الدفع عبر الهاتف المحمول</li><li>رقمنة المعاملات الورقية</li></ul>
+            </div>
+          </article>
+          <article class="dcard" data-tilt>
+            <div class="dcard__media"><img src="../assets/img/div-travel-560.webp" srcset="../assets/img/div-travel-560.webp 560w, ../assets/img/div-travel-960.webp 960w" sizes="(max-width: 680px) 84vw, (max-width: 1000px) 78vw, 42vw" width="560" height="373" alt="" loading="lazy" decoding="async"></div>
+            <div class="dcard__body">
+              <span class="mono dcard__idx">III / III</span>
+              <h3>SahelTech <em>للسفر</em></h3>
+              <p>التأشيرات والطيران والفنادق لرحلات العمل والرحلات الشخصية، مع تأكيد حجز الغرف قبل سفرك.</p>
+              <ul class="mono"><li>المساعدة في التأشيرات</li><li>تذاكر الطيران</li><li>الفنادق</li><li>سفر الأعمال</li></ul>
+            </div>
+          </article>
+          <div class="dcard dcard--end">
+            <p class="h2"><span>جهة تواصل واحدة،</span> <em>وثلاثة فرق.</em></p>
+            <a class="btn btn--ghost magnetic" href="#contact" data-cursor="اكتب"><span>تحدّث معنا</span></a>
+          </div>
+        </div>
+        <div class="divisions__progress"><span id="div-progress"></span></div>
+      </div>
+    </section>
+
+    <!-- Approach -->
+    <section class="approach section" id="approach">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow mono"><span class="star">✦</span> طريقة عملنا</p>
+          <h2 class="h2"><span class="line"><span>لا فائدة من نظام</span></span><span class="line"><span><em>لا يستطيع الناس استخدامه.</em></span></span></h2>
+        </div>
+        <ol class="steps">
+          <li class="step"><span class="step__n mono">الخطوة 01</span><h3>نعرض مبكرًا</h3><p>نعرض عليك نسخًا تعمل أولًا بأول، لا في النهاية فقط.</p><i class="step__line"></i></li>
+          <li class="step"><span class="step__n mono">الخطوة 02</span><h3>نبني على مراحل</h3><p>نبني النظام على أجزاء، ليسهل توسيعه لاحقًا.</p><i class="step__line"></i></li>
+          <li class="step"><span class="step__n mono">الخطوة 03</span><h3>الهاتف أولًا</h3><p>نصمم للهاتف أولًا، لأنه الوسيلة التي سيستخدم بها معظم الناس النظام.</p><i class="step__line"></i></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Mission -->
+    <section class="mission section">
+      <div class="wrap mission__grid">
+        <div>
+          <p class="eyebrow mono"><span class="star">✦</span> رسالتنا</p>
+          <p class="mission__text split-words">تقديم حلول موثوقة في التقنية والخدمات الرقمية والأمن والسفر، تجعل عمل عملائنا أبسط وتساعدهم على النمو.</p>
+        </div>
+        <div>
+          <p class="eyebrow mono"><span class="star">✦</span> رؤيتنا</p>
+          <p class="mission__text split-words">أن نصبح شركة موثوقة في التقنية وخدمات الأعمال في تشاد وفي أنحاء أفريقيا.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="contact section" id="contact">
+      <div class="wrap contact__grid">
+        <div class="contact__intro">
+          <p class="eyebrow mono"><span class="star">✦</span> تواصل معنا</p>
+          <h2 class="h2 contact__title"><span class="line"><span>أخبرنا بما</span></span><span class="line"><span><em>تحتاج إليه.</em></span></span></h2>
+          <p>سيردّ عليك الشخص المناسب، عادةً خلال 24 ساعة.</p>
+          <dl class="contact__dl">
+            <div><dt class="mono label">الهاتف</dt><dd><a class="link" href="tel:+23565227059" dir="ltr">+235 65 22 70 59</a></dd></div>
+            <div><dt class="mono label">البريد الإلكتروني</dt><dd><a class="link" href="mailto:kherou02@gmail.com" dir="ltr">kherou02@gmail.com</a></dd></div>
+            <div><dt class="mono label">المكتب</dt><dd>إنجامينا، تشاد</dd></div>
+          </dl>
+        </div>
+        <form class="form" id="contact-form" novalidate data-fallback="kherou02@gmail.com">
+          <div class="field"><input id="f-name" name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder=" "><label for="f-name">اسمك *</label><span class="field__err" aria-live="polite"></span></div>
+          <div class="field"><input id="f-email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder=" "><label for="f-email">البريد الإلكتروني *</label><span class="field__err" aria-live="polite"></span></div>
+          <div class="field"><input id="f-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder=" "><label for="f-phone">الهاتف</label><span class="field__err" aria-live="polite"></span></div>
+          <fieldset class="topics">
+            <legend class="mono label">ما موضوع رسالتك؟ *</legend>
+            <label><input type="radio" name="topic" value="web" required><span>المواقع والتطبيقات</span></label>
+            <label><input type="radio" name="topic" value="software"><span>برمجيات الأعمال</span></label>
+            <label><input type="radio" name="topic" value="support"><span>الدعم التقني</span></label>
+            <label><input type="radio" name="topic" value="security"><span>كاميرات المراقبة والأمن</span></label>
+            <label><input type="radio" name="topic" value="payments"><span>المدفوعات</span></label>
+            <label><input type="radio" name="topic" value="travel"><span>السفر والتأشيرات</span></label>
+            <label><input type="radio" name="topic" value="partnership"><span>شراكة</span></label>
+            <label><input type="radio" name="topic" value="general"><span>موضوع آخر</span></label>
+            <span class="field__err" data-for="topic" aria-live="polite"></span>
+          </fieldset>
+          <div class="field"><textarea id="f-msg" name="message" required minlength="10" maxlength="5000" rows="4" placeholder=" "></textarea><label for="f-msg">رسالتك *</label><span class="field__err" aria-live="polite"></span></div>
+          <div class="hp" aria-hidden="true"><label>اترك هذا الحقل فارغًا <input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="form__foot">
+            <button class="btn btn--solid magnetic" type="submit" data-cursor="أرسل"><span>إرسال الرسالة</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <p class="form__status" id="form-status" role="status"></p>
+          </div>
+          <p class="form__note mono">نستخدم بياناتك فقط للرد على رسالتك.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Phone action bar -->
+  <div class="actionbar" id="actionbar">
+    <a class="actionbar__btn" href="tel:+23565227059"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>اتصل</span></a>
+    <a class="actionbar__btn actionbar__btn--main" href="#contact"><span>ابدأ مشروعك</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__grid">
+        <div><p class="mono label">استفسارات الأعمال</p><a class="link" href="mailto:kherou02@gmail.com" dir="ltr">kherou02@gmail.com</a><br><a class="link" href="tel:+23565227059" dir="ltr">+235 65 22 70 59</a></div>
+        <div><p class="mono label">المكتب</p><p>إنجامينا، تشاد<br><span dir="ltr">12°08′ N, 15°03′ E</span></p></div>
+        <div><p class="mono label">استكشف</p><a class="link" href="#services">الخدمات</a><br><a class="link" href="#divisions">الأقسام</a><br><a class="link" href="#about">من نحن</a></div>
+        <div class="footer__social">
+          <p class="mono label">تابعنا</p>
+          <ul class="social" aria-label="SahelTech على وسائل التواصل الاجتماعي">
+            <li><a href="https://wa.me/23565227059" target="_blank" rel="noopener" aria-label="WhatsApp" data-cursor="دردشة" style="--brand:#25D366"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a></li>
+            <li><a target="_blank" rel="noopener" aria-label="Facebook" data-social="facebook" style="--brand:#0866FF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a></li>
+            <li><a target="_blank" rel="noopener" aria-label="Instagram" data-social="instagram" style="--brand:#FF0069"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a></li>
+            <li><a target="_blank" rel="noopener" aria-label="LinkedIn" data-social="linkedin" style="--brand:#0A66C2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a></li>
+            <li><a target="_blank" rel="noopener" aria-label="TikTok" data-social="tiktok" style="--brand:#000000"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></li>
+            <li><a target="_blank" rel="noopener" aria-label="X" data-social="x" style="--brand:#000000"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a></li>
+            <li><a target="_blank" rel="noopener" aria-label="YouTube" data-social="youtube" style="--brand:#FF0000"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></li>
+            <li><a target="_blank" rel="noopener" aria-label="Telegram" data-social="telegram" style="--brand:#26A5E4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer__word" aria-hidden="true">Sahel<em>Tech</em></p>
+      <div class="footer__base mono"><span>© <span id="year">2026</span> SahelTech</span><span>تقنية · حلول رقمية · سفر</span></div>
+    </div>
+  </footer>
+
+  <script type="application/json" id="i18n">{"menu":"القائمة","close":"إغلاق","open":"فتح","soon":"(قريبًا)","errName":"اكتب اسمك.","errEmail":"اكتب بريدًا إلكترونيًا صحيحًا.","errPhone":"اكتب رقم هاتف صحيحًا أو اترك الحقل فارغًا.","errTopic":"اختر موضوعًا.","errMessage":"أخبرنا بالمزيد (10 أحرف على الأقل).","sent":"شكرًا لك. تم إرسال رسالتك، وسنرد عليك عبر البريد الإلكتروني خلال 24 ساعة عادةً.","failed":"عذرًا، تعذّر إرسال رسالتك. ","fallback":"أرسلها من تطبيق البريد لديك","langName":"Arabic"}</script>
+  <script type="module" src="../assets/js/main.js?v=09f8b824"></script>
+</body>
+</html>

@@ -5,27 +5,37 @@
   or reused without written permission. The photos, fonts and social media logos belong
   to their owners and are used under their licenses (fonts: assets/fonts/OFL.txt).
 -->
-<html lang="en">
+<html lang="fr" dir="ltr">
 <head>
   <meta charset="utf-8">
+  <script>try{var l=localStorage.getItem('lang');if(l?l==='ar':/^ar\b/i.test(navigator.language||''))location.replace('ar/'+location.hash)}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>SahelTech · Technology built for the Sahel</title>
-  <meta name="description" content="SahelTech is a technology and business-services company in N'Djamena: websites and apps, business software, IT support, CCTV and security, digital payments, travel and visas.">
+  <title>SahelTech · La technologie pour le Sahel</title>
+  <meta name="description" content="SahelTech est une entreprise de technologie et de services aux entreprises basée à N’Djamena : sites web et applications, logiciels de gestion, support informatique, vidéosurveillance et sécurité, paiements numériques, voyages et visas.">
   <meta name="theme-color" content="#ffffff">
   <meta name="author" content="SahelTech">
-  <meta name="copyright" content="© 2026 SahelTech. All rights reserved.">
+  <meta name="copyright" content="© 2026 SahelTech. Tous droits réservés.">
   <link rel="icon" href="assets/brand/favicon.png">
   <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
   <meta property="og:title" content="SahelTech">
-  <meta property="og:description" content="Technology, digital and business services from N'Djamena.">
-  <meta property="og:image" content="assets/brand/og-image.jpg">
+  <meta property="og:description" content="Technologie, numérique et services aux entreprises depuis N’Djamena.">
+  <meta property="og:image" content="https://mahamatkher.github.io/saheltech-3d/assets/brand/og-image.jpg">
+  <meta property="og:url" content="https://mahamatkher.github.io/saheltech-3d/">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="ar_AR">
+  <link rel="canonical" href="https://mahamatkher.github.io/saheltech-3d/">
+  <link rel="alternate" hreflang="fr" href="https://mahamatkher.github.io/saheltech-3d/">
+  <link rel="alternate" hreflang="ar" href="https://mahamatkher.github.io/saheltech-3d/ar/">
+  <link rel="alternate" hreflang="x-default" href="https://mahamatkher.github.io/saheltech-3d/">
   <style>
 /*! © 2026 SahelTech. All rights reserved. This design and code belong to SahelTech; do not copy or reuse without written permission.
-Fonts: Instrument Serif and Plus Jakarta Sans, SIL Open Font License 1.1 (assets/fonts/OFL.txt). */
+Fonts: Instrument Serif, Plus Jakarta Sans and Markazi Text, SIL Open Font License 1.1 (assets/fonts/OFL.txt). */
 @font-face { font-family: "Serif"; src: url("assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Serif"; src: url("assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212; }
 @font-face { font-family: "Jakarta"; src: url("assets/fonts/jakarta-ext.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20C0, U+2113; }
+@font-face { font-family: "Serif"; src: url("assets/fonts/markazi-arabic.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+060C, U+061B, U+061F, U+0621-063A, U+0640-0652, U+0660-066D, U+0670, U+200C-200F; }
+@font-face { font-family: "Serif"; src: url("assets/fonts/markazi-arabic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+060C, U+061B, U+061F, U+0621-063A, U+0640-0652, U+0660-066D, U+0670, U+200C-200F; }
 :root {
 --bg: #ffffff;
 --bg-2: #f4f4f2;
@@ -101,6 +111,11 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 .header__logo span { color: var(--accent); }
 .header__right { display: flex; align-items: center; gap: 14px; }
 .menu-btn { display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 500; font-size: 15px; }
+.lang { display: inline-grid; place-items: center; min-width: 52px; height: 52px; padding: 0 16px; border-radius: 999px; border: 1px solid #0b0c0f26; background: #ffffffb3; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: .04em; transition: background .35s, color .35s, border-color .35s; }
+.lang:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.lang[lang="ar"], .lang-link[lang="ar"] { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; letter-spacing: 0; }
+.lang[lang="ar"] { padding: 0; font-size: 21px; font-weight: 500; }
+.lang-link[lang="ar"] { font-size: 18px; }
 .menu-btn__lines { display: grid; gap: 5px; width: 18px; }
 .menu-btn__lines i { display: block; height: 1.5px; background: currentColor; transition: transform .5s var(--ease); }
 .menu-open .menu-btn__lines i:first-child { transform: translateY(3.25px) rotate(45deg); }
@@ -367,7 +382,58 @@ body { font-size: 18px; }
 .mono { font-size: 13px; }
 .header__logo { font-size: 28px; }
 }
+:root[lang="ar"] { --mono: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+:root[lang="ar"] body { font-size: 17px; line-height: 1.8; }
+:root[lang="ar"] .mono { font-size: 13px; letter-spacing: 0; }
+:root[lang="ar"] .h2, :root[lang="ar"] .hero__title, :root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text, :root[lang="ar"] .svc__name, :root[lang="ar"] .menu__list a, :root[lang="ar"] .marquee__track, :root[lang="ar"] .dcard h3, :root[lang="ar"] .step h3 { letter-spacing: 0; }
+:root[lang="ar"] .hero__title { line-height: 1.1; }
+:root[lang="ar"] .h2 { line-height: 1.15; }
+:root[lang="ar"] .line { padding-bottom: .14em; }
+:root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text { line-height: 1.5; }
+:root[lang="ar"] .svc__name, :root[lang="ar"] .dcard h3, :root[lang="ar"] .step h3, :root[lang="ar"] .marquee__track { line-height: 1.25; }
+:root[lang="ar"] .menu__list a { line-height: 1.2; }
+:root[lang="ar"] .btn, :root[lang="ar"] .menu-btn, :root[lang="ar"] .actionbar__btn { font-size: 16px; }
+[dir="rtl"] .skip { left: auto; right: 12px; }
+[dir="rtl"] .link::after { transform-origin: left; }
+[dir="rtl"] .link:hover::after { transform-origin: right; }
+[dir="rtl"] .btn svg, [dir="rtl"] .actionbar__btn--main svg { transform: scaleX(-1); }
+[dir="rtl"] .btn:hover svg { transform: scaleX(-1) translateX(4px); }
+[dir="rtl"] .menu__bg { clip-path: circle(0% at 80px 46px); }
+[dir="rtl"] .menu.is-open .menu__bg { clip-path: circle(150% at 80px 46px); }
+[dir="rtl"] .menu__list a:hover { padding-left: 0; padding-right: 20px; }
+[dir="rtl"] .hero__hint { right: auto; left: var(--edge); text-align: left; }
+[dir="rtl"] .fact { padding: 24px 0 0 24px; border-right: 0; border-left: 1px solid var(--line); }
+[dir="rtl"] .fact + .fact { padding-right: 24px; }
+[dir="rtl"] .fact:last-child { border-left: 0; }
+@keyframes marquee-rtl { to { transform: translateX(50%); } }
+[dir="rtl"] .marquee__track { animation-name: marquee-rtl; }
+[dir="rtl"] .svc__row { text-align: right; }
+[dir="rtl"] .svc__inner { padding-left: 0; padding-right: 104px; }
+[dir="rtl"] .divisions__progress span, [dir="rtl"] .step__line { transform-origin: right; }
+[dir="rtl"] .field label { left: auto; right: 0; transform-origin: right top; }
+[dir="rtl"] .field input[type="email"], [dir="rtl"] .field input[type="tel"] { direction: ltr; text-align: right; }
+[dir="rtl"] .hp { left: auto; right: -9999px; }
+[dir="rtl"] .cursor { direction: ltr; }
+[dir="rtl"] .menu__aside [dir="ltr"] { text-align: right; }
+[dir="rtl"] .footer__word { direction: ltr; text-align: right; }
+@media (hover: hover) {
+[dir="rtl"] .svc__row:hover .svc__name { transform: translateX(-24px); }
+}
+@media (max-width: 1000px) {
+[dir="rtl"] .fact { padding-bottom: 24px; }
+[dir="rtl"] .fact:nth-child(2) { border-left: 0; }
+[dir="rtl"] .fact:nth-child(3) { padding-left: 24px; padding-right: 0; }
+}
+@media (max-width: 680px) {
+.lang { min-width: 44px; height: 44px; }
+[dir="rtl"] .svc__inner { padding-right: 52px; }
+[dir="rtl"] .fact, [dir="rtl"] .fact + .fact { padding: 18px 0; border-left: 0; }
+}
+@media (max-width: 420px) {
+.header__right { gap: 8px; }
+}
 @media (prefers-reduced-motion: reduce) {
+[dir="rtl"] .marquee__track { animation: none; }
 .marquee__track, .hero__scroll i { animation: none; }
 .hero__title .line > span, .hero .reveal-up, .header > *, .hero__hint, .hero__scroll { animation: none !important; }
 .menu__bg, .menu__list a, .menu__aside, .dcard { transition: none !important; }
@@ -376,7 +442,7 @@ body { font-size: 18px; }
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main">Aller au contenu</a>
 
   <!-- Cursor -->
   <div class="cursor" id="cursor" aria-hidden="true">
@@ -387,30 +453,32 @@ body { font-size: 18px; }
 
   <!-- Header -->
   <header class="header" id="header">
-    <a class="header__logo" href="#top" aria-label="SahelTech, back to top">Sahel<span>Tech</span></a>
+    <a class="header__logo" href="#top" aria-label="SahelTech, retour en haut de page">Sahel<span>Tech</span></a>
     <div class="header__right">
-      <a class="btn btn--ghost magnetic" href="#contact" data-cursor="Write"><span>Start a project</span></a>
+      <a class="lang magnetic" href="ar/" hreflang="ar" lang="ar" data-lang="ar" aria-label="العربية">ع</a>
+      <a class="btn btn--ghost magnetic" href="#contact" data-cursor="Écrire"><span>Démarrer un projet</span></a>
       <button class="menu-btn magnetic" id="menu-btn" aria-expanded="false" aria-controls="menu"><span class="menu-btn__lines"><i></i><i></i></span><span class="menu-btn__text">Menu</span></button>
     </div>
   </header>
 
   <!-- Overlay menu -->
-  <nav class="menu" id="menu" aria-label="Main" hidden>
+  <nav class="menu" id="menu" aria-label="Menu principal" hidden>
     <div class="menu__bg"></div>
     <div class="menu__inner">
       <ol class="menu__list">
         <li><a href="#services"><span class="mono">01</span><em>Services</em></a></li>
-        <li><a href="#divisions"><span class="mono">02</span><em>Divisions</em></a></li>
-        <li><a href="#approach"><span class="mono">03</span><em>How we work</em></a></li>
-        <li><a href="#about"><span class="mono">04</span><em>About</em></a></li>
+        <li><a href="#divisions"><span class="mono">02</span><em>Pôles</em></a></li>
+        <li><a href="#approach"><span class="mono">03</span><em>Notre méthode</em></a></li>
+        <li><a href="#about"><span class="mono">04</span><em>À propos</em></a></li>
         <li><a href="#contact"><span class="mono">05</span><em>Contact</em></a></li>
       </ol>
       <div class="menu__aside">
-        <p class="mono label">Reach us</p>
-        <a class="link" href="tel:+23565227059">+235 65 22 70 59</a>
-        <a class="link" href="mailto:kherou02@gmail.com">kherou02@gmail.com</a>
-        <p class="mono label">Office</p>
-        <p>N'Djamena, Chad</p>
+        <p class="mono label">Nous joindre</p>
+        <a class="link" href="tel:+23565227059" dir="ltr">+235 65 22 70 59</a>
+        <a class="link" href="mailto:kherou02@gmail.com" dir="ltr">kherou02@gmail.com</a>
+        <p class="mono label">Bureau</p>
+        <p>N’Djamena, Tchad</p>
+        <p class="mono label">Langue</p><a class="link lang-link" href="ar/" hreflang="ar" lang="ar" data-lang="ar">العربية</a>
       </div>
     </div>
   </nav>
@@ -421,37 +489,37 @@ body { font-size: 18px; }
       <canvas class="hero__canvas" id="dunes" aria-hidden="true"></canvas>
       <div class="hero__grain" aria-hidden="true"></div>
       <div class="hero__content">
-        <p class="eyebrow mono reveal-up"><span class="star">✦</span> Technology · Digital · Travel</p>
+        <p class="eyebrow mono reveal-up"><span class="star">✦</span> Technologie · Numérique · Voyages</p>
         <h1 class="hero__title">
-          <span class="line"><span>Technology built</span></span>
-          <span class="line"><span>for the <em>Sahel.</em></span></span>
+          <span class="line"><span>La technologie</span></span>
+          <span class="line"><span>pour le <em>Sahel.</em></span></span>
         </h1>
         <div class="hero__foot">
-          <p class="hero__touch mono reveal-up"><i class="hint-dot"></i> Touch &amp; hold the dunes</p>
-          <p class="hero__lead reveal-up">We build and look after the technology your business runs on, from N'Djamena, for companies, organisations and people across Chad.</p>
+          <p class="hero__touch mono reveal-up"><i class="hint-dot"></i> Maintenez le doigt sur les dunes</p>
+          <p class="hero__lead reveal-up">Depuis N’Djamena, nous créons et entretenons les outils technologiques qui font tourner votre activité, pour les entreprises, les organisations et les particuliers partout au Tchad.</p>
           <div class="hero__ctas reveal-up">
-            <a class="btn btn--solid magnetic" href="#contact" data-cursor="Go"><span>Discuss your project</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-            <a class="link mono" href="tel:+23565227059">Call +235 65 22 70 59</a>
+            <a class="btn btn--solid magnetic" href="#contact" data-cursor="Allons-y"><span>Parlons de votre projet</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="link mono" href="tel:+23565227059">Appeler le +235 65 22 70 59</a>
           </div>
         </div>
       </div>
       <div class="hero__hint mono" aria-hidden="true">
-        <span><i class="hint-dot"></i> Move across the dunes</span>
-        <span class="hero__hold">Press &amp; hold to raise the harmattan</span>
+        <span><i class="hint-dot"></i> Survolez les dunes</span>
+        <span class="hero__hold">Maintenez le clic pour lever l’harmattan</span>
       </div>
-      <div class="hero__scroll mono" aria-hidden="true"><span>Scroll</span><i></i></div>
+      <div class="hero__scroll mono" aria-hidden="true"><span>Défiler</span><i></i></div>
     </section>
 
     <!-- Statement -->
     <section class="statement section" id="about">
       <div class="wrap">
-        <p class="eyebrow mono"><span class="star">✦</span> Who we are</p>
-        <p class="statement__text split-words">SahelTech brings software, IT support, security systems, digital payments and travel under one roof. We know the local conditions, from internet connections to the way people pay, and we build with them in mind.</p>
+        <p class="eyebrow mono"><span class="star">✦</span> Qui sommes-nous</p>
+        <p class="statement__text split-words">SahelTech réunit sous un même toit logiciels, support informatique, systèmes de sécurité, paiements numériques et voyages. Nous connaissons les réalités locales, de la qualité des connexions internet aux habitudes de paiement, et nous concevons nos solutions en conséquence.</p>
         <div class="statement__grid">
-          <div class="fact"><span class="mono label">Office</span><strong>N'Djamena</strong></div>
-          <div class="fact"><span class="mono label">Divisions</span><strong>Technology, Digital, Travel</strong></div>
-          <div class="fact"><span class="mono label">Services</span><strong>Six, one contact</strong></div>
-          <div class="fact"><span class="mono label">Clients</span><strong>Businesses, organisations, individuals</strong></div>
+          <div class="fact"><span class="mono label">Bureau</span><strong>N’Djamena</strong></div>
+          <div class="fact"><span class="mono label">Pôles</span><strong>Technologie, Numérique, Voyages</strong></div>
+          <div class="fact"><span class="mono label">Services</span><strong>Six, un seul interlocuteur</strong></div>
+          <div class="fact"><span class="mono label">Clients</span><strong>Entreprises, organisations, particuliers</strong></div>
         </div>
       </div>
     </section>
@@ -459,8 +527,8 @@ body { font-size: 18px; }
     <!-- Marquee -->
     <div class="marquee" aria-hidden="true">
       <div class="marquee__track">
-        <span>Innovation</span><b>✦</b><span><em>Reliability</em></span><b>✦</b><span>Customer focus</span><b>✦</b><span><em>Security</em></span><b>✦</b><span>Integrity</span><b>✦</b>
-        <span>Innovation</span><b>✦</b><span><em>Reliability</em></span><b>✦</b><span>Customer focus</span><b>✦</b><span><em>Security</em></span><b>✦</b><span>Integrity</span><b>✦</b>
+        <span>Innovation</span><b>✦</b><span><em>Fiabilité</em></span><b>✦</b><span>Écoute client</span><b>✦</b><span><em>Sécurité</em></span><b>✦</b><span>Intégrité</span><b>✦</b>
+        <span>Innovation</span><b>✦</b><span><em>Fiabilité</em></span><b>✦</b><span>Écoute client</span><b>✦</b><span><em>Sécurité</em></span><b>✦</b><span>Intégrité</span><b>✦</b>
       </div>
     </div>
 
@@ -468,51 +536,51 @@ body { font-size: 18px; }
     <section class="services section" id="services">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow mono"><span class="star">✦</span> What we do</p>
-          <h2 class="h2"><span class="line"><span>Six services.</span></span><span class="line"><span><em>One</em> company.</span></span></h2>
-          <p class="section-head__note">Not sure which one you need? Describe the problem and we will point you to the right team.</p>
+          <p class="eyebrow mono"><span class="star">✦</span> Ce que nous faisons</p>
+          <h2 class="h2"><span class="line"><span>Six services.</span></span><span class="line"><span><em>Une</em> entreprise.</span></span></h2>
+          <p class="section-head__note">Vous ne savez pas lequel choisir ? Décrivez votre besoin et nous vous orienterons vers la bonne équipe.</p>
         </div>
         <ul class="svc" id="svc">
           <li class="svc__item" data-img="assets/img/svc-web.webp">
-            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">01</span><span class="svc__name">Websites &amp; mobile apps</span><span class="svc__tag mono">Technology</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">01</span><span class="svc__name">Sites web et applications mobiles</span><span class="svc__tag mono">Technologie</span><span class="svc__plus" aria-hidden="true"></span></button>
             <div class="svc__body"><div class="svc__inner">
-              <p>We build websites and mobile apps for businesses and organisations, designed around the people who will use them and built to grow with you.</p>
-              <ul class="chips mono"><li>Company websites &amp; portals</li><li>Online shops</li><li>Android &amp; iOS apps</li></ul>
+              <p>Nous créons des sites web et des applications mobiles pour les entreprises et les organisations, pensés pour ceux qui les utiliseront et conçus pour évoluer avec vous.</p>
+              <ul class="chips mono"><li>Sites d’entreprise et portails</li><li>Boutiques en ligne</li><li>Applications Android et iOS</li></ul>
             </div></div>
           </li>
           <li class="svc__item" data-img="assets/img/svc-software.webp">
-            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">02</span><span class="svc__name">Business software</span><span class="svc__tag mono">Technology</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">02</span><span class="svc__name">Logiciels de gestion</span><span class="svc__tag mono">Technologie</span><span class="svc__plus" aria-hidden="true"></span></button>
             <div class="svc__body"><div class="svc__inner">
-              <p>Ready-made software rarely matches the way a business really works. We build software around your processes, so it takes over repetitive tasks and gives you clear reports.</p>
-              <ul class="chips mono"><li>ERP &amp; CRM systems</li><li>Process automation</li><li>Database design</li></ul>
+              <p>Un logiciel standard correspond rarement à la façon dont une entreprise fonctionne vraiment. Nous développons des logiciels adaptés à vos processus, qui prennent en charge les tâches répétitives et vous fournissent des rapports clairs.</p>
+              <ul class="chips mono"><li>Systèmes ERP et CRM</li><li>Automatisation des processus</li><li>Conception de bases de données</li></ul>
             </div></div>
           </li>
           <li class="svc__item" data-img="assets/img/svc-support.webp">
-            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">03</span><span class="svc__name">IT support &amp; training</span><span class="svc__tag mono">Technology</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">03</span><span class="svc__name">Support informatique et formation</span><span class="svc__tag mono">Technologie</span><span class="svc__plus" aria-hidden="true"></span></button>
             <div class="svc__body"><div class="svc__inner">
-              <p>We keep your computers and network working, and train your staff to use their tools with confidence.</p>
-              <ul class="chips mono"><li>Helpdesk support</li><li>Network set-up &amp; management</li><li>IT training for staff</li></ul>
+              <p>Nous assurons le bon fonctionnement de vos ordinateurs et de votre réseau, et formons votre personnel à utiliser ses outils en toute confiance.</p>
+              <ul class="chips mono"><li>Assistance utilisateurs</li><li>Installation et gestion de réseaux</li><li>Formation informatique du personnel</li></ul>
             </div></div>
           </li>
           <li class="svc__item" data-img="assets/img/svc-cctv.webp">
-            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">04</span><span class="svc__name">CCTV &amp; security</span><span class="svc__tag mono">Technology</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">04</span><span class="svc__name">Vidéosurveillance et sécurité</span><span class="svc__tag mono">Technologie</span><span class="svc__plus" aria-hidden="true"></span></button>
             <div class="svc__body"><div class="svc__inner">
-              <p>We design, install and maintain camera, access-control and alarm systems for offices, shops and other premises.</p>
-              <ul class="chips mono"><li>HD surveillance cameras</li><li>Access control</li><li>Alarms &amp; alerts</li></ul>
+              <p>Nous concevons, installons et entretenons des systèmes de caméras, de contrôle d’accès et d’alarme pour les bureaux, les commerces et tous types de locaux.</p>
+              <ul class="chips mono"><li>Caméras de surveillance HD</li><li>Contrôle d’accès</li><li>Alarmes et alertes</li></ul>
             </div></div>
           </li>
           <li class="svc__item" data-img="assets/img/svc-payments.webp">
-            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">05</span><span class="svc__name">Digital payments</span><span class="svc__tag mono">Digital</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">05</span><span class="svc__name">Paiements numériques</span><span class="svc__tag mono">Numérique</span><span class="svc__plus" aria-hidden="true"></span></button>
             <div class="svc__body"><div class="svc__inner">
-              <p>We connect your business to payment gateways and mobile money, so customers can pay you more easily and you can keep track of what comes in.</p>
-              <ul class="chips mono"><li>Payment gateway integration</li><li>Mobile money</li><li>Secure payment portals</li></ul>
+              <p>Nous connectons votre entreprise aux passerelles de paiement et au mobile money, pour que vos clients vous paient plus facilement et que vous suiviez vos encaissements.</p>
+              <ul class="chips mono"><li>Intégration de passerelles de paiement</li><li>Mobile money</li><li>Portails de paiement sécurisés</li></ul>
             </div></div>
           </li>
           <li class="svc__item" data-img="assets/img/svc-travel.webp">
-            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">06</span><span class="svc__name">Travel &amp; visas</span><span class="svc__tag mono">Travel</span><span class="svc__plus" aria-hidden="true"></span></button>
+            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">06</span><span class="svc__name">Voyages et visas</span><span class="svc__tag mono">Voyages</span><span class="svc__plus" aria-hidden="true"></span></button>
             <div class="svc__body"><div class="svc__inner">
-              <p>For work trips or personal travel, we prepare visa files and book flights and hotels, and we keep you informed at each step.</p>
-              <ul class="chips mono"><li>Visa applications</li><li>Flight &amp; hotel booking</li><li>Business travel</li></ul>
+              <p>Pour vos déplacements professionnels ou personnels, nous préparons vos dossiers de visa, réservons vos vols et vos hôtels, et vous tenons informé à chaque étape.</p>
+              <ul class="chips mono"><li>Demandes de visa</li><li>Réservation de vols et d’hôtels</li><li>Voyages d’affaires</li></ul>
             </div></div>
           </li>
         </ul>
@@ -524,40 +592,40 @@ body { font-size: 18px; }
     <section class="divisions" id="divisions">
       <div class="divisions__pin">
         <div class="divisions__head wrap">
-          <p class="eyebrow mono"><span class="star">✦</span> Three divisions</p>
-          <p class="divisions__note">Every service belongs to one of them. When a project needs more than one, you still have a single contact person.</p>
+          <p class="eyebrow mono"><span class="star">✦</span> Trois pôles</p>
+          <p class="divisions__note">Chaque service appartient à l’un d’eux. Quand un projet en mobilise plusieurs, vous gardez un seul interlocuteur.</p>
         </div>
         <div class="divisions__track" id="div-track">
           <article class="dcard" data-tilt>
             <div class="dcard__media"><img src="assets/img/div-code-560.webp" srcset="assets/img/div-code-560.webp 560w, assets/img/div-code-960.webp 960w" sizes="(max-width: 680px) 84vw, (max-width: 1000px) 78vw, 42vw" width="560" height="373" alt="" loading="lazy" decoding="async"></div>
             <div class="dcard__body">
               <span class="mono dcard__idx">I / III</span>
-              <h3>SahelTech <em>Technology</em></h3>
-              <p>Our engineering team: software, mobile apps, IT infrastructure and security.</p>
-              <ul class="mono"><li>Web &amp; mobile</li><li>Custom software</li><li>Security &amp; CCTV</li><li>IT support</li></ul>
+              <h3>SahelTech <em>Technologie</em></h3>
+              <p>Notre équipe d’ingénieurs : logiciels, applications mobiles, infrastructure informatique et sécurité.</p>
+              <ul class="mono"><li>Web et mobile</li><li>Logiciels sur mesure</li><li>Sécurité et vidéosurveillance</li><li>Support informatique</li></ul>
             </div>
           </article>
           <article class="dcard" data-tilt>
             <div class="dcard__media"><img src="assets/img/div-payment-560.webp" srcset="assets/img/div-payment-560.webp 560w, assets/img/div-payment-960.webp 960w" sizes="(max-width: 680px) 84vw, (max-width: 1000px) 78vw, 42vw" width="560" height="373" alt="" loading="lazy" decoding="async"></div>
             <div class="dcard__body">
               <span class="mono dcard__idx">II / III</span>
-              <h3>SahelTech <em>Digital</em></h3>
-              <p>Payments and financial technology: gateways that connect local customers to regional and international networks.</p>
-              <ul class="mono"><li>Digital payments</li><li>Mobile money</li><li>Moving paper processes online</li></ul>
+              <h3>SahelTech <em>Numérique</em></h3>
+              <p>Paiements et technologies financières : des passerelles qui relient les clients locaux aux réseaux régionaux et internationaux.</p>
+              <ul class="mono"><li>Paiements numériques</li><li>Mobile money</li><li>Dématérialisation des démarches</li></ul>
             </div>
           </article>
           <article class="dcard" data-tilt>
             <div class="dcard__media"><img src="assets/img/div-travel-560.webp" srcset="assets/img/div-travel-560.webp 560w, assets/img/div-travel-960.webp 960w" sizes="(max-width: 680px) 84vw, (max-width: 1000px) 78vw, 42vw" width="560" height="373" alt="" loading="lazy" decoding="async"></div>
             <div class="dcard__body">
               <span class="mono dcard__idx">III / III</span>
-              <h3>SahelTech <em>Travel</em></h3>
-              <p>Visas, flights and hotels for business and personal trips, with rooms confirmed before you leave.</p>
-              <ul class="mono"><li>Visa assistance</li><li>Flights</li><li>Hotels</li><li>Business travel</li></ul>
+              <h3>SahelTech <em>Voyages</em></h3>
+              <p>Visas, vols et hôtels pour vos voyages d’affaires et personnels, avec des chambres confirmées avant votre départ.</p>
+              <ul class="mono"><li>Assistance visa</li><li>Vols</li><li>Hôtels</li><li>Voyages d’affaires</li></ul>
             </div>
           </article>
           <div class="dcard dcard--end">
-            <p class="h2"><span>One contact,</span> <em>three teams.</em></p>
-            <a class="btn btn--ghost magnetic" href="#contact" data-cursor="Write"><span>Talk to us</span></a>
+            <p class="h2"><span>Un interlocuteur,</span> <em>trois équipes.</em></p>
+            <a class="btn btn--ghost magnetic" href="#contact" data-cursor="Écrire"><span>Parlez-nous</span></a>
           </div>
         </div>
         <div class="divisions__progress"><span id="div-progress"></span></div>
@@ -568,13 +636,13 @@ body { font-size: 18px; }
     <section class="approach section" id="approach">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow mono"><span class="star">✦</span> How we work</p>
-          <h2 class="h2"><span class="line"><span>A system is only useful</span></span><span class="line"><span>if people <em>can use it.</em></span></span></h2>
+          <p class="eyebrow mono"><span class="star">✦</span> Notre méthode</p>
+          <h2 class="h2"><span class="line"><span>Un système n’est utile</span></span><span class="line"><span>que si l’on <em>peut s’en servir.</em></span></span></h2>
         </div>
         <ol class="steps">
-          <li class="step"><span class="step__n mono">Step 01</span><h3>Show it early</h3><p>We show you working versions as we go, not only at the end.</p><i class="step__line"></i></li>
-          <li class="step"><span class="step__n mono">Step 02</span><h3>Build in parts</h3><p>We build in parts, so the system can be extended later.</p><i class="step__line"></i></li>
-          <li class="step"><span class="step__n mono">Step 03</span><h3>Phone first</h3><p>We design for phones first, because that is how most people will use it.</p><i class="step__line"></i></li>
+          <li class="step"><span class="step__n mono">Étape 01</span><h3>Montrer tôt</h3><p>Nous vous montrons des versions qui fonctionnent au fil du projet, pas seulement à la fin.</p><i class="step__line"></i></li>
+          <li class="step"><span class="step__n mono">Étape 02</span><h3>Construire par étapes</h3><p>Nous construisons le système par modules, pour pouvoir l’étendre plus tard.</p><i class="step__line"></i></li>
+          <li class="step"><span class="step__n mono">Étape 03</span><h3>Le mobile d’abord</h3><p>Nous concevons d’abord pour le téléphone, car c’est ainsi que la plupart des gens l’utiliseront.</p><i class="step__line"></i></li>
         </ol>
       </div>
     </section>
@@ -584,11 +652,11 @@ body { font-size: 18px; }
       <div class="wrap mission__grid">
         <div>
           <p class="eyebrow mono"><span class="star">✦</span> Mission</p>
-          <p class="mission__text split-words">To deliver reliable solutions in technology, digital services, security and travel that make our clients' work simpler and help them grow.</p>
+          <p class="mission__text split-words">Fournir des solutions fiables en technologie, services numériques, sécurité et voyages, qui simplifient le travail de nos clients et les aident à se développer.</p>
         </div>
         <div>
           <p class="eyebrow mono"><span class="star">✦</span> Vision</p>
-          <p class="mission__text split-words">To become a trusted technology and business-services company in Chad and across Africa.</p>
+          <p class="mission__text split-words">Devenir une entreprise de technologie et de services aux entreprises de confiance, au Tchad et partout en Afrique.</p>
         </div>
       </div>
     </section>
@@ -598,37 +666,37 @@ body { font-size: 18px; }
       <div class="wrap contact__grid">
         <div class="contact__intro">
           <p class="eyebrow mono"><span class="star">✦</span> Contact</p>
-          <h2 class="h2 contact__title"><span class="line"><span>Tell us what</span></span><span class="line"><span>you <em>need.</em></span></span></h2>
-          <p>The right person will get back to you, usually within 24 hours.</p>
+          <h2 class="h2 contact__title"><span class="line"><span>Parlez-nous de</span></span><span class="line"><span>votre <em>besoin.</em></span></span></h2>
+          <p>La bonne personne vous répondra, en général sous 24 heures.</p>
           <dl class="contact__dl">
-            <div><dt class="mono label">Phone</dt><dd><a class="link" href="tel:+23565227059">+235 65 22 70 59</a></dd></div>
-            <div><dt class="mono label">Email</dt><dd><a class="link" href="mailto:kherou02@gmail.com">kherou02@gmail.com</a></dd></div>
-            <div><dt class="mono label">Office</dt><dd>N'Djamena, Chad</dd></div>
+            <div><dt class="mono label">Téléphone</dt><dd><a class="link" href="tel:+23565227059" dir="ltr">+235 65 22 70 59</a></dd></div>
+            <div><dt class="mono label">E-mail</dt><dd><a class="link" href="mailto:kherou02@gmail.com" dir="ltr">kherou02@gmail.com</a></dd></div>
+            <div><dt class="mono label">Bureau</dt><dd>N’Djamena, Tchad</dd></div>
           </dl>
         </div>
         <form class="form" id="contact-form" novalidate data-fallback="kherou02@gmail.com">
-          <div class="field"><input id="f-name" name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder=" "><label for="f-name">Your name *</label><span class="field__err" aria-live="polite"></span></div>
-          <div class="field"><input id="f-email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder=" "><label for="f-email">Email *</label><span class="field__err" aria-live="polite"></span></div>
-          <div class="field"><input id="f-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder=" "><label for="f-phone">Phone</label><span class="field__err" aria-live="polite"></span></div>
+          <div class="field"><input id="f-name" name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder=" "><label for="f-name">Votre nom *</label><span class="field__err" aria-live="polite"></span></div>
+          <div class="field"><input id="f-email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder=" "><label for="f-email">E-mail *</label><span class="field__err" aria-live="polite"></span></div>
+          <div class="field"><input id="f-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder=" "><label for="f-phone">Téléphone</label><span class="field__err" aria-live="polite"></span></div>
           <fieldset class="topics">
-            <legend class="mono label">What is it about? *</legend>
-            <label><input type="radio" name="topic" value="web" required><span>Websites &amp; apps</span></label>
-            <label><input type="radio" name="topic" value="software"><span>Business software</span></label>
-            <label><input type="radio" name="topic" value="support"><span>IT support</span></label>
-            <label><input type="radio" name="topic" value="security"><span>CCTV &amp; security</span></label>
-            <label><input type="radio" name="topic" value="payments"><span>Payments</span></label>
-            <label><input type="radio" name="topic" value="travel"><span>Travel &amp; visas</span></label>
-            <label><input type="radio" name="topic" value="partnership"><span>Partnership</span></label>
-            <label><input type="radio" name="topic" value="general"><span>Something else</span></label>
+            <legend class="mono label">De quoi s’agit-il ? *</legend>
+            <label><input type="radio" name="topic" value="web" required><span>Sites et applications</span></label>
+            <label><input type="radio" name="topic" value="software"><span>Logiciels de gestion</span></label>
+            <label><input type="radio" name="topic" value="support"><span>Support informatique</span></label>
+            <label><input type="radio" name="topic" value="security"><span>Vidéosurveillance et sécurité</span></label>
+            <label><input type="radio" name="topic" value="payments"><span>Paiements</span></label>
+            <label><input type="radio" name="topic" value="travel"><span>Voyages et visas</span></label>
+            <label><input type="radio" name="topic" value="partnership"><span>Partenariat</span></label>
+            <label><input type="radio" name="topic" value="general"><span>Autre demande</span></label>
             <span class="field__err" data-for="topic" aria-live="polite"></span>
           </fieldset>
-          <div class="field"><textarea id="f-msg" name="message" required minlength="10" maxlength="5000" rows="4" placeholder=" "></textarea><label for="f-msg">Your message *</label><span class="field__err" aria-live="polite"></span></div>
-          <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="field"><textarea id="f-msg" name="message" required minlength="10" maxlength="5000" rows="4" placeholder=" "></textarea><label for="f-msg">Votre message *</label><span class="field__err" aria-live="polite"></span></div>
+          <div class="hp" aria-hidden="true"><label>Laissez ce champ vide <input name="website" tabindex="-1" autocomplete="off"></label></div>
           <div class="form__foot">
-            <button class="btn btn--solid magnetic" type="submit" data-cursor="Send"><span>Send message</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button class="btn btn--solid magnetic" type="submit" data-cursor="Envoyer"><span>Envoyer le message</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             <p class="form__status" id="form-status" role="status"></p>
           </div>
-          <p class="form__note mono">We only use your details to answer your message.</p>
+          <p class="form__note mono">Nous utilisons vos coordonnées uniquement pour répondre à votre message.</p>
         </form>
       </div>
     </section>
@@ -636,20 +704,20 @@ body { font-size: 18px; }
 
   <!-- Phone action bar -->
   <div class="actionbar" id="actionbar">
-    <a class="actionbar__btn" href="tel:+23565227059"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call</span></a>
-    <a class="actionbar__btn actionbar__btn--main" href="#contact"><span>Start a project</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="actionbar__btn" href="tel:+23565227059"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Appeler</span></a>
+    <a class="actionbar__btn actionbar__btn--main" href="#contact"><span>Démarrer un projet</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
 
   <footer class="footer">
     <div class="wrap">
       <div class="footer__grid">
-        <div><p class="mono label">Business enquiries</p><a class="link" href="mailto:kherou02@gmail.com">kherou02@gmail.com</a><br><a class="link" href="tel:+23565227059">+235 65 22 70 59</a></div>
-        <div><p class="mono label">Office</p><p>N'Djamena, Chad<br>12°08′ N, 15°03′ E</p></div>
-        <div><p class="mono label">Explore</p><a class="link" href="#services">Services</a><br><a class="link" href="#divisions">Divisions</a><br><a class="link" href="#about">About</a></div>
+        <div><p class="mono label">Demandes professionnelles</p><a class="link" href="mailto:kherou02@gmail.com" dir="ltr">kherou02@gmail.com</a><br><a class="link" href="tel:+23565227059" dir="ltr">+235 65 22 70 59</a></div>
+        <div><p class="mono label">Bureau</p><p>N’Djamena, Tchad<br>12°08′ N, 15°03′ E</p></div>
+        <div><p class="mono label">Explorer</p><a class="link" href="#services">Services</a><br><a class="link" href="#divisions">Pôles</a><br><a class="link" href="#about">À propos</a></div>
         <div class="footer__social">
-          <p class="mono label">Follow us</p>
-          <ul class="social" aria-label="SahelTech on social media">
-            <li><a href="https://wa.me/23565227059" target="_blank" rel="noopener" aria-label="WhatsApp" data-cursor="Chat" style="--brand:#25D366"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a></li>
+          <p class="mono label">Suivez-nous</p>
+          <ul class="social" aria-label="SahelTech sur les réseaux sociaux">
+            <li><a href="https://wa.me/23565227059" target="_blank" rel="noopener" aria-label="WhatsApp" data-cursor="Discuter" style="--brand:#25D366"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a></li>
             <li><a target="_blank" rel="noopener" aria-label="Facebook" data-social="facebook" style="--brand:#0866FF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a></li>
             <li><a target="_blank" rel="noopener" aria-label="Instagram" data-social="instagram" style="--brand:#FF0069"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a></li>
             <li><a target="_blank" rel="noopener" aria-label="LinkedIn" data-social="linkedin" style="--brand:#0A66C2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a></li>
@@ -661,10 +729,11 @@ body { font-size: 18px; }
         </div>
       </div>
       <p class="footer__word" aria-hidden="true">Sahel<em>Tech</em></p>
-      <div class="footer__base mono"><span>© <span id="year">2026</span> SahelTech</span><span>Technology · Digital · Travel</span></div>
+      <div class="footer__base mono"><span>© <span id="year">2026</span> SahelTech</span><span>Technologie · Numérique · Voyages</span></div>
     </div>
   </footer>
 
-  <script type="module" src="assets/js/main.js?v=f65d3d98"></script>
+  <script type="application/json" id="i18n">{"menu":"Menu","close":"Fermer","open":"Ouvrir","soon":"(bientôt)","errName":"Indiquez votre nom.","errEmail":"Indiquez une adresse e-mail valide.","errPhone":"Indiquez un numéro valide ou laissez ce champ vide.","errTopic":"Choisissez un sujet.","errMessage":"Dites-nous-en un peu plus (10 caractères minimum).","sent":"Merci. Votre message a bien été envoyé. Nous vous répondrons par e-mail, en général sous 24 heures.","failed":"Désolé, votre message n’a pas pu être envoyé. ","fallback":"Envoyez-le plutôt depuis votre messagerie","langName":"French"}</script>
+  <script type="module" src="assets/js/main.js?v=09f8b824"></script>
 </body>
 </html>
