@@ -70,10 +70,6 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 
 .hero__canvas.is-ready { opacity: 1; }
 
-/* Hero title waits for its slide-in, but never more than 0.6 s */
-.js .hero__title { visibility: hidden; animation: title-failsafe 0s .6s forwards; }
-@keyframes title-failsafe { to { visibility: visible; } }
-
 /* Cursor */
 .cursor { position: fixed; left: 0; top: 0; z-index: 250; pointer-events: none; display: none; opacity: 0; }
 .has-cursor .cursor { display: block; }
@@ -265,11 +261,22 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 .footer__base { display: flex; justify-content: space-between; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 20px; }
 
 /* Reveal helpers (JS hides, then animates) */
-.js .reveal-up { opacity: 0; transform: translateY(24px); }
 
 /* Phone action bar */
 .actionbar { display: none; }
 .hero__touch { display: none; }
+
+/* Intro: plays from the very first paint, no script needed */
+@keyframes intro-rise { from { transform: translateY(110%); } }
+@keyframes intro-fade { from { opacity: 0; transform: translateY(24px); } }
+@keyframes intro-drop { from { opacity: 0; transform: translateY(-30px); } }
+.hero__title .line > span { animation: intro-rise 1.2s cubic-bezier(.16, 1, .3, 1) backwards; }
+.hero__title .line:nth-child(2) > span { animation-delay: .1s; }
+.hero .reveal-up { animation: intro-fade 1.1s cubic-bezier(.16, 1, .3, 1) .25s backwards; }
+.hero .reveal-up ~ .reveal-up { animation-delay: .35s; }
+.header > * { animation: intro-drop 1s cubic-bezier(.16, 1, .3, 1) backwards; }
+.header > :nth-child(2) { animation-delay: .08s; }
+.hero__hint, .hero__scroll { animation: intro-fade 1s ease .5s backwards; }
 
 /* Responsive */
 @media (max-width: 1000px) {
@@ -370,5 +377,5 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 }
 @media (prefers-reduced-motion: reduce) {
   .marquee__track, .hero__scroll i, .pulse { animation: none; }
-  .js .reveal-up { opacity: 1; transform: none; }
+  .hero__title .line > span, .hero .reveal-up, .header > *, .hero__hint, .hero__scroll { animation: none !important; }
 }
