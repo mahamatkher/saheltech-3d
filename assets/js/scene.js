@@ -1,9 +1,4 @@
-// © 2026 SahelTech. All rights reserved. Do not copy or reuse without written permission.
-// Hero WebGL scene: a field of dune contour lines plus drifting sand.
-// Pointer raises the sand under it; press and hold raises the wind (harmattan).
-// Plain WebGL, no library, so it stays a few KB.
-
-const NOISE = `
+/*! © 2026 SahelTech. All rights reserved. Do not copy or reuse without written permission. */const ee=`
   float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
   float noise(vec2 p){
     vec2 i = floor(p), f = fract(p);
@@ -18,10 +13,11 @@ const NOISE = `
     h += sin(p.x*3.2 + p.y*0.8 + wind*3.0)*0.03*(1.0+hold*3.0);
     return h*(1.0 + hold*0.9) - 1.0;
   }
-`;
-const HEAD = 'precision highp float;\nuniform mat4 uView, uProj;\nuniform float uWind, uTime, uHold, uMouseAmt, uPixel;\nuniform vec2 uMouse;\n';
-
-const LINE_VS = HEAD + NOISE + `
+`,oe=`precision highp float;
+uniform mat4 uView, uProj;
+uniform float uWind, uTime, uHold, uMouseAmt, uPixel;
+uniform vec2 uMouse;
+`,ue=oe+ee+`
   attribute vec3 position; attribute float aRow;
   varying float vRow, vGlow, vCrest, vX, vHold;
   void main(){
@@ -34,8 +30,7 @@ const LINE_VS = HEAD + NOISE + `
     vCrest = smoothstep(0.35, 1.3, h);
     vRow = aRow; vX = p.x;
     gl_Position = uProj * uView * vec4(p, 1.0);
-  }`;
-const LINE_FS = `precision mediump float;
+  }`,fe=`precision mediump float;
   uniform vec3 uInk, uAccent, uSand;
   varying float vRow, vGlow, vCrest, vX, vHold;
   void main(){
@@ -47,8 +42,7 @@ const LINE_FS = `precision mediump float;
     col = mix(col, uAccent, clamp(vGlow*1.2 + uHold*vCrest*0.7, 0.0, 1.0));
     float a = (0.10 + 0.42*far) * near * side + vGlow*0.55;
     gl_FragColor = vec4(col, a * (0.55 + 0.45*far));
-  }`;
-const DUST_VS = HEAD + NOISE + `
+  }`,ce=oe+ee+`
   attribute vec3 position; attribute float aSeed;
   varying float vA, vHold;
   void main(){
@@ -60,171 +54,11 @@ const DUST_VS = HEAD + NOISE + `
     gl_Position = uProj * mv;
     gl_PointSize = (1.0 + aSeed*1.6) * uPixel * (6.0 / -mv.z);
     vA = (0.22 + uHold*0.6) * (1.0 - smoothstep(13.0, 18.0, abs(p.x))) * (0.4 + aSeed*0.6);
-  }`;
-const DUST_FS = `precision mediump float;
+  }`,de=`precision mediump float;
   uniform vec3 uSand, uInk;
   varying float vA, vHold;
   void main(){
     float uHold = vHold;
     float m = smoothstep(0.5, 0.1, length(gl_PointCoord - 0.5));
     gl_FragColor = vec4(mix(uInk, uSand, 0.4 + uHold*0.5), m*vA);
-  }`;
-
-const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-
-export function initDunes(canvas, { onHold } = {}) {
-  const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false, powerPreference: 'low-power' });
-  if (!gl) { canvas.classList.add('no-webgl'); return null; }
-
-  const small = window.innerWidth < 700;
-  const ROWS = small ? 40 : 72, COLS = small ? 120 : 240;
-  const X0 = -18, X1 = 18, Z0 = -18, Z1 = 6;
-
-  // ----- programs (compiled in parallel where the browser allows)
-  const ext = gl.getExtension('KHR_parallel_shader_compile');
-  function program(vs, fs) {
-    const p = gl.createProgram();
-    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s);
-    }
-    gl.linkProgram(p);
-    return p;
-  }
-  const progs = [program(LINE_VS, LINE_FS), program(DUST_VS, DUST_FS)];
-
-  // ----- geometry
-  const segs = ROWS * (COLS - 1);
-  const lp = new Float32Array(segs * 6), lr = new Float32Array(segs * 2);
-  let k = 0, r = 0;
-  for (let j = 0; j < ROWS; j++) {
-    const z = Z0 + (Z1 - Z0) * (j / (ROWS - 1)), rv = j / (ROWS - 1);
-    for (let i = 0; i < COLS - 1; i++) {
-      lp[k++] = X0 + (X1 - X0) * (i / (COLS - 1)); lp[k++] = 0; lp[k++] = z;
-      lp[k++] = X0 + (X1 - X0) * ((i + 1) / (COLS - 1)); lp[k++] = 0; lp[k++] = z;
-      lr[r++] = rv; lr[r++] = rv;
-    }
-  }
-  const COUNT = small ? 700 : 2200;
-  const dp = new Float32Array(COUNT * 3), ds = new Float32Array(COUNT);
-  for (let i = 0; i < COUNT; i++) {
-    dp[i * 3] = X0 + Math.random() * (X1 - X0); dp[i * 3 + 1] = Math.random(); dp[i * 3 + 2] = Z0 + Math.random() * (Z1 - Z0);
-    ds[i] = Math.random();
-  }
-  const buf = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
-  const meshes = [
-    { prog: progs[0], mode: gl.LINES, count: segs * 2, attrs: [['position', buf(lp), 3], ['aRow', buf(lr), 1]] },
-    { prog: progs[1], mode: gl.POINTS, count: COUNT, attrs: [['position', buf(dp), 3], ['aSeed', buf(ds), 1]] },
-  ];
-
-  const U = {
-    uInk: hex('#1b1d22'), uAccent: hex('#2f6bff'), uSand: hex('#c4802e'),
-    uWind: 0, uTime: 0, uHold: 0, uMouseAmt: 0, uMouse: [99, 99], uPixel: 1, uView: null, uProj: null,
-  };
-  function setUniforms(p) {
-    for (const [name, v] of Object.entries(U)) {
-      const loc = gl.getUniformLocation(p, name);
-      if (!loc || v === null) continue;
-      if (typeof v === 'number') gl.uniform1f(loc, v);
-      else if (v.length === 2) gl.uniform2fv(loc, v);
-      else if (v.length === 3) gl.uniform3fv(loc, v);
-      else gl.uniformMatrix4fv(loc, false, v);
-    }
-  }
-
-  // ----- camera
-  const cam = { fov: 42, aspect: 1, eye: [0, 3.1, 8.5], target: [0, 0, -2.5] };
-  function matrices() {
-    const f = 1 / Math.tan((cam.fov * Math.PI) / 360), n = 0.1, fa = 100;
-    U.uProj = new Float32Array([f / cam.aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, (2 * fa * n) / (n - fa), 0]);
-    const z = norm(sub(cam.eye, cam.target)), x = norm(cross([0, 1, 0], z)), y = cross(z, x), e = cam.eye;
-    U.uView = new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]);
-    return { x, y, z };
-  }
-
-  // ----- pointer: cast a ray from the camera onto the sand plane (y = 0.2)
-  const mouseTarget = [99, 99], par = { x: 0, y: 0, tx: 0, ty: 0 };
-  let basis = matrices(), mouseAmtTarget = 0, holding = false, holdVal = 0;
-  function onMove(e) {
-    const rc = canvas.getBoundingClientRect();
-    const nx = ((e.clientX - rc.left) / rc.width) * 2 - 1, ny = -((e.clientY - rc.top) / rc.height) * 2 + 1;
-    par.tx = nx; par.ty = ny;
-    const t = Math.tan((cam.fov * Math.PI) / 360);
-    const dir = norm([0, 1, 2].map((i) => -basis.z[i] + basis.x[i] * nx * t * cam.aspect + basis.y[i] * ny * t));
-    if (dir[1] < -1e-4) {
-      const s = (0.2 - cam.eye[1]) / dir[1];
-      mouseTarget[0] = cam.eye[0] + dir[0] * s; mouseTarget[1] = cam.eye[2] + dir[2] * s; mouseAmtTarget = 1;
-    }
-  }
-  canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerdown', (e) => { if (e.button === 0 || e.pointerType !== 'mouse') holding = true; onMove(e); });
-  canvas.addEventListener('pointerleave', () => { mouseAmtTarget = 0; holding = false; });
-  window.addEventListener('pointerup', () => { holding = false; });
-  window.addEventListener('blur', () => { holding = false; });
-
-  // ----- size
-  function resize() {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    cam.aspect = w / h; cam.fov = w / h < 0.8 ? 58 : 42; U.uPixel = dpr;
-  }
-  new ResizeObserver(resize).observe(canvas);
-  resize();
-
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  gl.clearColor(0, 0, 0, 0);
-
-  // ----- loop (paused when the hero is off screen)
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let visible = true, scroll = 0, last = performance.now(), raf = 0, started = false;
-  const loop = () => { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(tick); };
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && started) loop(); }).observe(canvas);
-
-  function tick(now) {
-    const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    holdVal += ((holding ? 1 : 0) - holdVal) * (holding ? dt * 1.4 : dt * 2.6);
-    if (onHold) onHold(holding ? Math.min(1, holdVal / 0.95) : 0, holding);
-    U.uWind += dt * (reduce ? 0.02 : 0.12 + holdVal * 1.6);
-    U.uTime += dt; U.uHold = holdVal;
-    const m = 1 - Math.pow(0.001, dt);
-    U.uMouse = [U.uMouse[0] + (mouseTarget[0] - U.uMouse[0]) * m, U.uMouse[1] + (mouseTarget[1] - U.uMouse[1]) * m];
-    U.uMouseAmt += (mouseAmtTarget - U.uMouseAmt) * Math.min(1, dt * 3);
-    par.x += (par.tx - par.x) * Math.min(1, dt * 2); par.y += (par.ty - par.y) * Math.min(1, dt * 2);
-    cam.eye = [par.x * 0.6, 3.1 + par.y * 0.25 + scroll * 2.4 + holdVal * 0.3 * Math.sin(now * 0.02), 8.5 - scroll * 3];
-    cam.target = [0, -scroll * 1.2, -2.5];
-    basis = matrices();
-
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    for (const mesh of meshes) {
-      gl.useProgram(mesh.prog);
-      setUniforms(mesh.prog);
-      for (const [name, b, size] of mesh.attrs) {
-        const loc = gl.getAttribLocation(mesh.prog, name);
-        if (loc < 0) continue;
-        gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
-      }
-      gl.drawArrays(mesh.mode, 0, mesh.count);
-      for (const [name] of mesh.attrs) { const loc = gl.getAttribLocation(mesh.prog, name); if (loc >= 0) gl.disableVertexAttribArray(loc); }
-    }
-    if (visible) raf = requestAnimationFrame(tick);
-  }
-
-  // Start once the shaders are ready, then fade the canvas in.
-  const ready = () => progs.every((p) => !ext || gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR));
-  (function wait() {
-    if (!ready()) return setTimeout(wait, 16);
-    const bad = progs.find((p) => !gl.getProgramParameter(p, gl.LINK_STATUS));
-    if (bad) { console.warn('Dunes shader:', gl.getProgramInfoLog(bad)); canvas.classList.add('no-webgl'); return; }
-    started = true; loop();
-    requestAnimationFrame(() => canvas.classList.add('is-ready'));
-  })();
-
-  return { setScroll(p) { scroll = p; } };
-}
+  }`,V=n=>[1,3,5].map(t=>parseInt(n.slice(t,t+2),16)/255),pe=(n,t)=>[n[0]-t[0],n[1]-t[1],n[2]-t[2]],te=(n,t)=>[n[1]*t[2]-n[2]*t[1],n[2]*t[0]-n[0]*t[2],n[0]*t[1]-n[1]*t[0]],W=(n,t)=>n[0]*t[0]+n[1]*t[1]+n[2]*t[2],k=n=>{const t=Math.hypot(n[0],n[1],n[2])||1;return[n[0]/t,n[1]/t,n[2]/t]};function me(n,{small:t,reduce:y,onHold:F,onReady:ne,onFail:B}){const o=n.getContext("webgl",{antialias:!0,alpha:!0,premultipliedAlpha:!1,powerPreference:"low-power"});if(!o)return B("no WebGL"),null;const A=t?40:72,x=t?120:240,v=-18,I=18,M=-18,D=6,G=o.getExtension("KHR_parallel_shader_compile");function j(e,r){const a=o.createProgram();for(const[i,s]of[[o.VERTEX_SHADER,e],[o.FRAGMENT_SHADER,r]]){const f=o.createShader(i);o.shaderSource(f,s),o.compileShader(f),o.attachShader(a,f)}return o.linkProgram(a),a}const S=[j(ue,fe),j(ce,de)],E=A*(x-1),m=new Float32Array(E*6),C=new Float32Array(E*2);let h=0,X=0;for(let e=0;e<A;e++){const r=M+(D-M)*(e/(A-1)),a=e/(A-1);for(let i=0;i<x-1;i++)m[h++]=v+(I-v)*(i/(x-1)),m[h++]=0,m[h++]=r,m[h++]=v+(I-v)*((i+1)/(x-1)),m[h++]=0,m[h++]=r,C[X++]=a,C[X++]=a}const w=t?700:2200,H=new Float32Array(w*3),K=new Float32Array(w);for(let e=0;e<w;e++)H[e*3]=v+Math.random()*(I-v),H[e*3+1]=Math.random(),H[e*3+2]=M+Math.random()*(D-M),K[e]=Math.random();const b=e=>{const r=o.createBuffer();return o.bindBuffer(o.ARRAY_BUFFER,r),o.bufferData(o.ARRAY_BUFFER,e,o.STATIC_DRAW),r},re=[{prog:S[0],mode:o.LINES,count:E*2,attrs:[["position",b(m),3],["aRow",b(C),1]]},{prog:S[1],mode:o.POINTS,count:w,attrs:[["position",b(H),3],["aSeed",b(K),1]]}],l={uInk:V("#1b1d22"),uAccent:V("#2f6bff"),uSand:V("#c4802e"),uWind:0,uTime:0,uHold:0,uMouseAmt:0,uMouse:[99,99],uPixel:1,uView:null,uProj:null};function ae(e){for(const[r,a]of Object.entries(l)){const i=o.getUniformLocation(e,r);!i||a===null||(typeof a=="number"?o.uniform1f(i,a):a.length===2?o.uniform2fv(i,a):a.length===3?o.uniform3fv(i,a):o.uniformMatrix4fv(i,!1,a))}}const u={fov:42,aspect:1,eye:[0,3.1,8.5],target:[0,0,-2.5]};function Y(){const e=1/Math.tan(u.fov*Math.PI/360),r=.1,a=100;l.uProj=new Float32Array([e/u.aspect,0,0,0,0,e,0,0,0,0,(a+r)/(r-a),-1,0,0,2*a*r/(r-a),0]);const i=k(pe(u.eye,u.target)),s=k(te([0,1,0],i)),f=te(i,s),p=u.eye;return l.uView=new Float32Array([s[0],f[0],i[0],0,s[1],f[1],i[1],0,s[2],f[2],i[2],0,-W(s,p),-W(f,p),-W(i,p),1]),{x:s,y:f,z:i}}const R=[99,99],c={x:0,y:0,tx:0,ty:0};let P=Y(),L=0,d=!1,g=0,U=[0,!1];function q(e,r){c.tx=e,c.ty=r;const a=Math.tan(u.fov*Math.PI/360),i=k([0,1,2].map(s=>-P.z[s]+P.x[s]*e*a*u.aspect+P.y[s]*r*a));if(i[1]<-1e-4){const s=(.2-u.eye[1])/i[1];R[0]=u.eye[0]+i[0]*s,R[1]=u.eye[2]+i[2]*s,L=1}}function ie(e,r,a){if(!e||!r)return;const i=Math.min(a||1,t?1.5:2);n.width=Math.round(e*i),n.height=Math.round(r*i),o.viewport(0,0,n.width,n.height),u.aspect=e/r,u.fov=e/r<.8?58:42,l.uPixel=i}o.enable(o.BLEND),o.blendFunc(o.SRC_ALPHA,o.ONE_MINUS_SRC_ALPHA),o.clearColor(0,0,0,0);const Z=globalThis.requestAnimationFrame?e=>globalThis.requestAnimationFrame(e):e=>setTimeout(()=>e(performance.now()),16);let N=!0,_=0,O=performance.now(),T=0,J=!1;const Q=()=>{T||(O=performance.now(),T=Z($))};function $(e){T=0;const r=Math.min((e-O)/1e3,.05);O=e,g+=((d?1:0)-g)*(d?r*1.4:r*2.6);const a=d?Math.round(Math.min(1,g/.95)*100)/100:0;(a!==U[0]||d!==U[1])&&(U=[a,d],F(a,d)),l.uWind+=r*(y?.02:.12+g*1.6),l.uTime+=r,l.uHold=g;const i=1-Math.pow(.001,r);l.uMouse=[l.uMouse[0]+(R[0]-l.uMouse[0])*i,l.uMouse[1]+(R[1]-l.uMouse[1])*i],l.uMouseAmt+=(L-l.uMouseAmt)*Math.min(1,r*3),c.x+=(c.tx-c.x)*Math.min(1,r*2),c.y+=(c.ty-c.y)*Math.min(1,r*2),u.eye=[c.x*.6,3.1+c.y*.25+_*2.4+g*.3*Math.sin(e*.02),8.5-_*3],u.target=[0,-_*1.2,-2.5],P=Y(),o.clear(o.COLOR_BUFFER_BIT);for(const s of re){o.useProgram(s.prog),ae(s.prog);for(const[f,p,le]of s.attrs){const z=o.getAttribLocation(s.prog,f);z<0||(o.bindBuffer(o.ARRAY_BUFFER,p),o.enableVertexAttribArray(z),o.vertexAttribPointer(z,le,o.FLOAT,!1,0,0))}o.drawArrays(s.mode,0,s.count);for(const[f]of s.attrs){const p=o.getAttribLocation(s.prog,f);p>=0&&o.disableVertexAttribArray(p)}}N&&(T=Z($))}const se=()=>S.every(e=>!G||o.getProgramParameter(e,G.COMPLETION_STATUS_KHR));return(function e(){if(!se())return setTimeout(e,16);const r=S.find(a=>!o.getProgramParameter(a,o.LINK_STATUS));if(r){B(o.getProgramInfoLog(r));return}J=!0,N&&Q(),ne()})(),{move:q,down(e,r,a){a&&(d=!0),q(e,r)},up(){d=!1},leave(){L=0,d=!1},resize:ie,visible(e){N=e,e&&J&&Q()},setScroll(e){_=e}}}if(typeof WorkerGlobalScope<"u"&&self instanceof WorkerGlobalScope){let n=null;self.onmessage=({data:t})=>{t.type==="init"?(n=me(t.canvas,{small:t.small,reduce:t.reduce,onHold:(y,F)=>self.postMessage({type:"hold",p:y,holding:F}),onReady:()=>self.postMessage({type:"ready"}),onFail:y=>self.postMessage({type:"fail",why:String(y||"")})}),n&&n.resize(t.w,t.h,t.dpr)):n&&typeof n[t.type]=="function"&&n[t.type](...t.args||[])}}export{me as createDunes};
