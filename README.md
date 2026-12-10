@@ -2,8 +2,9 @@
 
 A one-page SahelTech site with a WebGL dune field in the hero. It is built to be light for slow
 connections: no libraries (plain WebGL, CSS transitions, IntersectionObserver), about 95 KB
-compressed for the page, code and fonts. With data saver on or on 2G, the 3D is skipped.
-It's an original design in the style of award-winning studio sites.
+compressed for the French page with its code and fonts (68 KB for the Arabic page). With data
+saver on or on 2G, the 3D is skipped. It's an original design in the style of award-winning
+studio sites.
 
 The site is in two languages: French at the root (`/`) and Arabic at `/ar/`, read right to left.
 Each language is a complete page of its own, so visitors download only their language.
@@ -11,9 +12,9 @@ Each language is a complete page of its own, so visitors download only their lan
 ## Edit and run locally
 `src/index.html` is the master page, written in English. `src/i18n/fr.json` and `src/i18n/ar.json`
 hold the French and Arabic text, keyed by the English text. The build writes `site/index.html`
-(French) and `site/ar/index.html` (Arabic), with the stylesheet inlined (one less download on
-slow connections):
+(French) and `site/ar/index.html` (Arabic):
 
+    npm i                   # once: esbuild (compression) and the test tools
     node build.mjs
     node serve.mjs          # http://localhost:5173 (French) and http://localhost:5173/ar/ (Arabic)
 
@@ -22,14 +23,46 @@ dictionaries. The build stops and lists any text that has no translation, so no 
 left on the live site. Messages shown by the scripts (form errors, menu button) are in the
 `js` part of each dictionary.
 
-Scripts live in `site/assets/js/` and are edited in place.
+Scripts are edited in `src/js/`. The build writes compressed copies to `site/assets/js/`: do not
+edit those, they are replaced on every build.
+
+## Social media
+The icons in the footer come from `src/social.mjs`. Paste a profile's full address there and run
+`node build.mjs`: the icon becomes a link. Icons without an address show as "coming soon" and
+go nowhere. WhatsApp is already a link.
 
 ## Languages
-- The round button in the header and the link in the menu switch language.
+- The globe button in the header opens the list of languages (Français, العربية); the current
+  one is ticked. The menu also has a link to the other language.
 - The home address opens the language the visitor chose last. On a first visit, it opens
   Arabic if the phone or browser is set to Arabic, and French otherwise.
 - Phone numbers and the email address always read left to right, also inside Arabic text.
 - Messages sent through the form say which language the visitor used, so you can reply in it.
+
+## Speed and best practices
+- Text first: the stylesheet is inside the page (one less download), the fonts the first screen
+  needs are requested at once, and the first paragraph is visible from the first frame.
+- The 3D starts after the page has loaded, its first frame is on screen and the opening
+  animation has played. Where the browser allows it, the dunes are drawn in a background thread
+  (a worker with an OffscreenCanvas), so scrolling stays smooth while they move.
+- Scroll effects measure sizes only when the browser reports them (no forced layouts).
+- The division photos are WebP in three sizes (560, 720 and 960 px); the browser picks the one
+  the screen needs, and photos load only when they come near.
+- Scripts and styles are compressed by the build; the page loses its comments and indentation.
+- Offline copy and fast repeat visits: `site/sw.js` (a service worker, written by the build) keeps
+  the files a visitor has downloaded. The next visit loads from the phone, and the site still
+  opens with no network. Pages always come from the network first, so changes show at once.
+  It is off on the local preview, so it never affects other projects there; add `?sw` to the
+  address to try it locally.
+- Search engines: `site/sitemap.xml` lists both languages, and each page carries the business
+  details (schema.org), the other language's address and a link preview (Open Graph).
+- Accessibility: text contrast meets WCAG AA, and every control has a name in the page's language.
+
+Measured with Lighthouse on a simulated mid-range phone, in a fresh browser (as PageSpeed
+Insights does): accessibility, best practices, SEO and agentic browsing 100; performance about
+72-76 and 100 on desktop. In a browser that has already been used (graphics and fonts set up, as
+on a real visitor's phone), phone performance is about 86-95. The difference is the one-off
+setup of the graphics chip in a brand-new browser.
 
 ## Deploy
 Live on GitHub Pages from the `gh-pages` branch, which holds a copy of `site/`. To update it, run `git subtree push --prefix site origin gh-pages`. You can also upload `site/` to any static host: it loads no CDN or external fonts.
@@ -38,14 +71,19 @@ Live on GitHub Pages from the `gh-pages` branch, which holds a copy of `site/`. 
 The form sends messages straight to kherou02@gmail.com through FormSubmit (formsubmit.co), which works on static hosting. If FormSubmit is unreachable, the form opens the visitor's email app with the message filled in.
 
 ## Checks
-    npm i                         # playwright-core (uses installed Chrome)
-    node tests/check.mjs          # screenshots in shots/, console errors, overflow
+    npm i                         # playwright-core, lighthouse and esbuild (uses installed Chrome)
+    node tests/check.mjs          # screenshots in shots/, console errors, overflow, 3D, section titles
     node tests/form.mjs           # form validation and fallback (no real email is sent)
     node tests/responsive.mjs     # page width and tap sizes from 320 px phones to 2560 px screens
     node tests/divisions.mjs      # sideways cards: pinning and which card is on screen
     node tests/swipe.mjs          # sideways cards on phones (swipe row)
-    node tests/lang.mjs           # language switch: which page opens, choice remembered
+    node tests/lang.mjs           # globe menu and language switch: which page opens, choice remembered
+    node tests/social.mjs         # social icons: links and "coming soon"
+    node tests/svc.mjs            # services list and its floating photo
     node tests/slow3g.mjs         # load time and size on a slow phone connection
+    node tests/offline.mjs        # offline copy: visit once, then reload with no network
+    node tests/lighthouse.mjs     # Lighthouse scores for both pages (--desktop, --warm, --trace)
+    node tests/compare.mjs <a> <b> [runs] [ar/]   # Lighthouse on two builds, several runs each
     node tests/visual.mjs <dir>   # full-page screenshots; compare two runs to prove a change is invisible
 
 Each test checks the French page; add the address to check the Arabic page, for example
@@ -55,14 +93,17 @@ Each test checks the French page; add the address to check the Arabic page, for 
 © 2026 SahelTech. All rights reserved: see [LICENSE](LICENSE). The photos, fonts and social
 media logos belong to their owners and are used under their licenses: see [CREDITS.md](CREDITS.md).
 The page source, stylesheet and scripts carry the same notice, and the logo images carry it in
-their metadata.
+their metadata. The globe icon is drawn for this site.
 
 ## Files
 - `LICENSE`: copyright notice (all rights reserved)
 - `CREDITS.md`: photos, fonts and logos that belong to others, with their licenses
 - `src/index.html`: page structure and copy in English, the master for both languages
 - `src/i18n/fr.json`, `src/i18n/ar.json`: French and Arabic text
-- `build.mjs`: builds `site/index.html` (French) and `site/ar/index.html` (Arabic)
-- `src/style.css`: design system and layout (inlined by `build.mjs`)
-- `site/assets/js/main.js`: menu, cursor, scroll animations, divisions, form
-- `site/assets/js/scene.js`: WebGL hero in plain WebGL (dune lines, drifting sand, hover and hold)
+- `src/style.css`: design system and layout (compressed and inlined by `build.mjs`)
+- `src/js/main.js`: menu, language picker, cursor, scroll animations, divisions, form
+- `src/js/scene.js`: WebGL hero in plain WebGL (dune lines, drifting sand, hover and hold); runs
+  in a background worker or on the page
+- `src/social.mjs`: social media addresses
+- `build.mjs`: builds both pages, the compressed scripts, `site/sw.js` and `site/sitemap.xml`
+- `serve.mjs`: local preview server (`node serve.mjs [port] [folder]`)

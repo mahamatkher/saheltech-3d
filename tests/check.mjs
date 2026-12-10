@@ -11,9 +11,14 @@ async function run(name, viewport, mobile = false) {
   page.on('requestfailed', (r) => errors.push(`[${name}] requestfailed: ${r.url()}`));
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForSelector('#loader', { state: 'detached', timeout: 10000 });
-  await page.waitForTimeout(2200);
-  const webgl = await page.evaluate(() => !document.querySelector('#dunes').classList.contains('no-webgl'));
-  console.log(name, 'webgl:', webgl);
+  // the 3D starts after the opening animation; wait until it is drawing (or has given up)
+  const t0 = Date.now();
+  await page.waitForFunction(() => { const c = document.querySelector('#dunes').classList; return c.contains('is-ready') || c.contains('no-webgl'); }, null, { timeout: 15000 }).catch(() => {});
+  console.log(name, '3D ready', ((Date.now() - t0) / 1000).toFixed(1), 's after load');
+  await page.waitForTimeout(1300);
+  const webgl = await page.evaluate(() => { const c = document.querySelector('#dunes').classList; return c.contains('no-webgl') ? 'failed' : c.contains('is-ready') ? 'drawing' : 'not started'; });
+  const worker = page.workers().some((w) => w.url().includes('scene.js'));
+  console.log(name, '3D:', webgl, worker ? '(in a background worker)' : '(on the page)');
   await page.mouse.move(viewport.width * 0.45, viewport.height * 0.55);
   await page.waitForTimeout(800);
   await page.screenshot({ path: `shots/${name}-1-hero.png` });
@@ -33,6 +38,9 @@ async function run(name, viewport, mobile = false) {
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.waitForTimeout(1600);
   await page.screenshot({ path: `shots/${name}-4-footer.png` });
+  // every section title slides in once it has been on screen
+  const titles = await page.evaluate(() => { const s = [...document.querySelectorAll('.section .h2 .line > span')]; return `${s.filter((x) => x.classList.contains('in')).length}/${s.length}`; });
+  console.log(name, 'section titles shown:', titles);
   await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400); await page.mouse.wheel(0, -50); await page.waitForTimeout(1200);
   await page.click('#menu-btn'); await page.waitForTimeout(1400);
   await page.screenshot({ path: `shots/${name}-5-menu.png` });

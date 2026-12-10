@@ -1,5 +1,5 @@
 {
-  "lang": { "code": "ar", "dir": "rtl", "name": "Arabic", "label": "العربية", "short": "ع", "word": "اللغة", "locale": "ar_AR" },
+  "lang": {"code": "ar", "dir": "rtl", "name": "Arabic", "label": "العربية", "word": "اللغة", "locale": "ar_AR", "pick": "اختيار اللغة"},
   "t": {
     "SahelTech · Technology built for the Sahel": "SahelTech · تقنية مصممة للساحل",
     "SahelTech is a technology and business-services company in N'Djamena: websites and apps, business software, IT support, CCTV and security, digital payments, travel and visas.": "SahelTech شركة للتقنية وخدمات الأعمال في إنجامينا: مواقع وتطبيقات، وبرمجيات أعمال، ودعم تقني، وكاميرات مراقبة وأنظمة أمن، ومدفوعات رقمية، وسفر وتأشيرات.",

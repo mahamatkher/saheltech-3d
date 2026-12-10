@@ -1,29 +1,42 @@
 // © 2026 SahelTech. All rights reserved. Do not copy or reuse without written permission.
 // Builds the website from src/: one page per language (French at the root, Arabic in ar/),
 // translated from the English master page (src/index.html) with the dictionaries in
-// src/i18n/. The stylesheet is inlined (one less download on slow connections) and the
-// script URL carries a content hash so browsers pick up changes.
-// The build stops if any text on the page has no translation, so nothing is left in English.
+// src/i18n/. The build stops if any text on the page has no translation, so nothing is left
+// in English. It also keeps the site light and fast:
+// - scripts (src/js) and the stylesheet are compressed with esbuild; the stylesheet is inlined
+//   (one less download) and script addresses carry a content hash so browsers pick up changes
+// - the page itself loses its comments and indentation
+// - each page asks for its main fonts in its header, so they arrive sooner
+// - sw.js keeps a visitor's downloaded files for fast repeat visits and offline use
+// - sitemap.xml lists both languages for search engines
 // Run: node build.mjs
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
+import { transform } from 'esbuild';
+import social from './src/social.mjs';
 
 const SITE = 'https://mahamatkher.github.io/saheltech-3d/';
-const PAGES = [
-  { code: 'fr', path: '', base: '', out: 'site/index.html' },     // default, at the root
-  { code: 'ar', path: 'ar/', base: '../', out: 'site/ar/index.html' },
+const PAGES = [   // preload: fonts the first screen needs
+  { code: 'fr', path: '', base: '', out: 'site/index.html', preload: ['jakarta.woff2', 'instrument-serif-latin-400-normal.woff2', 'instrument-serif-latin-400-italic.woff2'] },
+  { code: 'ar', path: 'ar/', base: '../', out: 'site/ar/index.html', preload: ['jakarta.woff2', 'markazi-arabic.woff2'] },
 ];
+const BUSINESS = { phone: '+235 65 22 70 59', email: 'kherou02@gmail.com', city: "N'Djamena", country: 'TD' };
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 const template = readFileSync('src/index.html', 'utf8');
-const css = readFileSync('src/style.css', 'utf8')
-  .replace(/\/\*(?!!)[\s\S]*?\*\//g, '')   // comments, except the /*! copyright notice
-  .replace(/\s*\n\s*/g, '\n')              // indentation
-  .replace(/\n+/g, '\n')
-  .replace(/url\("\.\.\/fonts\//g, 'url("assets/fonts/')
+// scripts: compressed copies for the site; the /*! copyright notices are kept
+const SCRIPTS = ['main.js', 'scene.js'];
+mkdirSync('site/assets/js', { recursive: true });
+const minJs = {};
+for (const f of SCRIPTS) {
+  minJs[f] = (await transform(readFileSync(`src/js/${f}`, 'utf8'), { loader: 'js', format: 'esm', minify: true, legalComments: 'inline' })).code;
+  writeFileSync(`site/assets/js/${f}`, minJs[f]);
+}
+const v = createHash('sha1').update(Object.values(minJs).join('')).digest('hex').slice(0, 8);
+const css = (await transform(readFileSync('src/style.css', 'utf8'), { loader: 'css', minify: true, legalComments: 'inline' })).code
+  .replace(/url\((["']?)\.\.\/fonts\//g, 'url($1assets/fonts/')
   .trim();
-const js = readFileSync('site/assets/js/main.js', 'utf8') + readFileSync('site/assets/js/scene.js', 'utf8');
-const v = createHash('sha1').update(js).digest('hex').slice(0, 8);
 const dicts = Object.fromEntries(PAGES.map((p) => [p.code, JSON.parse(readFileSync(`src/i18n/${p.code}.json`, 'utf8'))]));
 
 // ---------- a small HTML reader, enough for our own well-formed page ----------
@@ -162,8 +175,63 @@ for (const page of PAGES) {
     ...PAGES.map((p) => `<link rel="alternate" hreflang="${p.code}" href="${url(p)}">`),
     `<link rel="alternate" hreflang="x-default" href="${url(PAGES[0])}">`,
   ].join('\n  '));
-  html = swap(html, '<!--i18n:lang-header-->', `<a class="lang magnetic" href="${link}" hreflang="${O.code}" lang="${O.code}" data-lang="${O.code}" aria-label="${O.label}">${O.short}</a>`);
+  // globe button opening the list of languages; the current one is ticked
+  const choices = PAGES.map((p) => {
+    const C = dicts[p.code].lang, here = p === page;
+    return `<li><a href="${here ? './' : link}" hreflang="${C.code}" lang="${C.code}" data-lang="${C.code}"${here ? ' aria-current="page"' : ''}>${C.label}${here ? '<svg class="lang__check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</a></li>`;
+  }).join('');
+  html = swap(html, '<!--i18n:lang-header-->', `<details class="lang"><summary class="lang__btn magnetic" aria-label="${esc(L.pick)}" title="${esc(L.pick)}"><svg class="lang__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="3.6" ry="9"/><path d="M3 12h18"/></svg></summary><ul class="lang__list">${choices}</ul></details>`);
   html = swap(html, '<!--i18n:lang-menu-->', `<p class="mono label">${L.word}</p><a class="link lang-link" href="${link}" hreflang="${O.code}" lang="${O.code}" data-lang="${O.code}">${O.label}</a>`);
+
+  // business details for search engines (schema.org), in the page's language
+  const descKey = template.match(/<meta name="description" content="([^"]*)">/)[1];
+  const profiles = Object.values(social).filter(Boolean);
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${SITE}#organization`,
+    name: 'SahelTech',
+    url: SITE,
+    logo: `${SITE}assets/brand/apple-touch-icon.png`,
+    image: `${SITE}assets/brand/og-image.jpg`,
+    description: d.t[descKey.replace(/&#39;/g, "'")] || d.t[descKey],
+    email: BUSINESS.email,
+    telephone: BUSINESS.phone,
+    address: { '@type': 'PostalAddress', addressLocality: BUSINESS.city, addressCountry: BUSINESS.country },
+    areaServed: { '@type': 'Country', name: 'Chad' },
+    contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: BUSINESS.phone, email: BUSINESS.email, availableLanguage: PAGES.map((p) => p.code) },
+    ...(profiles.length ? { sameAs: profiles } : {}),
+  };
+  if (!ld.description) throw new Error('build: no translation found for the page description');
+  for (const f of page.preload) if (!existsSync(`site/assets/fonts/${f}`)) throw new Error(`build: preload font missing: ${f}`);
+  html = swap(html, '<link rel="stylesheet"', [
+    ...page.preload.map((f) => `<link rel="preload" href="assets/fonts/${f}" as="font" type="font/woff2" crossorigin>`),
+    '<link rel="stylesheet"',
+  ].join('\n  '));
+  html = swap(html, '<meta property="og:title" content="SahelTech">', [
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="SahelTech">',
+    '<meta property="og:title" content="SahelTech">',
+  ].join('\n  '));
+  html = swap(html, `<link rel="canonical"`, [
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    `<meta property="og:image:alt" content="${esc(d.t[template.match(/<title>([^<]*)<\/title>/)[1]])}">`,
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<link rel="canonical"',
+  ].join('\n  '));
+  html = swap(html, '</head>', `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n</head>`);
+
+  // social icons: a link when src/social.mjs has the address, otherwise a plain "coming soon" icon
+  let socialCount = 0;
+  html = html.replace(/<a target="_blank" rel="noopener" aria-label="([^"]+)" data-social="(\w+)"( style="[^"]*")>(<svg[\s\S]*?<\/svg>)<\/a>/g, (m, label, key, style, svg) => {
+    socialCount++;
+    if (!(key in social)) throw new Error(`build: src/social.mjs has no entry for "${key}"`);
+    return social[key]
+      ? `<a href="${esc(social[key])}" target="_blank" rel="noopener" aria-label="${label}" data-cursor="${esc(d.js.open)}"${style}>${svg}</a>`
+      : `<span class="is-soon" role="img" aria-label="${label} ${esc(d.js.soon)}" title="${label} ${esc(d.js.soon)}"${style}>${svg}</span>`;
+  });
+  if (socialCount !== Object.keys(social).length) throw new Error(`build: found ${socialCount} social icons in src/index.html but src/social.mjs lists ${Object.keys(social).length}`);
 
   const strings = JSON.stringify({ ...d.js, langName: L.name }).replace(/</g, '\\u003c');
   html = html.replace(/<link rel="stylesheet" href="assets\/css\/style\.css[^"]*">/, () => `<style>\n${css}\n</style>`)
@@ -173,9 +241,77 @@ for (const page of PAGES) {
     // pages in a sub-folder reach the shared files one level up
     html = html.replace(/(\s(?:src|href|data-img)=")assets\//g, `$1${page.base}assets/`)
       .replace(/(\ssrcset=")([^"]*)"/g, (m, a, list) => `${a}${list.replace(/(^|,\s*)assets\//g, `$1${page.base}assets/`)}"`)
-      .replace(/url\("assets\//g, `url("${page.base}assets/`);
+      .replace(/url\((["']?)assets\//g, `url($1${page.base}assets/`);
   }
+  // smaller page: no comments (except the copyright notice) and no indentation
+  html = html.replace(/<!--[\s\S]*?-->/g, (c) => (c.includes('©') ? c : ''))
+    .replace(/\n[ \t]+/g, '\n')
+    .replace(/\n{2,}/g, '\n');
   mkdirSync(dirname(page.out), { recursive: true });
   writeFileSync(page.out, html);
   console.log(`${page.out} written (${L.label}, ${(html.length / 1024).toFixed(1)} KB, ${edits.length} translated items, scripts v=${v})`);
 }
+
+// ---------- sitemap for search engines: both languages, each pointing to the other ----------
+const alternates = [...PAGES.map((p) => `<xhtml:link rel="alternate" hreflang="${p.code}" href="${url(p)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${url(PAGES[0])}"/>`].join('');
+writeFileSync('site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${PAGES.map((p) => `<url><loc>${url(p)}</loc>${alternates}</url>`).join('\n')}
+</urlset>
+`);
+
+// ---------- service worker: fast repeat visits and an offline copy ----------
+// Its version follows the files in site/assets, so any change to them replaces the saved copies.
+const listFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listFiles(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
+const assetHash = createHash('sha1');
+for (const f of listFiles('site/assets').sort()) assetHash.update(f).update(readFileSync(f));
+const sv = assetHash.digest('hex').slice(0, 8);
+writeFileSync('site/sw.js', `/*! © 2026 SahelTech. All rights reserved. Do not copy or reuse without written permission. */
+// Written by build.mjs. Keeps the files a visitor has downloaded, so the next visit loads from
+// the phone and the site still opens offline. Pages come from the network first, so changes
+// show at once; the saved page is used when the network is down or very slow.
+const CACHE = 'saheltech-${sv}';
+const SLOW_MS = 4000;
+const inScope = (u) => typeof u === 'string' && u.startsWith(self.registration.scope);
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  for (const key of await caches.keys()) if (key.startsWith('saheltech-') && key !== CACHE) await caches.delete(key);
+  // ask for the page while this worker starts up, instead of after
+  if (self.registration.navigationPreload) await self.registration.navigationPreload.enable();
+  await self.clients.claim();
+})()));
+// the page sends the files its first visit already downloaded (still in the browser's cache, so no extra data)
+self.addEventListener('message', (e) => {
+  const m = e.data;
+  if (!m || m.type !== 'save' || !Array.isArray(m.urls)) return;
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(m.urls.filter(inScope).map((u) => c.match(u, { ignoreSearch: u.indexOf('/assets/') < 0 }).then((hit) => hit || c.add(u)).catch(() => {})))));
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET' || !inScope(req.url) || req.headers.has('range')) return;
+  if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') return;
+  e.respondWith(req.mode === 'navigate' ? page(e) : file(e));
+});
+async function page(e) {
+  const net = Promise.resolve(e.preloadResponse).then((r) => r || fetch(e.request));
+  e.waitUntil(net.then((res) => {
+    if (!res.ok || res.redirected) return;
+    const copy = res.clone();
+    return caches.open(CACHE).then((c) => c.put(e.request.url.split(/[?#]/)[0], copy));
+  }).catch(() => {}));
+  const saved = await caches.match(e.request, { cacheName: CACHE, ignoreSearch: true });
+  if (!saved) return net;
+  return Promise.race([net.catch(() => saved), new Promise((r) => setTimeout(() => r(saved), SLOW_MS))]);
+}
+async function file(e) {
+  const saved = await caches.match(e.request, { cacheName: CACHE });
+  if (saved) return saved;
+  const res = await fetch(e.request);
+  if (res.ok && res.type === 'basic') {
+    const copy = res.clone();
+    e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {}));
+  }
+  return res;
+}
+`);
+console.log(`site/sitemap.xml and site/sw.js written (saved-files version ${sv})`);

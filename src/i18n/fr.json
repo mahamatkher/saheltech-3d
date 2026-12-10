@@ -1,5 +1,5 @@
 {
-  "lang": { "code": "fr", "dir": "ltr", "name": "French", "label": "Français", "short": "FR", "word": "Langue", "locale": "fr_FR" },
+  "lang": {"code": "fr", "dir": "ltr", "name": "French", "label": "Français", "word": "Langue", "locale": "fr_FR", "pick": "Choisir la langue"},
   "t": {
     "SahelTech · Technology built for the Sahel": "SahelTech · La technologie pour le Sahel",
     "SahelTech is a technology and business-services company in N'Djamena: websites and apps, business software, IT support, CCTV and security, digital payments, travel and visas.": "SahelTech est une entreprise de technologie et de services aux entreprises basée à N’Djamena : sites web et applications, logiciels de gestion, support informatique, vidéosurveillance et sécurité, paiements numériques, voyages et visas.",

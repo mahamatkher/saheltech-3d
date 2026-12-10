@@ -13,6 +13,8 @@
     "@fontsource/instrument-serif": "^5.3.1"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
+    "lighthouse": "^13.8.0",
     "playwright-core": "^1.65.2",
     "si9": "npm:simple-icons@^9.21.0",
     "simple-icons": "^16.40.0"
