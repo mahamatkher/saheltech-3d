@@ -26,11 +26,22 @@ example, the photos may not be resold as they are.
 
 - Instrument Serif: Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 - Plus Jakarta Sans: Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
-- Markazi Text (Arabic headlines): Copyright 2017 The Markazi Text Project Authors (https://github.com/BornaIz/markazitext).
-  The site uses a reduced copy (Arabic letters only, regular weight) to keep the download small.
+- Katibeh (Arabic titles): Copyright 2015, 2016 KB-Studio (www.k-b-studio.com). Copyright 2015, 2016
+  Lasse Fister. Copyright 2015, 2016 Eduardo Tunni.
+- Readex Pro (Arabic text): Copyright 2019 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro)
 
-All three use the SIL Open Font License 1.1, which allows use on commercial websites. The
+All four use the SIL Open Font License 1.1, which allows use on commercial websites. The
 license text is served with the fonts in `site/assets/fonts/OFL.txt`, as the license requires.
+
+The two Arabic fonts are reduced copies: only the letters Modern Standard Arabic needs, to keep
+the download small. They were made from the Fontsource packages (version 5.3.1) with fonttools
+(`pip install fonttools brotli`):
+
+    pyftsubset katibeh-arabic-400-normal.woff2 --unicodes="U+060C,U+061B,U+061F,U+0621-063A,U+0640-0652,U+0660-066D,U+0670,U+200C-200F" --flavor=woff2 --output-file=site/assets/fonts/katibeh-arabic.woff2
+    pyftsubset readex-pro-arabic-wght-normal.woff2 --unicodes="(same list)" --flavor=woff2 --output-file=site/assets/fonts/readex-arabic.woff2
+
+If new Arabic text needs a letter outside that list, add it to both commands and to the
+`unicode-range` of the Arabic fonts in `src/style.css`.
 
 ## Social media logos
 

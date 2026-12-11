@@ -2,8 +2,8 @@
 
 A one-page SahelTech site with a WebGL dune field in the hero. It is built to be light for slow
 connections: no libraries (plain WebGL, CSS transitions, IntersectionObserver), about 95 KB
-compressed for the French page with its code and fonts (110 KB for the Arabic page, which also
-needs its Arabic title font). With data
+compressed for the French page with its code and fonts (130 KB for the Arabic page, which also
+needs its two Arabic fonts). With data
 saver on or on 2G, the 3D is skipped. It's an original design in the style of award-winning
 studio sites.
 
@@ -41,6 +41,11 @@ go nowhere. WhatsApp is already a link.
 - The home address opens the language the visitor chose last. On a first visit, it opens
   Arabic if the phone or browser is set to Arabic, and French otherwise.
 - Phone numbers and the email address always read left to right, also inside Arabic text.
+- Arabic has its own fonts, chosen to match the French ones: Katibeh for titles (tall and
+  condensed, like Instrument Serif) and Readex Pro for text (geometric and easy to read, like
+  Plus Jakarta Sans). Both are reduced to the Arabic letters the site needs (18 and 20 KB), and
+  the French page never downloads them. To reduce them again after adding new letters, see
+  `CREDITS.md`.
 - Messages sent through the form say which language the visitor used, so you can reply in it.
 
 ## Speed and best practices

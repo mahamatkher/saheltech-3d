@@ -1,13 +1,17 @@
 /*! © 2026 SahelTech. All rights reserved. This design and code belong to SahelTech; do not copy or reuse without written permission.
-    Fonts: Instrument Serif, Plus Jakarta Sans and Markazi Text, SIL Open Font License 1.1 (assets/fonts/OFL.txt). */
+    Fonts: Instrument Serif, Plus Jakarta Sans, Katibeh and Readex Pro, SIL Open Font License 1.1 (assets/fonts/OFL.txt). */
 @font-face { font-family: "Serif"; src: url("../fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Serif"; src: url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Jakarta"; src: url("../fonts/jakarta.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212; }
 @font-face { font-family: "Jakarta"; src: url("../fonts/jakarta-ext.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20C0, U+2113; }
-/* Arabic letters in headlines: Markazi Text, only downloaded by pages that contain Arabic.
-   Declared for italic too, so Arabic accents stay upright (Arabic has no italics). */
-@font-face { font-family: "Serif"; src: url("../fonts/markazi-arabic.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+060C, U+061B, U+061F, U+0621-063A, U+0640-0652, U+0660-066D, U+0670, U+200C-200F; }
-@font-face { font-family: "Serif"; src: url("../fonts/markazi-arabic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+060C, U+061B, U+061F, U+0621-063A, U+0640-0652, U+0660-066D, U+0670, U+200C-200F; }
+/* Arabic letters, only downloaded by pages that contain Arabic.
+   Headlines: Katibeh, a tall, condensed display Naskh that matches Instrument Serif. It is declared
+   for italic too, so Arabic stays upright (Arabic has no italics).
+   Text: Readex Pro, a geometric Arabic built to be easy to read, close to Plus Jakarta Sans. Its own
+   family, used only by the Arabic page (see the end of this file). */
+@font-face { font-family: "Serif"; src: url("../fonts/katibeh-arabic.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+060C, U+061B, U+061F, U+0621-063A, U+0640-0652, U+0660-066D, U+0670, U+200C-200F; }
+@font-face { font-family: "Serif"; src: url("../fonts/katibeh-arabic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+060C, U+061B, U+061F, U+0621-063A, U+0640-0652, U+0660-066D, U+0670, U+200C-200F; }
+@font-face { font-family: "Readex"; src: url("../fonts/readex-arabic.woff2") format("woff2"); font-weight: 160 700; font-display: swap; unicode-range: U+060C, U+061B, U+061F, U+0621-063A, U+0640-0652, U+0660-066D, U+0670, U+200C-200F; }
 
 :root {
   color-scheme: light;
@@ -36,6 +40,7 @@ img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 em { font-family: var(--serif); font-style: italic; font-weight: 400; }
+p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone on the last line */
 ::selection { background: var(--accent); color: #fff; }
 :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; border-radius: 2px; }
 
@@ -407,9 +412,10 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   .mono { font-size: 13px; }
   .header__logo { font-size: 28px; }
 }
-/* Arabic page: Arabic typography */
-:root[lang="ar"] { --mono: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
-:root[lang="ar"] body { font-size: 17px; line-height: 1.8; }
+/* Arabic page: Arabic typography. Latin letters and digits stay in Plus Jakarta Sans and Arabic letters
+   use Readex Pro, set a little lighter than regular so its colour on the page matches the Latin text. */
+:root[lang="ar"] { --sans: "Jakarta", "Readex", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; --mono: var(--sans); }
+:root[lang="ar"] body { font-size: 16px; line-height: 1.8; font-weight: 350; }
 :root[lang="ar"] .mono { font-size: 13px; letter-spacing: 0; }
 :root[lang="ar"] .h2, :root[lang="ar"] .hero__title, :root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text, :root[lang="ar"] .svc__name, :root[lang="ar"] .menu__list a, :root[lang="ar"] .marquee__track, :root[lang="ar"] .dcard h3, :root[lang="ar"] .step h3 { letter-spacing: 0; }
 :root[lang="ar"] .hero__title { line-height: 1.1; }

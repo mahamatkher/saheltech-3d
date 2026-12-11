@@ -6,10 +6,13 @@ Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrume
 Plus Jakarta Sans (jakarta*.woff2)
 Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
 
-Markazi Text (markazi-arabic.woff2, reduced to Arabic letters at the regular weight)
-Copyright 2017 The Markazi Text Project Authors (https://github.com/BornaIz/markazitext)
+Katibeh (katibeh-arabic.woff2, reduced to the Arabic letters the site uses)
+Copyright 2015, 2016 KB-Studio (www.k-b-studio.com|tarobish@gmail.com). Copyright 2015, 2016 Lasse Fister (lasse@graphicore.de). Copyright 2015, 2016 Eduardo Tunni(edu@tipo.net.ar).
 
-All three fonts are used on the SahelTech website under the license below.
+Readex Pro (readex-arabic.woff2, reduced to the Arabic letters the site uses)
+Copyright 2019 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro)
+
+All four fonts are used on the SahelTech website under the license below.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

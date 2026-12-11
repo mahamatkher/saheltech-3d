@@ -19,8 +19,9 @@ import social from './src/social.mjs';
 const SITE = 'https://mahamatkher.github.io/saheltech-3d/';
 const PAGES = [   // preload: fonts the first screen needs
   { code: 'fr', path: '', base: '', out: 'site/index.html', preload: ['jakarta.woff2', 'instrument-serif-latin-400-normal.woff2', 'instrument-serif-latin-400-italic.woff2'] },
-  // Arabic titles also use the Latin serif, for their spaces, full stops and Latin words
-  { code: 'ar', path: 'ar/', base: '../', out: 'site/ar/index.html', preload: ['markazi-arabic.woff2', 'instrument-serif-latin-400-normal.woff2', 'instrument-serif-latin-400-italic.woff2', 'jakarta.woff2'] },
+  // Arabic titles also use the Latin serif (for their spaces, full stops and Latin words), and Arabic text
+  // uses Jakarta the same way
+  { code: 'ar', path: 'ar/', base: '../', out: 'site/ar/index.html', preload: ['katibeh-arabic.woff2', 'readex-arabic.woff2', 'instrument-serif-latin-400-normal.woff2', 'instrument-serif-latin-400-italic.woff2', 'jakarta.woff2'] },
 ];
 const BUSINESS = { phone: '+235 65 22 70 59', email: 'kherou02@gmail.com', city: "N'Djamena", country: 'TD' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
