@@ -97,24 +97,14 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 .header__logo span { color: var(--accent); }
 .header__right { display: flex; align-items: center; gap: 14px; }
 .menu-btn { display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 500; font-size: 15px; }
-/* Language switch (the Arabic label uses the phone's own font, so the French page downloads no Arabic font) */
-/* Language picker: a globe button that opens a short list (details/summary, so it works without JavaScript) */
-.lang { position: relative; }
-.lang__btn { list-style: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid #0b0c0f26; background: #ffffffb3; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); cursor: pointer; transition: background .35s, color .35s, border-color .35s; }
-.lang__btn::-webkit-details-marker { display: none; }
-.lang__btn:hover, .lang[open] .lang__btn { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+/* Language switch: a round globe button; one tap opens the page in the other language */
+.lang__btn { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid #0b0c0f26; background: #ffffffb3; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); cursor: pointer; transition: background .35s, color .35s, border-color .35s; }
+.lang__btn:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .lang__icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
-.lang__list { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; z-index: 5; min-width: 176px; margin: 0; padding: 6px; list-style: none; background: var(--bg); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 20px 44px -20px #0b0c0f59; transform-origin: top right; animation: lang-open .3s var(--ease); }
-[dir="rtl"] .lang__list { transform-origin: top left; }
-@keyframes lang-open { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
-.lang__list a { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 0 14px; border-radius: 12px; color: var(--ink); font-size: 15px; font-weight: 500; transition: background .25s; }
-.lang__list a:hover { background: var(--bg-2); }
-.lang__list a[aria-current] { color: var(--accent-2); }
-.lang__check { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Arabic language names use the phone's own Arabic font, so the French page downloads no Arabic font */
-.lang__list a[lang="ar"], .lang-link[lang="ar"] { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; letter-spacing: 0; }
-.lang__list a[lang="ar"] { font-size: 17px; }
+.lang-link[lang="ar"], .cursor__label[lang="ar"] { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; letter-spacing: 0; }
 .lang-link[lang="ar"] { font-size: 18px; }
+.cursor__label[lang="ar"] { font-size: 14px; }
 .menu-btn__lines { display: grid; gap: 5px; width: 18px; }
 .menu-btn__lines i { display: block; height: 1.5px; background: currentColor; transition: transform .5s var(--ease); }
 .menu-open .menu-btn__lines i:first-child { transform: translateY(3.25px) rotate(45deg); }

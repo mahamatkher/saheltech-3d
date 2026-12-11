@@ -2,7 +2,8 @@
 
 A one-page SahelTech site with a WebGL dune field in the hero. It is built to be light for slow
 connections: no libraries (plain WebGL, CSS transitions, IntersectionObserver), about 95 KB
-compressed for the French page with its code and fonts (68 KB for the Arabic page). With data
+compressed for the French page with its code and fonts (110 KB for the Arabic page, which also
+needs its Arabic title font). With data
 saver on or on 2G, the 3D is skipped. It's an original design in the style of award-winning
 studio sites.
 
@@ -32,8 +33,11 @@ The icons in the footer come from `src/social.mjs`. Paste a profile's full addre
 go nowhere. WhatsApp is already a link.
 
 ## Languages
-- The globe button in the header opens the list of languages (Français, العربية); the current
-  one is ticked. The menu also has a link to the other language.
+- The globe button in the header opens the other language in one tap. It is named after that
+  language in its own words (العربية on the French page, Français on the Arabic page): screen
+  readers say it, and on a computer the pointer shows it. The menu also has a link to it.
+- A visitor who switches stays in the language they chose, even if they tap before the page has
+  finished loading, and the Back button returns to the page they came from.
 - The home address opens the language the visitor chose last. On a first visit, it opens
   Arabic if the phone or browser is set to Arabic, and French otherwise.
 - Phone numbers and the email address always read left to right, also inside Arabic text.
@@ -70,6 +74,11 @@ Live on GitHub Pages from the `gh-pages` branch, which holds a copy of `site/`. 
 ## Contact form
 The form sends messages straight to kherou02@gmail.com through FormSubmit (formsubmit.co), which works on static hosting. If FormSubmit is unreachable, the form opens the visitor's email app with the message filled in.
 
+The visitor sees the confirmation at once; delivery finishes in the background. On 2026-12-11 a
+test message from each live page (French, and Arabic with Arabic text) was accepted by FormSubmit
+in about 1 second. To check again, `node tests/send-live.mjs` sends ONE real message from the
+live French page (add `https://mahamatkher.github.io/saheltech-3d/ar/` for the Arabic page).
+
 ## Checks
     npm i                         # playwright-core, lighthouse and esbuild (uses installed Chrome)
     node tests/check.mjs          # screenshots in shots/, console errors, overflow, 3D, section titles
@@ -77,7 +86,7 @@ The form sends messages straight to kherou02@gmail.com through FormSubmit (forms
     node tests/responsive.mjs     # page width and tap sizes from 320 px phones to 2560 px screens
     node tests/divisions.mjs      # sideways cards: pinning and which card is on screen
     node tests/swipe.mjs          # sideways cards on phones (swipe row)
-    node tests/lang.mjs           # globe menu and language switch: which page opens, choice remembered
+    node tests/lang.mjs           # language switch: which page opens, one tap on the globe, choice remembered, Back button
     node tests/social.mjs         # social icons: links and "coming soon"
     node tests/svc.mjs            # services list and its floating photo
     node tests/slow3g.mjs         # load time and size on a slow phone connection
@@ -101,7 +110,7 @@ their metadata. The globe icon is drawn for this site.
 - `src/index.html`: page structure and copy in English, the master for both languages
 - `src/i18n/fr.json`, `src/i18n/ar.json`: French and Arabic text
 - `src/style.css`: design system and layout (compressed and inlined by `build.mjs`)
-- `src/js/main.js`: menu, language picker, cursor, scroll animations, divisions, form
+- `src/js/main.js`: menu, language switch, cursor, scroll animations, divisions, form
 - `src/js/scene.js`: WebGL hero in plain WebGL (dune lines, drifting sand, hover and hold); runs
   in a background worker or on the page
 - `src/social.mjs`: social media addresses

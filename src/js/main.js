@@ -105,7 +105,6 @@ function setMenu(open) {
   menuBtn.querySelector('.menu-btn__text').textContent = open ? T.close : T.menu;
   document.body.classList.toggle('menu-open', open);
   if (open) {
-    closeLang();
     menu.hidden = false;
     header.classList.remove('is-hidden');
     requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
@@ -118,19 +117,9 @@ function setMenu(open) {
 menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
 
-// ---------- Language picker (a <details> menu, so it also works without JavaScript) ----------
-const langPick = $('.lang');
-function closeLang() { if (langPick && langPick.open) langPick.open = false; }
-if (langPick) {
-  document.addEventListener('click', (e) => { if (!langPick.contains(e.target)) closeLang(); });
-  langPick.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !langPick.open) return;
-    e.stopPropagation(); closeLang(); $('summary', langPick).focus();
-  });
-  // choosing the language already shown just closes the list
-  $$('a[aria-current]', langPick).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); closeLang(); }));
-}
-// remember the language a visitor picks, so the home address opens in it next time
+// ---------- Language switch (the globe in the header and the link in the menu) ----------
+// They are plain links to the other page. Remember the choice, so the home address opens in it
+// next time.
 $$('[data-lang]').forEach((a) => a.addEventListener('click', () => {
   try { localStorage.setItem('lang', a.dataset.lang); } catch (err) { /* storage blocked: still switches */ }
 }));
@@ -162,12 +151,15 @@ if (fine && !reduce) {
     requestAnimationFrame(follow);
   }
   document.addEventListener('pointerover', (e) => {
-    const t = e.target.closest('[data-cursor], a, button, summary, label, input, textarea');
+    const t = e.target.closest('[data-cursor], a, button, label, input, textarea');
     const text = t && t.dataset.cursor;
     label.textContent = text || '';
+    if (t && t.lang) label.lang = t.lang; else label.removeAttribute('lang');   // the globe shows the other language's name
     cursor.classList.toggle('is-label', !!text);
     cursor.classList.toggle('is-hover', !!t && !text);
   });
+  // the ring already shows these labels, so the browser's own tooltip would repeat them
+  $$('[data-cursor][title]').forEach((el) => el.removeAttribute('title'));
   document.documentElement.addEventListener('pointerleave', () => { cursor.style.opacity = 0; });
   document.documentElement.addEventListener('pointerenter', () => { cursor.style.opacity = 1; });
 

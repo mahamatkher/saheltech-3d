@@ -164,8 +164,18 @@ for (const page of PAGES) {
   const link = page.base + other.path;
   html = swap(html, '<html lang="en">', `<html lang="${L.code}" dir="${L.dir}">`);
   if (page.path === '') {
-    // root page: open the Arabic page for visitors who chose it before, or whose phone is in Arabic
-    html = swap(html, '<meta charset="utf-8">', `<meta charset="utf-8">\n  <script>try{var l=localStorage.getItem('lang');if(l?l==='${other.code}':/^${other.code}\\b/i.test(navigator.language||''))location.replace('${other.path}'+location.hash)}catch(e){}</script>`);
+    // Root page: open the Arabic page for visitors who chose it before, or whose phone is in Arabic.
+    // - A visitor arriving from the Arabic page has just switched to French: stay, and remember it
+    //   (this also works when they tap before the page's script has loaded).
+    // - The Back button never sends anyone forward again.
+    const redirect = (await transform(`(function () { try {
+      var chosen = localStorage.getItem('lang');
+      var otherPage = location.href.replace(/[?#].*/, '').replace(/[^/]*$/, '') + '${other.path}';
+      var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+      if (document.referrer.indexOf(otherPage) === 0) localStorage.setItem('lang', '${page.code}');
+      else if (!(nav && nav.type === 'back_forward') && (chosen ? chosen === '${other.code}' : /^${other.code}\\b/i.test(navigator.language || ''))) location.replace('${other.path}' + location.hash);
+    } catch (e) {} })();`, { loader: 'js', minify: true, target: 'es2015' })).code.trim();
+    html = swap(html, '<meta charset="utf-8">', `<meta charset="utf-8">\n  <script>${redirect}</script>`);
   }
   html = swap(html, '<meta property="og:image" content="assets/brand/og-image.jpg">', [
     `<meta property="og:image" content="${SITE}assets/brand/og-image.jpg">`,
@@ -176,12 +186,9 @@ for (const page of PAGES) {
     ...PAGES.map((p) => `<link rel="alternate" hreflang="${p.code}" href="${url(p)}">`),
     `<link rel="alternate" hreflang="x-default" href="${url(PAGES[0])}">`,
   ].join('\n  '));
-  // globe button opening the list of languages; the current one is ticked
-  const choices = PAGES.map((p) => {
-    const C = dicts[p.code].lang, here = p === page;
-    return `<li><a href="${here ? './' : link}" hreflang="${C.code}" lang="${C.code}" data-lang="${C.code}"${here ? ' aria-current="page"' : ''}>${C.label}${here ? '<svg class="lang__check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</a></li>`;
-  }).join('');
-  html = swap(html, '<!--i18n:lang-header-->', `<details class="lang"><summary class="lang__btn magnetic" aria-label="${esc(L.pick)}" title="${esc(L.pick)}"><svg class="lang__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="3.6" ry="9"/><path d="M3 12h18"/></svg></summary><ul class="lang__list">${choices}</ul></details>`);
+  // globe button: one tap opens the page in the other language. It is named after that
+  // language in its own words (Français, العربية), which is how visitors look for it.
+  html = swap(html, '<!--i18n:lang-header-->', `<a class="lang__btn magnetic" href="${link}" hreflang="${O.code}" lang="${O.code}" data-lang="${O.code}" aria-label="${esc(O.label)}" title="${esc(O.label)}" data-cursor="${esc(O.label)}"><svg class="lang__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="3.6" ry="9"/><path d="M3 12h18"/></svg></a>`);
   html = swap(html, '<!--i18n:lang-menu-->', `<p class="mono label">${L.word}</p><a class="link lang-link" href="${link}" hreflang="${O.code}" lang="${O.code}" data-lang="${O.code}">${O.label}</a>`);
 
   // business details for search engines (schema.org), in the page's language

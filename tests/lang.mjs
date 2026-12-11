@@ -1,12 +1,23 @@
-// Language switch: which page opens for whom, the globe menu in the header, and that a
-// visitor's choice is remembered.
+// Language switch: which page opens for whom, the globe in the header (one tap opens the other
+// language), and that a visitor's choice is remembered.
 // Run: node tests/lang.mjs [http://localhost:5173/]
 import { chromium } from 'playwright-core';
 const root = process.argv[2] || 'http://localhost:5173/';
-const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const browser = await chromium.launch({ executablePath: chrome, headless: true });
 const where = (page) => { const u = new URL(page.url()); return u.pathname.replace(new URL(root).pathname, '/') + u.hash; };
-const show = (name, got, want) => console.log(`${got === want ? 'ok  ' : 'FAIL'} ${name}: ${got}${got === want ? '' : ` (expected ${want})`}`);
-const isOpen = (page) => page.evaluate(() => document.querySelector('header .lang').open);
+let failed = 0;
+const show = (name, got, want) => { if (got !== want) failed++; console.log(`${got === want ? 'ok  ' : 'FAIL'} ${name}: ${got}${got === want ? '' : ` (expected ${want})`}`); };
+const otherOf = (p) => (p === '/' ? '/ar/' : '/');
+const atPath = (p) => (u) => u.pathname === new URL(p.slice(1), root).pathname;
+// tap the globe and wait for the other page, then a moment more in case anything sends us back
+async function tapGlobe(page) {
+  const from = where(page).replace(/#.*/, '');
+  await Promise.all([page.waitForURL(atPath(otherOf(from))), page.tap('header .lang__btn')]);
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(600);
+  return where(page);
+}
 
 // a phone set to French, then a phone set to Arabic (as many phones in Chad are)
 for (const [locale, want] of [['fr-TD', '/'], ['ar-TD', '/ar/']]) {
@@ -17,32 +28,20 @@ for (const [locale, want] of [['fr-TD', '/'], ['ar-TD', '/ar/']]) {
   await page.evaluate(() => scrollTo(0, 0));
   await page.waitForTimeout(1300);
 
-  // the globe button: its name, then the list it opens
-  const name = await page.getAttribute('header .lang__btn', 'aria-label');
-  await page.click('header .lang__btn');
-  await page.waitForTimeout(450);
-  show('globe button opens the list', await isOpen(page), true);
-  const items = await page.$$eval('header .lang__list a', (as) => as.map((a) => a.textContent + (a.hasAttribute('aria-current') ? ' (current)' : '')).join(', '));
-  console.log(`     globe "${name}": ${items}`);
-  await page.screenshot({ path: `shots/lang-menu-${want === '/' ? 'fr' : 'ar'}-phone.png`, clip: { x: 0, y: 0, width: 390, height: 260 } });
-  // the current language only closes the list
-  await page.click('header .lang__list a[aria-current]');
-  show('current language closes the list, stays here', `${await isOpen(page)} ${where(page)}`, `false ${want}#contact`);
-  // Escape and a tap elsewhere close it too
-  await page.click('header .lang__btn');
-  await page.keyboard.press('Escape');
-  show('Escape closes the list', await isOpen(page), false);
-  await page.click('header .lang__btn');
-  await page.mouse.click(200, 600);
-  show('tap outside closes the list', await isOpen(page), false);
+  // the globe: a plain link to the other language, named in that language
+  const g = await page.$eval('header .lang__btn', (a) => ({ tag: a.tagName, name: a.getAttribute('aria-label'), lang: a.lang, href: a.getAttribute('href'), size: Math.round(a.getBoundingClientRect().width) }));
+  console.log(`     globe: <${g.tag.toLowerCase()}> "${g.name}" (lang ${g.lang}) -> ${g.href}, ${g.size} px`);
+  show('globe is a link to the other language', `${g.tag} ${g.lang}`, `A ${want === '/' ? 'ar' : 'fr'}`);
+  await page.screenshot({ path: `shots/lang-globe-${want === '/' ? 'fr' : 'ar'}-phone.png`, clip: { x: 0, y: 0, width: 390, height: 110 } });
 
-  // switch with the globe menu, then come back to the home address
-  const other = want === '/' ? '/ar/' : '/';
-  await page.click('header .lang__btn');
-  await Promise.all([page.waitForURL((u) => u.pathname.endsWith(other === '/' ? new URL(root).pathname : 'ar/')), page.click('header .lang__list a:not([aria-current])')]);
-  show('after choosing the other language', where(page), other);
+  // one tap switches; the home address then opens the chosen language; and back again
+  show('one tap on the globe opens', await tapGlobe(page), otherOf(want));
   await page.goto(root, { waitUntil: 'load' });
-  show('home address again (choice remembered)', where(page), other);
+  show('home address again (choice remembered)', where(page), otherOf(want));
+  await page.waitForTimeout(1300);
+  show('one tap on the globe opens', await tapGlobe(page), want);
+  await page.goto(root, { waitUntil: 'load' });
+  show('home address again (choice remembered)', where(page), want);
 
   // the menu: its button text and its language link are in the page's language
   const lang = await page.evaluate(() => document.documentElement.lang);
@@ -54,17 +53,57 @@ for (const [locale, want] of [['fr-TD', '/'], ['ar-TD', '/ar/']]) {
   await ctx.close();
 }
 
-// desktop, with a mouse: the open list, for a look
+// a tap before the page's script has arrived (slow connection): the switch must still hold.
+// The script is blocked here, which is also what a visitor without JavaScript gets.
+{
+  const ctx = await browser.newContext({ locale: 'ar-TD', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await ctx.route('**/assets/js/*.js*', (r) => r.abort());
+  const page = await ctx.newPage();
+  await page.goto(root, { waitUntil: 'load' });
+  show('no script yet, phone in ar-TD: first visit', where(page), '/ar/');
+  show('no script yet: one tap on the globe opens', await tapGlobe(page), '/');
+  show('no script yet: choice remembered', await page.evaluate(() => localStorage.getItem('lang')), 'fr');
+  await ctx.close();
+}
+
+// the Back button after switching never sends the visitor forward again
+// (back/forward cache off, so the page really reloads as on many phones)
+{
+  const b2 = await chromium.launch({ executablePath: chrome, headless: true, args: ['--disable-features=BackForwardCache'] });
+  const page = await b2.newPage({ locale: 'fr-TD', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await page.goto(root, { waitUntil: 'load' });
+  await page.waitForTimeout(800);
+  await tapGlobe(page);
+  await page.goBack({ waitUntil: 'load' });
+  await page.waitForTimeout(800);
+  show('Back after switching to Arabic', where(page), '/');
+  await b2.close();
+}
+
+// desktop, with a mouse: the cursor ring names the language the globe opens; and the keyboard
 for (const path of ['', 'ar/']) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: path ? 'ar' : 'fr' });
   await page.goto(root + path, { waitUntil: 'load' });
   await page.waitForTimeout(1300);
-  await page.click('header .lang__btn');
-  await page.waitForTimeout(450);
-  await page.hover('header .lang__list a:not([aria-current])');
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `shots/lang-menu-${path ? 'ar' : 'fr'}-desktop.png`, clip: path ? { x: 0, y: 0, width: 560, height: 250 } : { x: 880, y: 0, width: 560, height: 250 } });
+  await page.hover('header .lang__btn');
+  await page.waitForTimeout(700);
+  const ring = await page.evaluate(() => {
+    const l = document.querySelector('#cursor-label');
+    return `"${l.textContent}" lang=${l.lang || '-'}, tooltip ${document.querySelector('header .lang__btn').hasAttribute('title') ? 'kept' : 'off'}`;
+  });
+  console.log(`     ${path || 'fr'} desktop hover: cursor ring ${ring}`);
+  const box = await page.$eval('header .lang__btn', (a) => { const r = a.getBoundingClientRect(); return { x: r.x, y: r.y }; });
+  await page.screenshot({ path: `shots/lang-globe-${path ? 'ar' : 'fr'}-desktop.png`, clip: { x: Math.max(0, box.x - 60), y: 0, width: 220, height: 150 } });
+  // keyboard: Tab to the globe and press Enter
+  await page.mouse.move(700, 600);
+  await page.evaluate(() => { document.activeElement && document.activeElement.blur(); });
+  let tabs = 0;
+  while (tabs++ < 10 && !(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('lang__btn')))) await page.keyboard.press('Tab');
+  await Promise.all([page.waitForURL(atPath(path ? '/' : '/ar/')), page.keyboard.press('Enter')]);
+  await page.waitForTimeout(600);
+  show(`${path || 'fr'} keyboard: Tab x${tabs - 1} then Enter opens`, where(page), path ? '/' : '/ar/');
   await page.close();
 }
-console.log('screenshots: shots/lang-menu-*.png');
+console.log('screenshots: shots/lang-globe-*.png');
 await browser.close();
+if (failed) { console.log(`${failed} check(s) failed`); process.exit(1); }
