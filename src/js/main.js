@@ -454,7 +454,7 @@ form.addEventListener('submit', async (e) => {
       const a = document.createElement('a');
       a.href = '#'; a.className = 'link'; a.textContent = T.fallback;
       a.addEventListener('click', (ev) => { ev.preventDefault(); mailtoFallback(d); });
-      statusEl.appendChild(a);
+      statusEl.append(a, '.');
     });
 });
 
