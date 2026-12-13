@@ -79,10 +79,13 @@ Live on GitHub Pages from the `gh-pages` branch, which holds a copy of `site/`. 
 ## Contact form
 The form sends messages straight to saheltechtchad@gmail.com through FormSubmit (formsubmit.co), which works on static hosting. If FormSubmit is unreachable, the form opens the visitor's email app with the message filled in.
 
-The visitor sees the confirmation at once; delivery finishes in the background. On 2026-12-11 a
-test message from each live page (French, and Arabic with Arabic text) was accepted by FormSubmit
-in about 1 second. To check again, `node tests/send-live.mjs` sends ONE real message from the
-live French page (add `https://mahamatkher.github.io/saheltech-3d/ar/` for the Arabic page).
+The visitor sees the confirmation at once; delivery finishes in the background. The address
+changed to saheltechtchad@gmail.com on 2026-12-13. FormSubmit delivers to a new address only after
+it has been confirmed once: a test message sent that day made FormSubmit email an "Activate Form"
+link to that inbox. Until someone clicks it, visitors who send a message are offered their own
+email app instead, with the message filled in. To check again, `node tests/send-live.mjs` sends ONE
+real message from the live French page (add `https://mahamatkher.github.io/saheltech-3d/ar/` for
+the Arabic page).
 
 ## Checks
     npm i                         # playwright-core, lighthouse and esbuild (uses installed Chrome)
