@@ -77,7 +77,7 @@ setup of the graphics chip in a brand-new browser.
 Live on GitHub Pages from the `gh-pages` branch, which holds a copy of `site/`. To update it, run `git subtree push --prefix site origin gh-pages`. You can also upload `site/` to any static host: it loads no CDN or external fonts.
 
 ## Contact form
-The form sends messages straight to kherou02@gmail.com through FormSubmit (formsubmit.co), which works on static hosting. If FormSubmit is unreachable, the form opens the visitor's email app with the message filled in.
+The form sends messages straight to saheltechtchad@gmail.com through FormSubmit (formsubmit.co), which works on static hosting. If FormSubmit is unreachable, the form opens the visitor's email app with the message filled in.
 
 The visitor sees the confirmation at once; delivery finishes in the background. On 2026-12-11 a
 test message from each live page (French, and Arabic with Arabic text) was accepted by FormSubmit
@@ -90,6 +90,8 @@ live French page (add `https://mahamatkher.github.io/saheltech-3d/ar/` for the A
     node tests/form.mjs           # form validation and fallback (no real email is sent)
     node tests/responsive.mjs     # page width and tap sizes from 320 px phones to 2560 px screens
     node tests/divisions.mjs      # sideways cards: pinning and which card is on screen
+    node tests/cards-fit.mjs      # division cards on 24 screen sizes, both languages: text fits, nothing cut
+    node tests/cutoff.mjs         # text cut off anywhere on the page (measures the letters), both languages
     node tests/swipe.mjs          # sideways cards on phones (swipe row)
     node tests/lang.mjs           # language switch: which page opens, one tap on the globe, choice remembered, Back button
     node tests/social.mjs         # social icons: links and "coming soon"
@@ -101,7 +103,8 @@ live French page (add `https://mahamatkher.github.io/saheltech-3d/ar/` for the A
     node tests/visual.mjs <dir>   # full-page screenshots; compare two runs to prove a change is invisible
 
 Each test checks the French page; add the address to check the Arabic page, for example
-`node tests/form.mjs http://localhost:5173/ar/`.
+`node tests/form.mjs http://localhost:5173/ar/` (`cards-fit` and `cutoff` check both languages
+themselves: give them the site's address, not a page).
 
 ## Copyright
 © 2026 SahelTech. All rights reserved: see [LICENSE](LICENSE). The photos, fonts and social

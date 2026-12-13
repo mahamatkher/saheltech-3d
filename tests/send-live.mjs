@@ -13,7 +13,7 @@ await page.waitForSelector('#loader', { state: 'detached', timeout: 15000 });
 await page.evaluate(() => document.querySelector('#contact').scrollIntoView());
 await page.waitForTimeout(1200);
 await page.fill('#f-name', arabic ? 'Website test (Arabic page)' : 'Website test');
-await page.fill('#f-email', 'kherou02@gmail.com');
+await page.fill('#f-email', 'saheltechtchad@gmail.com');
 await page.check('input[value=general]', { force: true });
 await page.fill('#f-msg', arabic ? 'رسالة تجريبية من نموذج الاتصال في موقع SahelTech. يمكنك حذفها.' : 'Test message from the live SahelTech website contact form. You can delete it.');
 const t0 = Date.now();

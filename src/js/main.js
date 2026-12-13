@@ -231,7 +231,8 @@ const heroContent = $('.hero__content'), heroHints = $$('.hero__hint, .hero__scr
 const divSection = $('.divisions'), divPin = $('.divisions__pin'), divTrack = $('#div-track'), divBar = $('#div-progress');
 const dcards = $$('.dcard'), dimgs = $$('.dcard__media img');
 const imgCard = dimgs.map((img) => dcards.indexOf(img.closest('.dcard')));
-const wide = window.matchMedia('(min-width: 681px)');
+// the divisions are pinned only where a card fits in the screen height (same rule as style.css)
+const wide = window.matchMedia('(min-width: 681px) and (min-height: 521px)');
 const DIM = 0.46;   // faintest a word gets before it brightens: still readable (3:1 contrast for large text)
 // lastY starts unknown: reading the scroll position while the page starts would force a layout
 let divDistance = 0, divShown = 0, cardBox = [], lastY = Infinity, ticking = false;

@@ -23,7 +23,7 @@ const PAGES = [   // preload: fonts the first screen needs
   // uses Jakarta the same way
   { code: 'ar', path: 'ar/', base: '../', out: 'site/ar/index.html', preload: ['katibeh-arabic.woff2', 'readex-arabic.woff2', 'instrument-serif-latin-400-normal.woff2', 'instrument-serif-latin-400-italic.woff2', 'jakarta.woff2'] },
 ];
-const BUSINESS = { phone: '+235 65 22 70 59', email: 'kherou02@gmail.com', city: "N'Djamena", country: 'TD' };
+const BUSINESS = { phone: '+235 65 22 70 59', email: 'saheltechtchad@gmail.com', city: "N'Djamena", country: 'TD' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 const template = readFileSync('src/index.html', 'utf8');
