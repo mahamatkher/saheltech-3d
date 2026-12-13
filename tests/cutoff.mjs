@@ -1,5 +1,5 @@
 // Looks for text cut off anywhere on the page (letters reaching outside a box that hides overflow),
-// on six screen sizes in both languages, also with a service and the menu open. It measures the
+// on six screen sizes in both languages, also with the services pile complete and the menu open. It measures the
 // letters themselves, so tight headline line spacing does not count as a cut.
 // Run: node tests/cutoff.mjs [http://localhost:5173/]
 import { chromium } from 'playwright-core';
@@ -66,13 +66,19 @@ for (const lang of ['', 'ar/']) {
     const report = [];
     // the whole page as it is
     report.push(...(await page.evaluate(measure)).map((s) => 'page: ' + s));
-    // the first service opened
-    const svc = await page.$('.svc__head, .svc button, .svc');
-    if (svc) {
-      await page.evaluate(() => { const s = document.querySelector('.svc'); s.scrollIntoView({ block: 'center' }); });
-      await svc.click().catch(() => {});
-      await page.waitForTimeout(900);
-      report.push(...(await page.evaluate(measure, '.services')).map((s) => 'service open: ' + s));
+    // the services pile, just after its last card sticks (from the top of the page, the cards are
+    // still in their places, so their boxes give the scroll position)
+    const pileAt = await page.evaluate(() => {
+      const c = [...document.querySelectorAll('.scard')].pop();
+      if (!c) return null;
+      window.scrollTo(0, 0);
+      const r = c.getBoundingClientRect();
+      return (r.top + r.bottom) / 2 - c.offsetHeight / 2 + window.scrollY - parseFloat(getComputedStyle(c).top) + 2;
+    });
+    if (pileAt !== null) {
+      await page.evaluate((y) => window.scrollTo(0, y), Math.round(pileAt));
+      await page.waitForTimeout(600);
+      report.push(...(await page.evaluate(measure, '.services')).map((s) => 'services pile: ' + s));
     }
     // the menu opened
     await page.evaluate(() => window.scrollTo(0, 0));

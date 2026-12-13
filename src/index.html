@@ -121,52 +121,59 @@
           <h2 class="h2"><span class="line"><span>Six services.</span></span><span class="line"><span><em>One</em> company.</span></span></h2>
           <p class="section-head__note">Not sure which one you need? Describe the problem and we will point you to the right team.</p>
         </div>
-        <ul class="svc" id="svc">
-          <li class="svc__item" data-img="assets/img/svc-web.webp">
-            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">01</span><span class="svc__name">Websites &amp; mobile apps</span><span class="svc__tag mono">Technology</span><span class="svc__plus" aria-hidden="true"></span></button>
-            <div class="svc__body"><div class="svc__inner">
-              <p>We build websites and mobile apps for businesses and organisations, designed around the people who will use them and built to grow with you.</p>
+        <!-- the cards pile up as you scroll (style.css, main.js); on wide screens the photo of the card on top shows beside them -->
+        <div class="svc-stack">
+          <ul class="svc" id="svc">
+            <li class="scard">
+              <p class="scard__top mono"><span class="scard__num">01</span><span class="scard__tag">Technology</span></p>
+              <h3 class="scard__name">Websites &amp; mobile apps</h3>
+              <p class="scard__text">We build websites and mobile apps for businesses and organisations, designed around the people who will use them and built to grow with you.</p>
               <ul class="chips mono"><li>Company websites &amp; portals</li><li>Online shops</li><li>Android &amp; iOS apps</li></ul>
-            </div></div>
-          </li>
-          <li class="svc__item" data-img="assets/img/svc-software.webp">
-            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">02</span><span class="svc__name">Business software</span><span class="svc__tag mono">Technology</span><span class="svc__plus" aria-hidden="true"></span></button>
-            <div class="svc__body"><div class="svc__inner">
-              <p>Ready-made software rarely matches the way a business really works. We build software around your processes, so it takes over repetitive tasks and gives you clear reports.</p>
+            </li>
+            <li class="scard">
+              <p class="scard__top mono"><span class="scard__num">02</span><span class="scard__tag">Technology</span></p>
+              <h3 class="scard__name">Business software</h3>
+              <p class="scard__text">Ready-made software rarely matches the way a business really works. We build software around your processes, so it takes over repetitive tasks and gives you clear reports.</p>
               <ul class="chips mono"><li>ERP &amp; CRM systems</li><li>Process automation</li><li>Database design</li></ul>
-            </div></div>
-          </li>
-          <li class="svc__item" data-img="assets/img/svc-support.webp">
-            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">03</span><span class="svc__name">IT support &amp; training</span><span class="svc__tag mono">Technology</span><span class="svc__plus" aria-hidden="true"></span></button>
-            <div class="svc__body"><div class="svc__inner">
-              <p>We keep your computers and network working, and train your staff to use their tools with confidence.</p>
+            </li>
+            <li class="scard">
+              <p class="scard__top mono"><span class="scard__num">03</span><span class="scard__tag">Technology</span></p>
+              <h3 class="scard__name">IT support &amp; training</h3>
+              <p class="scard__text">We keep your computers and network working, and train your staff to use their tools with confidence.</p>
               <ul class="chips mono"><li>Helpdesk support</li><li>Network set-up &amp; management</li><li>IT training for staff</li></ul>
-            </div></div>
-          </li>
-          <li class="svc__item" data-img="assets/img/svc-cctv.webp">
-            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">04</span><span class="svc__name">CCTV &amp; security</span><span class="svc__tag mono">Technology</span><span class="svc__plus" aria-hidden="true"></span></button>
-            <div class="svc__body"><div class="svc__inner">
-              <p>We design, install and maintain camera, access-control and alarm systems for offices, shops and other premises.</p>
+            </li>
+            <li class="scard">
+              <p class="scard__top mono"><span class="scard__num">04</span><span class="scard__tag">Technology</span></p>
+              <h3 class="scard__name">CCTV &amp; security</h3>
+              <p class="scard__text">We design, install and maintain camera, access-control and alarm systems for offices, shops and other premises.</p>
               <ul class="chips mono"><li>HD surveillance cameras</li><li>Access control</li><li>Alarms &amp; alerts</li></ul>
-            </div></div>
-          </li>
-          <li class="svc__item" data-img="assets/img/svc-payments.webp">
-            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">05</span><span class="svc__name">Digital payments</span><span class="svc__tag mono">Digital</span><span class="svc__plus" aria-hidden="true"></span></button>
-            <div class="svc__body"><div class="svc__inner">
-              <p>We connect your business to payment gateways and mobile money, so customers can pay you more easily and you can keep track of what comes in.</p>
+            </li>
+            <li class="scard">
+              <p class="scard__top mono"><span class="scard__num">05</span><span class="scard__tag">Digital</span></p>
+              <h3 class="scard__name">Digital payments</h3>
+              <p class="scard__text">We connect your business to payment gateways and mobile money, so customers can pay you more easily and you can keep track of what comes in.</p>
               <ul class="chips mono"><li>Payment gateway integration</li><li>Mobile money</li><li>Secure payment portals</li></ul>
-            </div></div>
-          </li>
-          <li class="svc__item" data-img="assets/img/svc-travel.webp">
-            <button class="svc__row" aria-expanded="false"><span class="svc__num mono">06</span><span class="svc__name">Travel &amp; visas</span><span class="svc__tag mono">Travel</span><span class="svc__plus" aria-hidden="true"></span></button>
-            <div class="svc__body"><div class="svc__inner">
-              <p>For work trips or personal travel, we prepare visa files and book flights and hotels, and we keep you informed at each step.</p>
+            </li>
+            <li class="scard">
+              <p class="scard__top mono"><span class="scard__num">06</span><span class="scard__tag">Travel</span></p>
+              <h3 class="scard__name">Travel &amp; visas</h3>
+              <p class="scard__text">For work trips or personal travel, we prepare visa files and book flights and hotels, and we keep you informed at each step.</p>
               <ul class="chips mono"><li>Visa applications</li><li>Flight &amp; hotel booking</li><li>Business travel</li></ul>
-            </div></div>
-          </li>
-        </ul>
+            </li>
+          </ul>
+          <div class="svc-media" aria-hidden="true">
+            <div class="svc-media__frame">
+              <img class="is-on" src="assets/img/svc-web-520.webp" srcset="assets/img/svc-web-520.webp 520w, assets/img/svc-web-960.webp 960w" sizes="min(52vh, 480px)" width="520" height="650" alt="" loading="lazy" decoding="async">
+              <img src="assets/img/svc-software-520.webp" srcset="assets/img/svc-software-520.webp 520w, assets/img/svc-software-960.webp 960w" sizes="min(52vh, 480px)" width="520" height="650" alt="" loading="lazy" decoding="async">
+              <img src="assets/img/svc-support-520.webp" srcset="assets/img/svc-support-520.webp 520w, assets/img/svc-support-960.webp 960w" sizes="min(52vh, 480px)" width="520" height="650" alt="" loading="lazy" decoding="async">
+              <img src="assets/img/svc-cctv-520.webp" srcset="assets/img/svc-cctv-520.webp 520w, assets/img/svc-cctv-960.webp 960w" sizes="min(52vh, 480px)" width="520" height="650" alt="" loading="lazy" decoding="async">
+              <img src="assets/img/svc-payments-520.webp" srcset="assets/img/svc-payments-520.webp 520w, assets/img/svc-payments-960.webp 960w" sizes="min(52vh, 480px)" width="520" height="650" alt="" loading="lazy" decoding="async">
+              <img src="assets/img/svc-travel-520.webp" srcset="assets/img/svc-travel-520.webp 520w, assets/img/svc-travel-960.webp 960w" sizes="min(52vh, 480px)" width="520" height="650" alt="" loading="lazy" decoding="async">
+              <p class="svc-media__count mono"><span id="svc-count">01</span> / 06</p>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="svc-float" id="svc-float" aria-hidden="true"><img alt="" id="svc-float-img"></div>
     </section>
 
     <!-- Divisions: horizontal pinned scroll -->

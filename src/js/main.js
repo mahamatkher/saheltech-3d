@@ -196,7 +196,7 @@ if (!reduce && 'IntersectionObserver' in window) {
   const groups = [
     ['.section .h2 .line > span', 0.1, 'rv-line'],
     ['.statement__grid .fact', 0.08],
-    ['#svc .svc__item', 0.06],
+    ['#svc .scard', 0],
     ['.section-head__note', 0],
     ['.section .eyebrow, .divisions .eyebrow', 0],
     ['.step', 0.15, 'rv-step'],
@@ -231,6 +231,11 @@ const heroContent = $('.hero__content'), heroHints = $$('.hero__hint, .hero__scr
 const divSection = $('.divisions'), divPin = $('.divisions__pin'), divTrack = $('#div-track'), divBar = $('#div-progress');
 const dcards = $$('.dcard'), dimgs = $$('.dcard__media img');
 const imgCard = dimgs.map((img) => dcards.indexOf(img.closest('.dcard')));
+// services: the cards stick one above the other (style.css); the photo beside them shows on wide screens
+const svcStack = $('.svc-stack'), scards = $$('.scard'), svcImgs = $$('.svc-media img'), svcCount = $('#svc-count');
+const svcWide = window.matchMedia('(min-width: 1001px)');
+const actionbar = $('#actionbar');
+let svcShown = 0;
 // the divisions are pinned only where a card fits in the screen height (same rule as style.css)
 const wide = window.matchMedia('(min-width: 681px) and (min-height: 521px)');
 const DIM = 0.46;   // faintest a word gets before it brightens: still readable (3:1 contrast for large text)
@@ -256,6 +261,29 @@ function layoutDivisions() {
   requestTick();
 }
 
+// If the last card of the pile would not fit above the bottom of the window (or the phone action
+// bar), the whole pile sticks higher (--fit): every card then shows its bottom, and its edge above
+// the next one. The photo frame gets the pile's top and height.
+// Called by a ResizeObserver like layoutDivisions, and when the window changes height.
+function layoutServices() {
+  const cs = getComputedStyle(svcStack);
+  const top = parseFloat(cs.getPropertyValue('--stack-top')) || 0, step = parseFloat(cs.getPropertyValue('--stack-step')) || 0;
+  const bar = actionbar && getComputedStyle(actionbar).position === 'fixed' ? window.innerHeight - actionbar.offsetTop : 0;
+  const room = window.innerHeight - Math.max(bar, 0) - 16;
+  // the cards share one height (style.css); + 8: the corners of a leaning card reach a little lower
+  const h = Math.max(...scards.map((c) => c.offsetHeight)), pile = h + (scards.length - 1) * step;
+  const start = Math.min(top, room - pile - 8);
+  svcStack.style.setProperty('--fit', (start - top) + 'px');
+  svcStack.style.setProperty('--media-top', start + 'px');
+  svcStack.style.setProperty('--stack-h', pile + 'px');
+}
+function showService(i) {
+  svcShown = i;
+  svcImgs.forEach((img, k) => img.classList.toggle('is-on', k === i));
+  svcCount.textContent = String(i + 1).padStart(2, '0');
+  svcStack.style.setProperty('--mtilt', (i % 2 ? -1.5 : 1.5) + 'deg');
+}
+
 function update() {
   ticking = false;
   // read all sizes first, then change styles: reading after a change would force an extra layout
@@ -263,6 +291,12 @@ function update() {
   const splitBoxes = splits.map(({ el }) => el.getBoundingClientRect());
   const pinned = divSection.classList.contains('is-pinned');
   const divTop = pinned ? divSection.getBoundingClientRect().top : 0;
+  // services: the card on top of the stack is the last one whose top has passed 60% of the window
+  let svcTop = -1;
+  if (svcWide.matches && svcImgs.length) {
+    const r = svcStack.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < vh) { svcTop = 0; scards.forEach((c, i) => { if (c.getBoundingClientRect().top < vh * 0.6) svcTop = i; }); }
+  }
   // header hides on scroll down
   if (!document.body.classList.contains('menu-open')) header.classList.toggle('is-hidden', y > 200 && y > lastY);
   lastY = y;
@@ -284,6 +318,7 @@ function update() {
     const n = words.length * p;
     words.forEach((w, i) => { w.style.opacity = String(DIM + (1 - DIM) * clamp(n - i)); });
   });
+  if (svcTop >= 0 && svcTop !== svcShown) showService(svcTop);
   // divisions: sideways movement while pinned (card positions come from layoutDivisions)
   if (pinned && cardBox.length) {
     const target = clamp(-divTop / (divDistance || 1));
@@ -313,11 +348,15 @@ window.addEventListener('scroll', requestTick, { passive: true });
 if (window.ResizeObserver) {
   const sizes = new ResizeObserver(layoutDivisions);
   [divPin, divTrack, ...dcards].forEach((el) => sizes.observe(el));
+  const svcSizes = new ResizeObserver(layoutServices);
+  [svcStack, ...scards].forEach((el) => svcSizes.observe(el));
 } else {
   window.addEventListener('resize', layoutDivisions);
-  window.addEventListener('load', layoutDivisions);
-  layoutDivisions();
+  window.addEventListener('load', () => { layoutDivisions(); layoutServices(); });
+  layoutDivisions(); layoutServices();
 }
+// the window can change height without any card changing size (a phone's address bar hiding)
+window.addEventListener('resize', layoutServices);
 
 // phones: cards are swiped natively; the bar shows how far
 divTrack.addEventListener('scroll', () => {
@@ -336,41 +375,7 @@ if (fine && !reduce) $$('[data-tilt]').forEach((card) => {
   card.addEventListener('pointerleave', () => { card.style.setProperty('--tx', '0deg'); card.style.setProperty('--ty', '0deg'); });
 });
 
-// ---------- Services accordion + floating image ----------
-$$('.svc__row').forEach((btn) => btn.addEventListener('click', () => {
-  const item = btn.closest('.svc__item');
-  const open = !item.classList.contains('is-open');
-  $$('.svc__item.is-open').forEach((o) => { if (o !== item) { o.classList.remove('is-open'); $('.svc__row', o).setAttribute('aria-expanded', 'false'); } });
-  item.classList.toggle('is-open', open);
-  btn.setAttribute('aria-expanded', String(open));
-}));
-
-if (fine && !reduce && !lite) {
-  const float = $('#svc-float'), img = $('#svc-float-img'), list = $('#svc');
-  const f = { x: 0, y: 0, tx: 0, ty: 0, rot: 0, run: false };
-  let loaded = false;
-  const step = () => {
-    f.x += (f.tx - f.x) * 0.15; f.y += (f.ty - f.y) * 0.15;
-    const rot = clamp((f.tx - f.x) * 0.08, -12, 12);
-    float.style.transform = `translate(${f.x}px, ${f.y}px) rotate(${rot}deg)`;
-    if (f.run) requestAnimationFrame(step);
-  };
-  $$('.svc__item').forEach((item) => {
-    $('.svc__row', item).addEventListener('pointerenter', () => {
-      if (!loaded) { loaded = true; $$('.svc__item').forEach((i) => { new Image().src = i.dataset.img; }); }
-      img.src = item.dataset.img;
-      float.classList.add('is-on');
-    });
-  });
-  const off = rtl ? -40 : 40;
-  list.addEventListener('pointerenter', (e) => { f.x = f.tx = e.clientX + off; f.y = f.ty = e.clientY; if (!f.run) { f.run = true; requestAnimationFrame(step); } });
-  list.addEventListener('pointermove', (e) => { f.tx = e.clientX + off; f.ty = e.clientY; });
-  list.addEventListener('pointerleave', () => { float.classList.remove('is-on'); f.run = false; });
-  $$('.svc__body').forEach((b) => b.addEventListener('pointerenter', () => float.classList.remove('is-on')));
-}
-
 // ---------- Phone action bar ----------
-const actionbar = $('#actionbar');
 if (actionbar && 'IntersectionObserver' in window) {
   let pastHero = false, atContact = false;
   const sync = () => actionbar.classList.toggle('is-on', pastHero && !atContact);

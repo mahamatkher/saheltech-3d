@@ -177,34 +177,42 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .section-head { display: grid; grid-template-columns: 1fr; gap: 0; margin-bottom: clamp(56px, 7vw, 96px); position: relative; }
 .section-head__note { max-width: 340px; color: var(--ink-2); margin: 32px 0 0; justify-self: end; }
 
-/* Services list */
-.svc { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.svc__item { border-bottom: 1px solid var(--line); position: relative; }
-.svc__row { width: 100%; display: grid; grid-template-columns: 80px 1fr auto 40px; align-items: center; gap: 24px; padding: clamp(22px, 3vw, 38px) 0; text-align: left; position: relative; }
-.svc__row::before { content: ""; position: absolute; inset: 0 calc(var(--pad) * -1); background: var(--ink); transform: scaleY(0); transform-origin: bottom; transition: transform .6s var(--ease); z-index: -1; }
-.svc__item { isolation: isolate; }
-.svc__num { color: var(--ink-3); transition: color .4s; }
-.svc__name { font-family: var(--serif); font-size: clamp(32px, 4.6vw, 76px); line-height: 1; letter-spacing: -.01em; transition: transform .6s var(--ease), color .4s; }
-.svc__tag { color: var(--ink-3); transition: color .4s; }
-.svc__plus { position: relative; width: 22px; height: 22px; justify-self: end; }
-.svc__plus::before, .svc__plus::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: currentColor; transition: transform .5s var(--ease); }
-.svc__plus::after { transform: rotate(90deg); }
-.svc__row[aria-expanded="true"] .svc__plus::after { transform: rotate(0); }
-@media (hover: hover) {
-  .svc__row:hover::before { transform: scaleY(1); }
-  .svc__row:hover { color: var(--bg); }
-  .svc__row:hover .svc__name { transform: translateX(24px); }
-  .svc__row:hover .svc__num, .svc__row:hover .svc__tag { color: #9a9ba0; }
-}
-.svc__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .7s var(--ease); }
-.svc__item.is-open .svc__body { grid-template-rows: 1fr; }
-.svc__inner { overflow: hidden; padding-left: 104px; }
-.svc__inner p { max-width: 620px; color: var(--ink-2); font-size: 18px; margin: 0 0 20px; }
-.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 36px; padding: 0; }
+/* Services: cards that pile up as you scroll, like a stack of paper. Each card sticks a little lower
+   than the one before, so the cards underneath show as edges above the one on top, and the cards
+   lean slightly, one way then the other. On wide screens the photo of the card on top shows beside
+   the stack. main.js makes the pile stick higher where the window is too low for it (--fit), so
+   every card shows its bottom, and gives the photo frame the pile's top and height (--media-top,
+   --stack-h). */
+.svc-stack { --stack-top: 116px; --stack-step: 12px; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 112px); align-items: start; }
+/* six cards of the same height (the tallest one's), so the pile stays neat; then room for the last one to stick */
+.svc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(6, 1fr) auto; gap: clamp(48px, 10vh, 104px); }
+.svc::after { content: ""; height: 10vh; }
+.scard { position: sticky; top: calc(var(--stack-top) + var(--i, 0) * var(--stack-step) + var(--fit, 0px)); display: flex; flex-direction: column; gap: clamp(14px, 2.6vh, 26px); padding: clamp(24px, 3vw, 48px); background: var(--bg); border: 1px solid var(--line); border-radius: 18px; rotate: var(--tilt, 0deg); translate: var(--shift, 0px) 0;
+  /* a white haze rises from the top edge and fades the card underneath; a soft shadow below */
+  box-shadow: 0 -26px 40px -16px #ffffffe0, 0 28px 56px -32px #0b0c0f3d; }
+.scard:nth-child(2) { --i: 1; }
+.scard:nth-child(3) { --i: 2; }
+.scard:nth-child(4) { --i: 3; }
+.scard:nth-child(5) { --i: 4; }
+.scard:nth-child(6) { --i: 5; }
+.scard:nth-child(odd) { --tilt: -1deg; --shift: 4px; }
+.scard:nth-child(even) { --tilt: 1deg; --shift: -4px; }
+.scard__top { display: flex; align-items: center; gap: 14px; margin: 0; color: var(--ink-3); }
+.scard__top::after { content: ""; order: 1; flex: 1; height: 1px; background: var(--line); }   /* a line between the number and the tag */
+.scard__num { color: var(--accent); }
+.scard__tag { order: 2; }
+.scard__name { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, min(4.2vw, 7.5vh), 68px); line-height: 1; letter-spacing: -.01em; margin: 0; }
+.scard__text { max-width: 580px; margin: 0; color: var(--ink-2); font-size: 17px; }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: auto 0 0; padding: 0; }   /* at the bottom of the card */
 .chips li { border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; color: var(--ink-2); }
-.svc-float { position: fixed; left: 0; top: 0; width: 300px; height: 210px; margin: -105px 0 0 -150px; pointer-events: none; z-index: 60; will-change: transform; }
-.svc-float img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; opacity: 0; transform: scale(.6); transition: opacity .35s, transform .5s var(--ease); }
-.svc-float.is-on img { opacity: 1; transform: none; }
+.svc-media { position: sticky; top: var(--media-top, var(--stack-top)); height: var(--stack-h, min(60vh, 520px)); display: flex; justify-content: center; }
+.svc-media__frame { position: relative; height: 100%; aspect-ratio: 4 / 5; max-width: 100%; border-radius: 18px; overflow: hidden; background: var(--bg-2); rotate: var(--mtilt, 1.5deg); transition: rotate 1s var(--ease); box-shadow: 0 40px 80px -44px #0b0c0f66; }
+.svc-media__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.08; transition: opacity .8s var(--ease), scale 1.4s var(--ease); }
+.svc-media__frame img.is-on { opacity: 1; scale: 1; }
+.svc-media__count { position: absolute; top: 16px; inset-inline-start: 16px; margin: 0; padding: 7px 12px; border-radius: 999px; background: #ffffffeb; color: var(--ink-2); }
+.svc-media__count span { color: var(--ink); }
+.lite .svc-stack { grid-template-columns: 1fr; }
+.lite .svc-media { display: none; }   /* data saver: no photos */
 
 /* Divisions horizontal */
 .divisions { position: relative; background: var(--bg-2); }
@@ -332,6 +340,8 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
   .menu__inner { grid-template-columns: 1fr; }
   /* photo above the text: the text keeps the height it needs and the photo fills the rest */
   .dcard { grid-template-columns: 1fr; grid-template-rows: minmax(120px, 1fr) auto; min-height: min(70vh, 620px); }
+  .svc-stack { --stack-top: 112px; grid-template-columns: 1fr; }
+  .svc-media { display: none; }
   .footer__grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 680px) {
@@ -346,8 +356,11 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
   .statement__text, .mission__text { font-size: clamp(26px, 7.4vw, 36px); }
   .marquee { padding: 18px 0; }
   .marquee__track { font-size: 44px; gap: 28px; }
-  .svc__name { font-size: clamp(26px, 7.6vw, 36px); }
-  .svc__inner p { font-size: 16px; }
+  .svc-stack { --stack-top: 88px; --stack-step: 10px; }
+  .svc { gap: 40px; }
+  .scard { padding: 24px 22px; gap: 16px; border-radius: 16px; }
+  .scard__name { font-size: clamp(30px, 8.6vw, 40px); }
+  .scard__text { font-size: 16px; }
   .chips li { font-size: 11px; padding: 7px 12px; }
   /* divisions: swipeable cards instead of pinned scroll */
   .divisions { padding: 88px 0 72px; }
@@ -378,9 +391,6 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
   .menu-btn { height: 44px; padding: 0 18px; }
   .hero__hint { top: auto; bottom: 200px; display: none; }
   .hero__scroll { display: none; }
-  .svc__row { grid-template-columns: 40px 1fr 24px; gap: 12px; }
-  .svc__tag { display: none; }
-  .svc__inner { padding-left: 52px; }
   .section-head__note { justify-self: start; }
   .hero__content::before { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(#ffffff00, #ffffffd9 40%); z-index: -1; }
   .divisions__head { flex-direction: column; align-items: flex-start; }
@@ -418,6 +428,10 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
   .dcard ul, .dcard p { font-size: 12px; }
   .dcard ul li { padding: 4px 0; }
   .dcard__body { padding: 16px 20px; gap: 8px; }
+  .svc { gap: 32px; }
+  .scard { padding: 18px 24px; gap: 10px; }
+  .scard__name { font-size: 30px; }
+  .scard__text { font-size: 14px; }
   .menu__inner { grid-template-columns: 1.4fr 1fr; padding-top: 80px; }
   .menu__list a { font-size: 34px; }
 }
@@ -432,12 +446,12 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 :root[lang="ar"] { --sans: "Jakarta", "Readex", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; --mono: var(--sans); }
 :root[lang="ar"] body { font-size: 16px; line-height: 1.8; font-weight: 350; }
 :root[lang="ar"] .mono { font-size: 13px; letter-spacing: 0; }
-:root[lang="ar"] .h2, :root[lang="ar"] .hero__title, :root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text, :root[lang="ar"] .svc__name, :root[lang="ar"] .menu__list a, :root[lang="ar"] .marquee__track, :root[lang="ar"] .dcard h3, :root[lang="ar"] .step h3 { letter-spacing: 0; }
+:root[lang="ar"] .h2, :root[lang="ar"] .hero__title, :root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text, :root[lang="ar"] .scard__name, :root[lang="ar"] .menu__list a, :root[lang="ar"] .marquee__track, :root[lang="ar"] .dcard h3, :root[lang="ar"] .step h3 { letter-spacing: 0; }
 :root[lang="ar"] .hero__title { line-height: 1.1; }
 :root[lang="ar"] .h2 { line-height: 1.15; }
 :root[lang="ar"] .line { padding-bottom: .28em; margin-bottom: -.14em; }   /* Arabic title letters reach lower (the tail of a final م) */
 :root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text { line-height: 1.5; }
-:root[lang="ar"] .svc__name, :root[lang="ar"] .step h3, :root[lang="ar"] .marquee__track { line-height: 1.25; }
+:root[lang="ar"] .scard__name, :root[lang="ar"] .step h3, :root[lang="ar"] .marquee__track { line-height: 1.25; }
 :root[lang="ar"] .dcard h3 { line-height: 1.1; }
 :root[lang="ar"] .dcard__body p, :root[lang="ar"] .dcard__body ul { line-height: 1.6; }
 :root[lang="ar"] .menu__list a { line-height: 1.2; }
@@ -458,8 +472,6 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 [dir="rtl"] .fact:last-child { border-left: 0; }
 @keyframes marquee-rtl { to { transform: translateX(50%); } }
 [dir="rtl"] .marquee__track { animation-name: marquee-rtl; }
-[dir="rtl"] .svc__row { text-align: right; }
-[dir="rtl"] .svc__inner { padding-left: 0; padding-right: 104px; }
 [dir="rtl"] .divisions__progress span, [dir="rtl"] .step__line { transform-origin: right; }
 [dir="rtl"] .field label { left: auto; right: 0; transform-origin: right top; }
 [dir="rtl"] .field input[type="email"], [dir="rtl"] .field input[type="tel"] { direction: ltr; text-align: right; }
@@ -467,9 +479,6 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 [dir="rtl"] .cursor { direction: ltr; }   /* the pointer ring is a drawing, not text: never mirrored */
 [dir="rtl"] .menu__aside [dir="ltr"] { text-align: right; }
 [dir="rtl"] .footer__word { direction: ltr; text-align: right; }
-@media (hover: hover) {
-  [dir="rtl"] .svc__row:hover .svc__name { transform: translateX(-24px); }
-}
 @media (max-width: 1000px) {
   [dir="rtl"] .fact { padding-bottom: 24px; }
   [dir="rtl"] .fact:nth-child(2) { border-left: 0; }
@@ -478,7 +487,6 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 @media (max-width: 680px) {
   .lang__btn { width: 44px; height: 44px; }
   .lang__icon { width: 20px; height: 20px; }
-  [dir="rtl"] .svc__inner { padding-right: 52px; }
   [dir="rtl"] .fact, [dir="rtl"] .fact + .fact { padding: 18px 0; border-left: 0; }
 }
 @media (max-width: 420px) {
@@ -489,5 +497,5 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
   [dir="rtl"] .marquee__track { animation: none; }
   .marquee__track, .hero__scroll i { animation: none; }
   .hero__title .line > span, .hero .reveal-up, .header > *, .hero__hint, .hero__scroll { animation: none !important; }
-  .menu__bg, .menu__list a, .menu__aside, .dcard { transition: none !important; }
+  .menu__bg, .menu__list a, .menu__aside, .dcard, .svc-media__frame, .svc-media__frame img { transition: none !important; }
 }

@@ -57,6 +57,11 @@ go nowhere. WhatsApp is already a link.
 - Scroll effects measure sizes only when the browser reports them (no forced layouts).
 - The division photos are WebP in three sizes (560, 720 and 960 px); the browser picks the one
   the screen needs, and photos load only when they come near.
+- The services are cards that pile up as you scroll (each one sticks a little lower than the one
+  before). On computers, the photo of the card on top shows beside the pile: six WebP photos in
+  two sizes (520 and 960 px), loaded when the section comes near. Phones and tablets show the
+  cards without photos and download none. Where the window is too low for the pile, it sticks
+  higher, so the card on top always shows whole (`tests/svc.mjs` checks 9 screen sizes).
 - Scripts and styles are compressed by the build; the page loses its comments and indentation.
 - Offline copy and fast repeat visits: `site/sw.js` (a service worker, written by the build) keeps
   the files a visitor has downloaded. The next visit loads from the phone, and the site still
@@ -98,7 +103,7 @@ the Arabic page).
     node tests/swipe.mjs          # sideways cards on phones (swipe row)
     node tests/lang.mjs           # language switch: which page opens, one tap on the globe, choice remembered, Back button
     node tests/social.mjs         # social icons: links and "coming soon"
-    node tests/svc.mjs            # services list and its floating photo
+    node tests/svc.mjs            # services: the cards pile up as you scroll, photo beside them (9 sizes, both languages)
     node tests/slow3g.mjs         # load time and size on a slow phone connection
     node tests/offline.mjs        # offline copy: visit once, then reload with no network
     node tests/lighthouse.mjs     # Lighthouse scores for both pages (--desktop, --warm, --trace)

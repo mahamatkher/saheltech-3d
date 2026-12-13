@@ -12,12 +12,12 @@ compressing the photos does not change who owns them.
 | `site/assets/img/div-code-*.webp` | Unsplash: https://images.unsplash.com/photo-1555066931-4365d14bab8c | [Unsplash License](https://unsplash.com/license) |
 | `site/assets/img/div-payment-*.webp` | Unsplash: https://images.unsplash.com/photo-1556742049-0cfed4f6a45d | Unsplash License |
 | `site/assets/img/div-travel-*.webp` | Unsplash: https://images.unsplash.com/photo-1436491865332-7a61a109cc05 | Unsplash License |
-| `site/assets/img/svc-web.webp` | Pexels: https://www.pexels.com/photo/9553905/ | [Pexels License](https://www.pexels.com/license/) |
-| `site/assets/img/svc-software.webp` | Pexels: https://www.pexels.com/photo/7109243/ | Pexels License |
-| `site/assets/img/svc-support.webp` | Pexels: https://www.pexels.com/photo/442150/ | Pexels License |
-| `site/assets/img/svc-cctv.webp` | Pexels: https://www.pexels.com/photo/37591149/ | Pexels License |
-| `site/assets/img/svc-payments.webp` | Pexels: https://www.pexels.com/photo/5332468/ | Pexels License |
-| `site/assets/img/svc-travel.webp` | Pexels: https://www.pexels.com/photo/37751474/ | Pexels License |
+| `site/assets/img/svc-web-*.webp` | Pexels: https://www.pexels.com/photo/9553905/ | [Pexels License](https://www.pexels.com/license/) |
+| `site/assets/img/svc-software-*.webp` | Pexels: https://www.pexels.com/photo/7109243/ | Pexels License |
+| `site/assets/img/svc-support-*.webp` | Pexels: https://www.pexels.com/photo/442150/ | Pexels License |
+| `site/assets/img/svc-cctv-*.webp` | Pexels: https://www.pexels.com/photo/37591149/ | Pexels License |
+| `site/assets/img/svc-payments-*.webp` | Pexels: https://www.pexels.com/photo/5332468/ | Pexels License |
+| `site/assets/img/svc-travel-*.webp` | Pexels: https://www.pexels.com/photo/37751474/ | Pexels License |
 
 Neither license requires a credit on the website. See each license for its limits; for
 example, the photos may not be resold as they are.
