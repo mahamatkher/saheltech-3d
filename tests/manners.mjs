@@ -31,8 +31,20 @@ const divState = (page) => page.evaluate(() => {
   const m = getComputedStyle(document.querySelector('#div-track')).transform;
   const vis = [...document.querySelectorAll('.dcard')].map((c) => { const r = c.getBoundingClientRect(); return Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) / r.width; });
   const bm = getComputedStyle(document.querySelector('#div-progress')).transform;
-  return { pinned: s.classList.contains('is-pinned'), pinTop: Math.round(pin.getBoundingClientRect().top), x: m === 'none' ? 0 : Math.round(new DOMMatrix(m).m41), card: vis.indexOf(Math.max(...vis)) + 1, bar: bm === 'none' ? 0 : +new DOMMatrix(bm).a.toFixed(2) };
+  // pinOff: how far the pin is from where it sticks (phones: above the top by the heading's height); 0 while held
+  return { pinned: s.classList.contains('is-pinned'), pinTop: Math.round(pin.getBoundingClientRect().top), pinOff: Math.round(pin.getBoundingClientRect().top - (parseFloat(getComputedStyle(pin).top) || 0)), x: m === 'none' ? 0 : Math.round(new DOMMatrix(m).m41), card: vis.indexOf(Math.max(...vis)) + 1, bar: bm === 'none' ? 0 : +new DOMMatrix(bm).a.toFixed(2) };
 });
+// where the divisions section starts, how far above the top its pin sticks (phones: the heading's height),
+// and how much scrolling the pinned cards take
+// (measured by the page in its first frames: wait until the section is pinned)
+const divScroll = async (page) => {
+  await page.waitForFunction(() => document.querySelector('#divisions').classList.contains('is-pinned'), null, { timeout: 3000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  return page.evaluate(() => {
+    const s = document.querySelector('#divisions'), pin = s.querySelector('.divisions__pin');
+    return { top: s.getBoundingClientRect().top + scrollY, lift: -parseFloat(getComputedStyle(pin).top) || 0, length: s.offsetHeight - pin.offsetHeight };
+  });
+};
 // a finger drag up the screen (touch down, move in steps, lift), like a real swipe. Chrome's ready-made
 // scroll gesture (Input.synthesizeScrollGesture) does not scroll pages in headless mode, so it is not used.
 const swipe = async (cdp, page, x, y, dist, steps = 12) => {
@@ -71,7 +83,7 @@ if (part(1, 'finger swipes through the three divisions on phones (processor 4x s
     }
     const frames = await page.evaluate(() => window.__f.slice(2).sort((a, b) => a - b));
     const p95 = frames[Math.floor(frames.length * 0.95)] || 0, slow = frames.filter((f) => f > 50).length;
-    const held = seq.filter((s) => s.pinned && Math.abs(s.pinTop) <= 1);
+    const held = seq.filter((s) => s.pinned && Math.abs(s.pinOff) <= 1);
     const order = seq.map((s) => s.card);   // the card most in view at each swipe: as the section arrives, while held, as it leaves
     const inOrder = order.every((c, i) => i === 0 || c >= order[i - 1]);
     const label = `${lang} ${w}x${h}`;
@@ -81,7 +93,7 @@ if (part(1, 'finger swipes through the three divisions on phones (processor 4x s
     check(bars.every((b, i) => i === 0 || b >= bars[i - 1]) && after >= 0.98, `${label}: progress bar grew with the cards (${bars.join(' > ')}) and was full after the section (${after})`);
     check(seq[seq.length - 1].pinTop < 0, `${label}: the page carried on to the next section after the last card`);
     const backOrder = back.map((s) => s.card);
-    check(back.some((s) => s.pinned && Math.abs(s.pinTop) <= 1) && backOrder.every((c, i) => i === 0 || c <= backOrder[i - 1]) && [4, 3, 2, 1].every((c) => backOrder.includes(c)) && back[back.length - 1].bar <= 0.02,
+    check(back.some((s) => s.pinned && Math.abs(s.pinOff) <= 1) && backOrder.every((c, i) => i === 0 || c <= backOrder[i - 1]) && [4, 3, 2, 1].every((c) => backOrder.includes(c)) && back[back.length - 1].bar <= 0.02,
       `${label}: swiping back up returned the cards in reverse (${[...new Set(backOrder)].join(' > ')}) and emptied the bar`);
     check(!errs.length, `${label}: no errors${errs.length ? ': ' + errs.join(' | ') : ''}`);
     console.log(`     after each swipe (section top px / card in view / bar): ${seq.map((s) => `${s.pinTop}/${s.card}/${s.bar}`).join('  ')}`);
@@ -221,10 +233,10 @@ if (part(7, 'browser zoom 200 % (a 1440x900 laptop shows a 720x450 page, 1366x76
     const page = await ctx.newPage(); const errs = errorsOf(page);
     await page.goto(root + path, { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(1200);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    const { top, dist } = await page.evaluate(() => { const s = document.querySelector('#divisions'); return { top: s.getBoundingClientRect().top + scrollY, dist: s.offsetHeight - innerHeight }; });
+    const { top, lift, length } = await divScroll(page);
     const fits = [];
     for (const f of [0.05, 0.4, 0.75]) {
-      await page.evaluate((y) => scrollTo(0, y), Math.round(top + dist * f)); await page.waitForTimeout(900);
+      await page.evaluate((y) => scrollTo(0, y), Math.round(top + lift + length * f)); await page.waitForTimeout(900);
       fits.push(await page.evaluate(() => [...document.querySelectorAll('.dcard:not(.dcard--end) .dcard__body')].every((b) => b.scrollHeight <= b.clientHeight + 1) && document.querySelector('.divisions__pin').getBoundingClientRect().bottom <= innerHeight + 1));
     }
     const st = await divState(page);
@@ -261,8 +273,8 @@ if (part(8, 'other browsers: Microsoft Edge, Firefox, Safari engine (WebKit)')) 
           imgs: shown.map((i) => ({ ok: i.complete && i.naturalWidth > 0, fmt: (i.currentSrc.match(/\.(avif|webp)/) || [])[1] })),
         };
       });
-      const { top, dist } = await page.evaluate(() => { const s = document.querySelector('#divisions'); return { top: s.getBoundingClientRect().top + scrollY, dist: s.offsetHeight - innerHeight }; });
-      await page.evaluate((y) => scrollTo(0, y), Math.round(top + dist * 0.45)); await page.waitForTimeout(1500);
+      const { top, lift, length } = await divScroll(page);
+      await page.evaluate((y) => scrollTo(0, y), Math.round(top + lift + length * 0.45)); await page.waitForTimeout(1500);
       const div = await divState(page);
       await page.screenshot({ path: `shots/manners-${name.toLowerCase()}-${lang}-${w}.png` });
       const fmts = [...new Set(st.imgs.map((i) => i.fmt))].join('+') || 'none';
@@ -270,7 +282,7 @@ if (part(8, 'other browsers: Microsoft Edge, Firefox, Safari engine (WebKit)')) 
       check(st.over <= 0, `${label}: nothing wider than the window`);
       check(st.imgs.length > 0 && st.imgs.every((i) => i.ok), `${label}: ${st.imgs.filter((i) => i.ok).length}/${st.imgs.length} photos shown (${fmts})`);
       check(st.fonts, `${label}: fonts loaded`);
-      check(div.pinned && Math.abs(div.pinTop) <= 1 && div.x !== 0, `${label}: divisions pinned and moved sideways (card ${div.card} in view, bar ${div.bar})`);
+      check(div.pinned && Math.abs(div.pinOff) <= 1 && div.x !== 0, `${label}: divisions pinned and moved sideways (card ${div.card} in view, bar ${div.bar})`);
       check(!errs.length, `${label}: no errors${errs.length ? ': ' + errs.join(' | ') : ''}`);
       await ctx.close();
     }

@@ -2,7 +2,8 @@
 // The site in Firefox and in WebKit (the engine of Safari on iPhone, iPad and Mac), French and Arabic:
 // laptop window, phone-sized window, iPhone 13 and iPhone SE (WebKit with Safari's phone settings).
 // For each: no errors, nothing wider than the window, the 3D dunes start, fonts and photos load,
-// the divisions are pinned and slide sideways with their text fitting, the services cards stick,
+// the divisions are pinned and slide sideways with their text fitting, the services cards stick
+// (and on the laptop each service photo comes up into its frame with its card),
 // the menu opens and closes, the form checks its fields and sends (FormSubmit is mocked: no real
 // email), and the globe opens the other language.
 // Playwright's own Firefox and WebKit are needed. On this Windows PC, Windows Smart App Control
@@ -33,7 +34,8 @@ const divState = (page) => page.evaluate(() => {
   const vis = cards.map((c) => { const r = c.getBoundingClientRect(); return Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) / r.width; });
   const card = vis.indexOf(Math.max(...vis));
   return {
-    pinned: s.classList.contains('is-pinned'), pinTop: Math.round(pin.getBoundingClientRect().top), x: m === 'none' ? 0 : Math.round(new DOMMatrix(m).m41), card: card + 1,
+    // (on phones the pin sticks above the top by the heading's height: its top is then minus that)
+    pinned: s.classList.contains('is-pinned'), pinOff: Math.round(pin.getBoundingClientRect().top - (parseFloat(getComputedStyle(pin).top) || 0)), x: m === 'none' ? 0 : Math.round(new DOMMatrix(m).m41), card: card + 1,
     nextOpacity: cards[card + 1] ? +(+getComputedStyle(cards[card + 1]).opacity).toFixed(2) : null,
     fits: [...document.querySelectorAll('.dcard:not(.dcard--end) .dcard__body')].every((b) => b.scrollHeight <= b.clientHeight + 1) && pin.getBoundingClientRect().bottom <= innerHeight + 1,
   };
@@ -72,26 +74,32 @@ for (const [name, type, launchOptions, sizes] of ENGINES) {
     check(wantFonts.every((f) => st.fonts.includes(f)), `${label}: fonts loaded (${st.fonts.join(', ')})`);
 
     // divisions: pinned, sliding sideways in order, text fitting, the next card fading in
-    const { top, dist } = await page.evaluate(() => { const s = document.querySelector('#divisions'); return { top: s.getBoundingClientRect().top + scrollY, dist: s.offsetHeight - innerHeight }; });
+    // where the section starts, how far above the top its pin sticks (phones: the heading's height), and how much
+    // scrolling the pinned cards take
+    const { top, lift, length } = await page.evaluate(() => {
+      const s = document.querySelector('#divisions'), pin = s.querySelector('.divisions__pin');
+      return { top: s.getBoundingClientRect().top + scrollY, lift: -parseFloat(getComputedStyle(pin).top) || 0, length: s.offsetHeight - pin.offsetHeight };
+    });
     step = 'scrolling through the divisions';
     const seq = [];
     for (const f of [0.05, 0.45, 0.85]) {
-      await page.evaluate((y) => scrollTo(0, y), Math.round(top + dist * f));
+      await page.evaluate((y) => scrollTo(0, y), Math.round(top + lift + length * f));
       // wait until the cards reach the place this scroll position calls for: they glide there, and headless WebKit
       // draws only about 7 to 14 frames a second (a real Safari 60 to 120), so this can take a few seconds
-      // (where they belong: as far sideways as the section has scrolled past the top, up to the page's full travel)
+      // (where they belong: the share of the scrolling done since the pin stuck, times the row's sideways distance)
       await page.waitForFunction((rtl) => {
-        const s = document.querySelector('#divisions'), t = document.querySelector('#div-track');
-        const travel = s.offsetHeight - s.querySelector('.divisions__pin').offsetHeight;
+        const s = document.querySelector('#divisions'), t = document.querySelector('#div-track'), pin = s.querySelector('.divisions__pin');
+        const lift = -parseFloat(getComputedStyle(pin).top) || 0, length = s.offsetHeight - pin.offsetHeight;
         const m = getComputedStyle(t).transform, x = m === 'none' ? 0 : new DOMMatrix(m).m41;
-        const want = (rtl ? 1 : -1) * Math.min(Math.max(0, -s.getBoundingClientRect().top), travel);
+        const done = Math.min(1, Math.max(0, (-s.getBoundingClientRect().top - lift) / (length || 1)));
+        const want = (rtl ? 1 : -1) * done * Math.max(0, t.offsetWidth - innerWidth);
         return Math.abs(x - want) <= Math.max(4, Math.abs(want) * 0.02);
       }, lang === 'ar', { timeout: 12000, polling: 200 }).catch(() => {});
       seq.push(await divState(page));
       if (f === 0.45) await page.screenshot({ path: `shots/engines-${name.toLowerCase()}-${lang}-${device.split(' ')[0].toLowerCase()}${device.includes('SE') ? '-se' : ''}.png` });
     }
     const moved = seq.every((s, i) => i === 0 || Math.abs(s.x) > Math.abs(seq[i - 1].x)) && seq.every((s, i) => i === 0 || s.card >= seq[i - 1].card);
-    check(seq.every((s) => s.pinned && Math.abs(s.pinTop) <= 1) && moved, `${label}: divisions pinned and sliding sideways (cards ${seq.map((s) => s.card).join(' > ')}, ${lang === 'ar' ? 'to the right' : 'to the left'}: ${seq.map((s) => s.x).join(' > ')} px)`);
+    check(seq.every((s) => s.pinned && Math.abs(s.pinOff) <= 1) && moved, `${label}: divisions pinned and sliding sideways (cards ${seq.map((s) => s.card).join(' > ')}, ${lang === 'ar' ? 'to the right' : 'to the left'}: ${seq.map((s) => s.x).join(' > ')} px)`);
     check(seq.every((s) => s.fits), `${label}: every division card's text fits`);
     const fade = seq.find((s) => s.nextOpacity !== null);
     check(fade && fade.nextOpacity < 1, `${label}: the next card fades in as it slides in (opacity ${fade ? fade.nextOpacity : '-'})`);
@@ -113,6 +121,24 @@ for (const [name, type, launchOptions, sizes] of ENGINES) {
       return { a: Math.round(a), b: Math.round(b), pos: getComputedStyle(first).position };
     });
     check(svc.pos === 'sticky' && Math.abs(svc.a - svc.b) <= 2, `${label}: services cards stick (first card at ${svc.a} px, still ${svc.b} px after scrolling 150 px more)`);
+    // laptop: the photos come up into the frame with their cards. Card 3 halfway between where cards appear (88%
+    // down the window) and where it sticks: its photo should be half below its place, and the counter on 03 or 02
+    if (device.startsWith('laptop')) {
+      step = 'checking the services photos';
+      await page.evaluate(() => {
+        const c = document.querySelectorAll('.scard')[2], r = c.getBoundingClientRect(), t = getComputedStyle(c).transform;
+        const place = (r.top + r.bottom) / 2 - c.offsetHeight / 2 - (t === 'none' ? 0 : new DOMMatrix(t).m42);
+        const from = innerHeight * 0.88, stick = parseFloat(getComputedStyle(c).top);
+        scrollTo(0, Math.round(scrollY + place - (from + stick) / 2));
+      });
+      const photo = await page.waitForFunction(() => {
+        const pic = document.querySelectorAll('.svc-media picture')[2], fh = document.querySelector('.svc-media__frame').offsetHeight;
+        const t = getComputedStyle(pic).transform, below = t === 'none' ? 0 : new DOMMatrix(t).m42 / fh;
+        const count = document.querySelector('#svc-count').textContent;
+        return Math.abs(below - 0.5) <= 0.06 && /^0[23]$/.test(count) ? { below: Math.round(below * 100), count } : false;
+      }, null, { timeout: 8000, polling: 200 }).then((h) => h.jsonValue(), () => null);
+      check(!!photo, `${label}: services photo 3 comes up with its card (${photo ? `${photo.below}% below its place halfway, counter ${photo.count}` : 'not where its card calls for'})`);
+    }
 
     // menu
     step = 'opening and closing the menu';

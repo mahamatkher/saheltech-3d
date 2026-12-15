@@ -4,7 +4,10 @@
 // - the card on top is whole on screen once it sticks: not cut by the bottom of the window or hidden
 //   under the phone action bar,
 // - on wide screens the photo beside the stack is the one of the card on top, the frame lines up
-//   with the stack, and the photos load,
+//   with the stack, and the photos load. With motion, each photo comes up into the frame with its
+//   card: it is as far below its place as its card is from where it sticks (in shares of the way
+//   from where cards appear),
+//   and the counter shows the number of the photo filling the frame,
 // - nothing fails to load and there are no errors.
 // Run: node tests/svc.mjs [http://localhost:5173/] [folder for screenshots of problems]
 import { chromium } from 'playwright-core';
@@ -55,7 +58,9 @@ for (const lang of ['', 'ar/']) {
         const cards = [...document.querySelectorAll('.scard')].map((c) => {
           // a card leans around its middle: its own box is the middle minus half its height
           const rr = c.getBoundingClientRect(), mid = (rr.top + rr.bottom) / 2, top = mid - c.offsetHeight / 2;
-          return { top, bottom: top + c.offsetHeight, stick: parseFloat(getComputedStyle(c).top), h: c.offsetHeight };
+          // and it rises 30px as it appears (.rv): its place is where it is without that
+          const t = getComputedStyle(c).transform, rise = t === 'none' ? 0 : new DOMMatrixReadOnly(t).m42;
+          return { top, place: top - rise, bottom: top + c.offsetHeight, stick: parseFloat(getComputedStyle(c).top), h: c.offsetHeight };
         });
         const stuck = cards.map((c) => Math.abs(c.top - c.stick) < 1.5);
         const last = stuck.lastIndexOf(true);
@@ -71,8 +76,27 @@ for (const lang of ['', 'ar/']) {
         const wide = frame.getBoundingClientRect().width > 0;
         let photo = -1, onTop = -1;
         if (wide) {
-          photo = imgs.findIndex((im) => im.classList.contains('is-on'));
-          onTop = 0; cards.forEach((c, i) => { if (c.top < vh * 0.6) onTop = i; });
+          if (frame.parentElement.classList.contains('is-moving')) {
+            // each photo comes up from below the frame with its card: it is (1 - p) of the frame's height below
+            // its place, p being how far the card has come from the bottom of the window to where it sticks
+            const pics = imgs.map((im) => im.parentElement);
+            const below = (el) => { const t = getComputedStyle(el).transform; return t === 'none' ? 0 : new DOMMatrixReadOnly(t).m42 / frame.offsetHeight; };
+            onTop = 0;
+            cards.forEach((c, i) => {
+              if (!i) return;
+              // (the way starts where cards appear: 88% down the window)
+              const p = Math.min(1, Math.max(0, (vh * 0.88 - c.place) / Math.max(1, vh * 0.88 - c.stick))), off = below(pics[i]);
+              if (Math.abs(off - (1 - p)) > 0.03) out.push(`photo ${i + 1} is ${Math.round(off * 100)}% below its place while its card has come ${Math.round(p * 100)}% of the way`);
+              if (p >= 0.5) onTop = i;
+            });
+            // the photo in the middle of the frame, and the counter
+            photo = 0; pics.forEach((pic, i) => { if (below(pic) <= 0.5) photo = i; });
+            const counter = parseInt(document.querySelector('#svc-count').textContent, 10) - 1;
+            if (counter !== photo) out.push(`the counter says ${counter + 1} while photo ${photo + 1} fills the frame`);
+          } else {
+            photo = imgs.findIndex((im) => im.classList.contains('is-on'));
+            onTop = 0; cards.forEach((c, i) => { if (c.top < vh * 0.6) onTop = i; });
+          }
           const shown = imgs[photo];
           if (shown && shown.complete && !shown.naturalWidth) out.push(`photo ${photo + 1} did not load`);
           if (stuck[5]) {
@@ -86,7 +110,13 @@ for (const lang of ['', 'ar/']) {
       if (r.wide && r.onTop >= 0 && r.photo !== r.onTop) {
         // the photo changes on the next frame after the scroll: look again once
         await page.waitForTimeout(300);
-        const again = await page.evaluate(() => [...document.querySelectorAll('.svc-media img')].findIndex((im) => im.classList.contains('is-on')));
+        const again = await page.evaluate(() => {
+          const imgs = [...document.querySelectorAll('.svc-media img')];
+          if (!document.querySelector('.svc-media').classList.contains('is-moving')) return imgs.findIndex((im) => im.classList.contains('is-on'));
+          const fh = document.querySelector('.svc-media__frame').offsetHeight;
+          let k = 0; imgs.forEach((im, i) => { const t = getComputedStyle(im.parentElement).transform; if ((t === 'none' ? 0 : new DOMMatrixReadOnly(t).m42) / fh <= 0.5) k = i; });
+          return k;
+        });
         if (again !== r.onTop) r.out.push(`photo ${again + 1} shows while card ${r.onTop + 1} is on top`);
       }
       if (r.pile) pileSeen = true;

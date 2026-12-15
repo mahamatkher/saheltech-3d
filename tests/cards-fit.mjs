@@ -23,8 +23,18 @@ for (const lang of ['', 'ar/']) {
     const page = await ctx.newPage();
     await page.goto(base + lang, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
-    await page.evaluate(() => document.querySelector('#divisions, .divisions').scrollIntoView());
-    await page.waitForTimeout(700);
+    // to where the section is held (phones: once its heading has scrolled away, the pin sticks above the top by that
+    // much). The page measures that in its first frames: wait for it, and scroll a second time in case it changed.
+    await page.waitForFunction(() => document.querySelector('.divisions').classList.contains('is-pinned'), null, { timeout: 3000 }).catch(() => {});
+    for (let i = 0; i < 2; i++) {
+      await page.waitForTimeout(350);
+      await page.evaluate(() => {
+        const s = document.querySelector('#divisions, .divisions'), pin = s.querySelector('.divisions__pin');
+        const lift = s.classList.contains('is-pinned') ? -parseFloat(getComputedStyle(pin).top) || 0 : 0;
+        scrollTo(0, s.getBoundingClientRect().top + scrollY + lift);
+      });
+    }
+    await page.waitForTimeout(500);
     await page.addStyleTag({ content: '.dcard, .dcard * { transform: none !important; transition: none !important; animation: none !important; }' });
     await page.waitForTimeout(100);
     const res = await page.evaluate(() => [...document.querySelectorAll('.dcard')].map((card, i) => {

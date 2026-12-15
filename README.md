@@ -63,10 +63,17 @@ go nowhere. WhatsApp is already a link.
 - The hero's faint grain is drawn once by the script into a small tile that repeats (it was a live
   SVG noise filter, which the graphics chip had to compute again each time).
 - The services are cards that pile up as you scroll (each one sticks a little lower than the one
-  before). On computers, the photo of the card on top shows beside the pile: six photos (AVIF,
-  WebP fallback) in two sizes (520 and 960 px), loaded when the section comes near. Phones and tablets show the
-  cards without photos and download none. Where the window is too low for the pile, it sticks
-  higher, so the card on top always shows whole (`tests/svc.mjs` checks 9 screen sizes).
+  before). On computers, the photos are beside the pile: each one comes up into the frame with its
+  card, over the one before (which darkens), and the counter shows the card on top. Six photos (AVIF,
+  WebP fallback) in two sizes (520 and 960 px), loaded when the section comes near; with reduce
+  motion the photo simply changes. Phones and tablets show the cards without photos and download
+  none. Where the window is too low for the pile, it sticks higher, so the card on top always shows
+  whole. On phones that is measured with the address bar showing, so the pile stays put when the
+  bar hides as you scroll (`tests/svc.mjs` checks 9 screen sizes).
+- The three divisions are held on screen while their cards slide sideways, on laptops, tablets and
+  phones alike, and every screen takes about one screen of scrolling per card. On phones the heading
+  scrolls away before the cards stop, so the cards get the whole screen and the photos keep their
+  height (`tests/divisions.mjs` and `tests/cards-fit.mjs` check it).
 - Scripts and styles are compressed by the build; the page loses its comments and indentation.
 - Offline copy and fast repeat visits: `site/sw.js` (a service worker, written by the build) keeps
   the files a visitor has downloaded. The next visit loads from the phone, and the site still
@@ -102,7 +109,7 @@ the Arabic page).
     node tests/check.mjs          # screenshots in shots/, console errors, overflow, 3D, section titles
     node tests/form.mjs           # form validation and fallback (no real email is sent)
     node tests/responsive.mjs     # page width and tap sizes from 320 px phones to 2560 px screens
-    node tests/divisions.mjs      # sideways cards: pinning and which card is on screen
+    node tests/divisions.mjs      # sideways cards: pinning, which card is on screen, photo heights
     node tests/cards-fit.mjs      # division cards on 29 screen sizes, both languages: text fits, nothing cut
     node tests/cutoff.mjs         # text cut off anywhere on the page (measures the letters), both languages
     node tests/swipe.mjs          # the swipe row of cards (with reduce motion, or a window under 340 px tall)
@@ -113,7 +120,7 @@ the Arabic page).
                                   # rights, then runs tests/engines.mjs; on Windows, Smart App Control can block them)
     node tests/lang.mjs           # language switch: which page opens, one tap on the globe, choice remembered, Back button
     node tests/social.mjs         # social icons: links and "coming soon"
-    node tests/svc.mjs            # services: the cards pile up as you scroll, photo beside them (9 sizes, both languages)
+    node tests/svc.mjs            # services: the cards pile up as you scroll, photos come up with them (9 sizes, both languages)
     node tests/slow3g.mjs         # load time and size on a slow phone connection
     node tests/offline.mjs        # offline copy: visit once, then reload with no network
     node tests/lighthouse.mjs     # Lighthouse scores for both pages (--desktop, --warm, --trace)

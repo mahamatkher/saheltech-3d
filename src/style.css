@@ -209,6 +209,12 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .svc-media__frame { position: relative; height: 100%; aspect-ratio: 4 / 5; max-width: 100%; border-radius: 18px; overflow: hidden; background: var(--bg-2); rotate: var(--mtilt, 1.5deg); transition: rotate 1s var(--ease); box-shadow: 0 40px 80px -44px #0b0c0f66; }
 .svc-media__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.08; transition: opacity .8s var(--ease), scale 1.4s var(--ease); }
 .svc-media__frame img.is-on { opacity: 1; scale: 1; }
+/* with motion (main.js adds .is-moving): each photo slides up into the frame with its card, over the photo
+   before it, which darkens. The picture inside is taller than the frame and moves a little slower. */
+.svc-media.is-moving .svc-media__frame picture { position: absolute; inset: 0; overflow: hidden; }
+.svc-media.is-moving .svc-media__frame picture + picture { transform: translate3d(0, 100%, 0); }
+.svc-media.is-moving .svc-media__frame picture::after { content: ""; position: absolute; inset: 0; background: #0b0c0f; opacity: var(--dim, 0); pointer-events: none; }
+.svc-media.is-moving .svc-media__frame img { top: -15%; height: 130%; opacity: 1; scale: none; transition: none; }
 .svc-media__count { position: absolute; top: 16px; inset-inline-start: 16px; margin: 0; padding: 7px 12px; border-radius: 999px; background: #ffffffeb; color: var(--ink-2); }
 .svc-media__count span { color: var(--ink); }
 .lite .svc-stack { grid-template-columns: 1fr; }
@@ -222,7 +228,7 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .divisions__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
 .divisions__head .eyebrow { margin: 0; }
 .divisions__note { max-width: 560px; color: var(--ink-2); margin: 0; }
-.divisions__track { display: flex; gap: clamp(16px, 2vw, 32px); padding: 0 var(--pad); width: max-content; perspective: 1200px; }
+.divisions__track { display: flex; gap: clamp(16px, 2vw, 32px); padding: 0 var(--pad); width: max-content; perspective: 1200px; scroll-margin-top: env(safe-area-inset-top, 0px); }   /* read by main.js: phones keep the pinned cards below the status bar */
 .dcard { width: min(78vw, 980px); min-height: min(62vh, 560px); display: grid; grid-template-columns: 1.1fr 1fr; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; transform: perspective(1200px) rotateX(var(--tx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--ty, 0deg))); transition: transform .4s ease-out; will-change: transform; }
 .divisions.is-pinned .divisions__pin { position: sticky; top: 0; }
 /* Not pinned (reduced motion, no script, a window under 340px tall): the cards scroll sideways on
@@ -350,7 +356,7 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
   .steps, .mission__grid, .contact__grid { grid-template-columns: 1fr; }
   .menu__inner { grid-template-columns: 1fr; }
   /* photo above the text: the text keeps the height it needs and the photo fills the rest */
-  .dcard { grid-template-columns: 1fr; grid-template-rows: minmax(120px, 1fr) auto; min-height: min(70vh, 620px); }
+  .dcard { grid-template-columns: 1fr; grid-template-rows: minmax(120px, 1fr) auto; min-height: min(70vh, 720px); }
   .svc-stack { --stack-top: 112px; grid-template-columns: 1fr; }
   .svc-media { display: none; }
   .footer__grid { grid-template-columns: 1fr 1fr; }
@@ -373,28 +379,36 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
   .scard__name { font-size: clamp(30px, 8.6vw, 40px); }
   .scard__text { font-size: 16px; }
   .chips li { font-size: 11px; padding: 7px 12px; }
-  /* divisions: pinned like on laptops (main.js). The photo takes the height the text leaves, and the
-     text sizes follow the screen height, so a whole card fits on short phones too. */
-  .divisions__pin { padding-top: 64px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); gap: clamp(10px, 1.8svh, 16px); justify-content: flex-start; }
-  .divisions__note { font-size: clamp(12.5px, 1.75svh, 14px); line-height: 1.45; }
+  /* divisions: pinned like on laptops (main.js). The heading and note scroll away first: the pin sticks
+     above the top by their height (--head-away; main.js measures it into --lift), so the cards get the whole
+     screen. The photo takes the height the text leaves; the text sizes follow the screen height. */
+  .divisions { --head-away: 1; }
+  .divisions__pin { padding-top: 64px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); gap: clamp(12px, 1.8svh, 16px); justify-content: flex-start; }
+  .divisions.is-pinned .divisions__pin { top: calc(-1 * var(--lift, 0px)); height: calc(100vh + var(--lift, 0px)); height: calc(100svh + var(--lift, 0px)); }
   .divisions.is-pinned .divisions__track { flex: 1 1 auto; min-height: 0; }
   .divisions__track { gap: 12px; }
   .dcard { min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }   /* on the smallest phones the text gets all the room */
-  .dcard__body { padding: clamp(14px, 2.4svh, 22px) 18px; gap: clamp(6px, 1.3svh, 12px); }
-  .dcard h3 { font-size: clamp(26px, 4.4svh, 36px); }
-  .dcard p { font-size: clamp(12.5px, 1.8svh, 15px); line-height: 1.45; }
-  .dcard ul li { padding: clamp(3px, .85svh, 8px) 0; }
+  /* smaller text on phones (the user found it too big for the cards): every word and item stays */
+  .divisions__note { font-size: 14px; line-height: 1.55; }
+  :root[lang="ar"] .divisions__note { line-height: 1.75; }
+  .dcard__body { padding: clamp(14px, 2.2svh, 20px) 18px; gap: clamp(6px, 1.2svh, 10px); }
+  .dcard__idx { font-size: 10.5px; }
+  :root[lang="ar"] .dcard__idx { font-size: 12px; }
+  .dcard h3 { font-size: clamp(24px, 3.5svh, 30px); }
+  .dcard p { font-size: clamp(12.5px, 1.6svh, 13.5px); line-height: 1.5; }
+  .dcard ul { font-size: 10.5px; letter-spacing: .06em; }
+  :root[lang="ar"] .dcard ul { font-size: 12px; }
+  .dcard ul li { padding: clamp(4px, .8svh, 7px) 0; }
   .dcard--end .h2 { font-size: 40px; }
   .divisions__progress { margin-top: 0; }
   /* not pinned: swipe cards that grow with their text */
   .divisions:not(.is-pinned) .divisions__track { scrollbar-width: none; }
   .divisions:not(.is-pinned) .divisions__track::-webkit-scrollbar { display: none; }
   .divisions:not(.is-pinned) .dcard { flex-basis: 84vw; min-height: 520px; grid-template-rows: 200px 1fr; }
-  .divisions:not(.is-pinned) .dcard__body { padding: 24px; gap: 20px; }
-  .divisions:not(.is-pinned) .dcard h3 { font-size: 36px; }
-  .divisions:not(.is-pinned) .dcard ul li { padding: 10px 0; }
+  .divisions:not(.is-pinned) .dcard__body { padding: 20px; gap: 14px; }
+  .divisions:not(.is-pinned) .dcard h3 { font-size: 28px; }
+  .divisions:not(.is-pinned) .dcard ul li { padding: 8px 0; }
   .divisions:not(.is-pinned) .dcard--end { flex-basis: 84vw; min-height: 300px; }
-  .divisions:not(.is-pinned) .divisions__note, .divisions:not(.is-pinned) .dcard p { font-size: inherit; line-height: inherit; }
   .step h3 { margin-top: 20px; }
   .contact__dl dd { font-size: 18px; }
   .field input, .field textarea, .field label { font-size: 17px; }
@@ -414,7 +428,7 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
   .hero__scroll { display: none; }
   .section-head__note { justify-self: start; }
   .hero__content::before { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(#ffffff00, #ffffffd9 40%); z-index: -1; }
-  .divisions__head { flex-direction: column; align-items: flex-start; }
+  .divisions__head { flex-direction: column; align-items: flex-start; gap: 14px; }
   .dcard { width: 84vw; }
   .dcard--end { width: 84vw; padding: 28px; }
   .statement__grid { grid-template-columns: 1fr; }
@@ -426,9 +440,7 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 }
 /* the smallest phones held upright (e.g. 320x568): a little tighter, so a whole division card still fits */
 @media (max-width: 680px) and (max-height: 600px) {
-  .divisions.is-pinned .divisions__pin { gap: 8px; }
-  .divisions.is-pinned .divisions__note { font-size: 12px; line-height: 1.35; }
-  .divisions.is-pinned .dcard ul { font-size: 10.5px; }
+  .divisions.is-pinned .divisions__pin { gap: 10px; }
 }
 @media (max-width: 420px) {
   .footer__grid { grid-template-columns: 1fr; gap: 24px; }
@@ -442,9 +454,11 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
   .hero__lead { font-size: 14px; max-width: 380px; }
   .hero__hint, .hero__scroll { display: none; }
   .eyebrow { margin-bottom: 14px; }
-  /* divisions: pinned too (main.js), with compact cards: the photo beside the text */
-  .divisions__pin { padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: 10px; gap: 8px; }   /* main.js hides the header here */
-  .divisions__note { display: none; }
+  /* divisions: pinned too (main.js), with compact cards: the photo beside the text. As on phones held
+     upright, the heading and note scroll away before the cards stop; main.js hides the header over them. */
+  .divisions { --head-away: 1; }
+  .divisions__pin { padding-top: 56px; padding-bottom: 10px; gap: 10px; }
+  .divisions.is-pinned .divisions__pin { top: calc(-1 * var(--lift, 0px)); height: calc(100vh + var(--lift, 0px)); height: calc(100svh + var(--lift, 0px)); }
   .divisions.is-pinned .divisions__track { flex: 1 1 auto; min-height: 0; }
   .dcard { width: min(84vw, 640px); min-height: 0; grid-template-columns: 1fr 1.2fr; grid-template-rows: none; }
   .dcard--end { width: min(84vw, 640px); min-height: 0; padding: 28px; }
