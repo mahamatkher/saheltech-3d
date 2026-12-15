@@ -221,7 +221,7 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .divisions__pin { padding-top: 70px; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; gap: clamp(14px, 4vh, 40px); }
 .divisions__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
 .divisions__head .eyebrow { margin: 0; }
-.divisions__note { max-width: 420px; color: var(--ink-2); margin: 0; }
+.divisions__note { max-width: 560px; color: var(--ink-2); margin: 0; }
 .divisions__track { display: flex; gap: clamp(16px, 2vw, 32px); padding: 0 var(--pad); width: max-content; perspective: 1200px; }
 .dcard { width: min(78vw, 980px); min-height: min(62vh, 560px); display: grid; grid-template-columns: 1.1fr 1fr; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; transform: perspective(1200px) rotateX(var(--tx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--ty, 0deg))); transition: transform .4s ease-out; will-change: transform; }
 .divisions.is-pinned .divisions__pin { position: sticky; top: 0; }
@@ -240,6 +240,11 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .dcard--end .h2 { font-size: clamp(40px, min(6vw, 10vh), 96px); }
 .divisions__progress { margin: 0 var(--pad); height: 1px; background: var(--line); }
 .divisions__progress span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+/* short laptop windows: the pinned cards must still fit the screen height */
+@media (min-height: 521px) and (max-height: 680px) {
+  .dcard h3 { font-size: clamp(30px, min(4vw, 5.5vh), 64px); }
+  .dcard ul li { padding: 4px 0; }
+}
 
 /* Steps */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 32px); }
