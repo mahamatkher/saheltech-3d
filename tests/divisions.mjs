@@ -9,7 +9,11 @@ for (const [n, w, h] of sizes) {
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForTimeout(1200);
   const top = await page.evaluate(() => document.querySelector('#divisions').getBoundingClientRect().top + scrollY);
-  const dist = await page.evaluate(() => { const t = document.querySelector('#div-track'); return t.scrollWidth - innerWidth; });
+  // how far the page moves the cards while pinned (the row's scrollWidth would also count tilted cards sticking out)
+  const dist = await page.evaluate(() => {
+    const s = document.querySelector('#divisions'), t = document.querySelector('#div-track');
+    return s.classList.contains('is-pinned') ? s.offsetHeight - s.querySelector('.divisions__pin').offsetHeight : t.scrollWidth - innerWidth;
+  });
   const out = [];
   for (const [k, f] of [['a', 0.02], ['b', 0.4], ['c', 0.75], ['d', 1]]) {
     await page.evaluate((y) => scrollTo(0, y), top + dist * f);

@@ -1,0 +1,2 @@
+# shell scripts run in WSL (Linux), where Windows line endings break them
+*.sh text eol=lf

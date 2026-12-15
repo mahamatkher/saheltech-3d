@@ -1,0 +1,152 @@
+// © 2026 SahelTech. All rights reserved. Do not copy or reuse without written permission.
+// The site in Firefox and in WebKit (the engine of Safari on iPhone, iPad and Mac), French and Arabic:
+// laptop window, phone-sized window, iPhone 13 and iPhone SE (WebKit with Safari's phone settings).
+// For each: no errors, nothing wider than the window, the 3D dunes start, fonts and photos load,
+// the divisions are pinned and slide sideways with their text fitting, the services cards stick,
+// the menu opens and closes, the form checks its fields and sends (FormSubmit is mocked: no real
+// email), and the globe opens the other language.
+// Playwright's own Firefox and WebKit are needed. On this Windows PC, Windows Smart App Control
+// blocks their Windows builds, so this test runs in WSL (Ubuntu): tests/wsl-browsers.sh sets
+// everything up there and runs it. Screenshots go to shots/engines-*.png
+// Run (in WSL, after tests/wsl-browsers.sh): . ~/pwdeps/env.sh && node tests/engines.mjs [http://localhost:5190/]
+import { firefox, webkit, devices } from 'playwright-core';
+import { mkdirSync } from 'node:fs';
+const root = process.argv[2] || 'http://localhost:5190/';
+const LANGS = [['fr', ''], ['ar', 'ar/']];
+const SENT = { fr: 'meilleurs délais', ar: 'أقرب وقت ممكن' };
+mkdirSync('shots', { recursive: true });
+let failed = 0;
+const check = (ok, msg) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); return ok; };
+const laptop = ['laptop 1440x900', { viewport: { width: 1440, height: 900 } }];
+const ENGINES = [
+  // Firefox has no phone mode in Playwright: a phone-sized window with touch
+  ['Firefox', firefox, {}, [laptop, ['phone-sized 390x844', { viewport: { width: 390, height: 844 }, hasTouch: true }]]],
+  ['WebKit', webkit, process.env.WEBKIT_RUN ? { executablePath: process.env.WEBKIT_RUN } : {}, [laptop, ['iPhone 13', devices['iPhone 13']], ['iPhone SE', devices['iPhone SE']]]],
+];
+
+// where the divisions are: pinned or not, how far the cards moved, which card shows most, how faded the next one is,
+// and whether every card's text fits
+const divState = (page) => page.evaluate(() => {
+  const s = document.querySelector('#divisions'), pin = s.querySelector('.divisions__pin');
+  const m = getComputedStyle(document.querySelector('#div-track')).transform;
+  const cards = [...document.querySelectorAll('.dcard')];
+  const vis = cards.map((c) => { const r = c.getBoundingClientRect(); return Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) / r.width; });
+  const card = vis.indexOf(Math.max(...vis));
+  return {
+    pinned: s.classList.contains('is-pinned'), pinTop: Math.round(pin.getBoundingClientRect().top), x: m === 'none' ? 0 : Math.round(new DOMMatrix(m).m41), card: card + 1,
+    nextOpacity: cards[card + 1] ? +(+getComputedStyle(cards[card + 1]).opacity).toFixed(2) : null,
+    fits: [...document.querySelectorAll('.dcard:not(.dcard--end) .dcard__body')].every((b) => b.scrollHeight <= b.clientHeight + 1) && pin.getBoundingClientRect().bottom <= innerHeight + 1,
+  };
+});
+
+for (const [name, type, launchOptions, sizes] of ENGINES) {
+  let browser;
+  try { browser = await type.launch(launchOptions); } catch (e) { check(false, `${name}: could not start (${e.message.split('\n')[0].slice(0, 120)})`); continue; }
+  console.log(`\n== ${name} ${browser.version()}`);
+  for (const [device, options] of sizes) for (const [lang, path] of LANGS) {
+    const label = `${name} ${lang} ${device}`;
+    const ctx = await browser.newContext(options);
+    const page = await ctx.newPage();
+    const errs = []; let step = 'loading';
+    page.on('pageerror', (e) => errs.push(`${e.message} (while ${step})`));
+    page.on('console', (m) => { if (m.type() === 'error') errs.push(`${m.text()} (while ${step})`); });
+    await page.route('https://formsubmit.co/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ success: 'true' }) }));
+    await page.goto(root + path, { waitUntil: 'load', timeout: 60000 });
+    await page.evaluate(() => document.fonts.ready);
+    const dunes = await page.waitForFunction(() => document.querySelector('#dunes').classList.contains('is-ready'), null, { timeout: 10000 }).then(() => true, () => false);
+    const vh = await page.evaluate(() => innerHeight);
+    step = 'scrolling through the page';
+    // scroll through the whole page, as a visitor would (photos load when they come near)
+    const H = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y <= H; y += vh * 0.7) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(120); }
+    await page.waitForTimeout(1500);
+    const st = await page.evaluate(() => ({
+      over: document.documentElement.scrollWidth - innerWidth,
+      fonts: [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')))],
+      lang: document.documentElement.lang, dir: document.documentElement.dir,
+    }));
+    const wantFonts = lang === 'ar' ? ['Jakarta', 'Serif', 'Readex'] : ['Jakarta', 'Serif'];
+    check(st.lang === lang && st.dir === (lang === 'ar' ? 'rtl' : 'ltr'), `${label}: page is ${st.lang} ${st.dir}`);
+    check(dunes, `${label}: 3D dunes started`);
+    check(st.over <= 0, `${label}: nothing wider than the window (${st.over}px)`);
+    check(wantFonts.every((f) => st.fonts.includes(f)), `${label}: fonts loaded (${st.fonts.join(', ')})`);
+
+    // divisions: pinned, sliding sideways in order, text fitting, the next card fading in
+    const { top, dist } = await page.evaluate(() => { const s = document.querySelector('#divisions'); return { top: s.getBoundingClientRect().top + scrollY, dist: s.offsetHeight - innerHeight }; });
+    step = 'scrolling through the divisions';
+    const seq = [];
+    for (const f of [0.05, 0.45, 0.85]) {
+      await page.evaluate((y) => scrollTo(0, y), Math.round(top + dist * f));
+      // wait until the cards reach the place this scroll position calls for: they glide there, and headless WebKit
+      // draws only about 7 to 14 frames a second (a real Safari 60 to 120), so this can take a few seconds
+      // (where they belong: as far sideways as the section has scrolled past the top, up to the page's full travel)
+      await page.waitForFunction((rtl) => {
+        const s = document.querySelector('#divisions'), t = document.querySelector('#div-track');
+        const travel = s.offsetHeight - s.querySelector('.divisions__pin').offsetHeight;
+        const m = getComputedStyle(t).transform, x = m === 'none' ? 0 : new DOMMatrix(m).m41;
+        const want = (rtl ? 1 : -1) * Math.min(Math.max(0, -s.getBoundingClientRect().top), travel);
+        return Math.abs(x - want) <= Math.max(4, Math.abs(want) * 0.02);
+      }, lang === 'ar', { timeout: 12000, polling: 200 }).catch(() => {});
+      seq.push(await divState(page));
+      if (f === 0.45) await page.screenshot({ path: `shots/engines-${name.toLowerCase()}-${lang}-${device.split(' ')[0].toLowerCase()}${device.includes('SE') ? '-se' : ''}.png` });
+    }
+    const moved = seq.every((s, i) => i === 0 || Math.abs(s.x) > Math.abs(seq[i - 1].x)) && seq.every((s, i) => i === 0 || s.card >= seq[i - 1].card);
+    check(seq.every((s) => s.pinned && Math.abs(s.pinTop) <= 1) && moved, `${label}: divisions pinned and sliding sideways (cards ${seq.map((s) => s.card).join(' > ')}, ${lang === 'ar' ? 'to the right' : 'to the left'}: ${seq.map((s) => s.x).join(' > ')} px)`);
+    check(seq.every((s) => s.fits), `${label}: every division card's text fits`);
+    const fade = seq.find((s) => s.nextOpacity !== null);
+    check(fade && fade.nextOpacity < 1, `${label}: the next card fades in as it slides in (opacity ${fade ? fade.nextOpacity : '-'})`);
+    // every photo on the page has arrived (and in which format)
+    const imgs = await page.waitForFunction(() => {
+      const shown = [...document.querySelectorAll('picture img')].filter((i) => i.getClientRects().length && getComputedStyle(i.closest('.svc-media') || i).display !== 'none');
+      const r = shown.map((i) => ({ ok: i.complete && i.naturalWidth > 0, fmt: (i.currentSrc.match(/\.(avif|webp)/) || [])[1] }));
+      return r.length && r.every((i) => i.ok) ? r : false;
+    }, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => null);
+    check(!!imgs, `${label}: ${imgs ? `${imgs.length}/${imgs.length} photos shown (${[...new Set(imgs.map((i) => i.fmt))].join('+')})` : 'some photos did not arrive within 8 s'}`);
+
+    // services: the first card sticks while the page scrolls on (measured 300 and 450 px into the pile, where it
+    // is stuck on every screen; short phones stick the pile higher, even partly above the top)
+    step = 'checking the services cards';
+    const svc = await page.evaluate(async () => {
+      const first = document.querySelector('.scard'), st = first.closest('.svc-stack').getBoundingClientRect().top + scrollY;
+      scrollTo(0, st + 300); await new Promise((r) => setTimeout(r, 500)); const a = first.getBoundingClientRect().top;
+      scrollTo(0, st + 450); await new Promise((r) => setTimeout(r, 500)); const b = first.getBoundingClientRect().top;
+      return { a: Math.round(a), b: Math.round(b), pos: getComputedStyle(first).position };
+    });
+    check(svc.pos === 'sticky' && Math.abs(svc.a - svc.b) <= 2, `${label}: services cards stick (first card at ${svc.a} px, still ${svc.b} px after scrolling 150 px more)`);
+
+    // menu
+    step = 'opening and closing the menu';
+    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(700);
+    await page.click('#menu-btn'); await page.waitForTimeout(1000);
+    const open = await page.evaluate(() => document.body.classList.contains('menu-open') && !document.querySelector('#menu').hidden);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(1100);
+    const closed = await page.evaluate(() => !document.body.classList.contains('menu-open') && document.querySelector('#menu').hidden);
+    check(open && closed, `${label}: menu opens and closes`);
+
+    // contact form: empty send shows the errors; a filled one sends (mocked) and thanks the visitor
+    step = 'using the form';
+    await page.evaluate(() => document.querySelector('#contact').scrollIntoView()); await page.waitForTimeout(900);
+    await page.click('#contact-form button[type=submit]');
+    const errors = await page.$$eval('.field__err', (e) => e.filter((x) => x.textContent.trim()).length);
+    await page.fill('#f-name', 'Test Person'); await page.fill('#f-email', 'test@example.com');
+    await page.locator('.topics label', { has: page.locator('input[value=web]') }).click();   // the visible topic, as a visitor taps it
+    const topic = await page.isChecked('input[value=web]');
+    await page.fill('#f-msg', 'We need a new company website.');
+    await page.click('#contact-form button[type=submit]');
+    const sent = await page.waitForFunction((w) => document.querySelector('#form-status').textContent.includes(w), SENT[lang], { timeout: 8000 }).then(() => true, () => false);
+    check(errors === 4 && topic && sent, `${label}: form shows ${errors} errors when empty; a tapped topic ${topic ? 'is' : 'is NOT'} selected; it sends and says "${SENT[lang]}"`);
+
+    // the globe opens the other language
+    step = 'switching language';
+    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(700);
+    await Promise.all([page.waitForURL((u) => u.pathname.endsWith(lang === 'fr' ? '/ar/' : '/'), { timeout: 15000 }).catch(() => {}), page.click('a.lang__btn')]);
+    await page.waitForLoadState('load');
+    const other = await page.evaluate(() => document.documentElement.lang);
+    check(other === (lang === 'fr' ? 'ar' : 'fr'), `${label}: the globe opens the ${lang === 'fr' ? 'Arabic' : 'French'} page`);
+    check(!errs.length, `${label}: no errors during all of the above${errs.length ? ': ' + [...new Set(errs)].join(' | ').slice(0, 400) : ''}`);
+    await ctx.close();
+  }
+  await browser.close();
+}
+console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
+process.exit(failed ? 1 : 0);

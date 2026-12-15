@@ -43,6 +43,19 @@ the download small. They were made from the Fontsource packages (version 5.3.1) 
 If new Arabic text needs a letter outside that list, add it to both commands and to the
 `unicode-range` of the Arabic fonts in `src/style.css`.
 
+The Latin fonts (Instrument Serif, Plus Jakarta Sans) are reduced the same way, to the letters
+French and English need, which almost halves the serif files. They were made from the earlier
+full Latin files of the same names (Fontsource, still in the git history at commit 88c794b).
+The serif loses its hinting (it is only used at large sizes, where hinting does not show);
+Jakarta keeps it, for small text:
+
+    pyftsubset instrument-serif-latin-400-normal.woff2 --unicodes="U+0020-007E,U+00A0,U+00A9,U+00AB,U+00B0,U+00B7,U+00BB,U+00C0,U+00C2,U+00C4,U+00C6-00CB,U+00CE,U+00CF,U+00D4,U+00D6,U+00D9,U+00DB,U+00DC,U+00E0,U+00E2,U+00E4,U+00E6-00EB,U+00EE,U+00EF,U+00F4,U+00F6,U+00F9,U+00FB,U+00FC,U+00FF,U+0152,U+0153,U+0178,U+2009,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026,U+202F,U+20AC" --no-hinting --name-IDs='*' --flavor=woff2 --output-file=site/assets/fonts/instrument-serif-latin-400-normal.woff2
+    pyftsubset instrument-serif-latin-400-italic.woff2 --unicodes="(same list)" --no-hinting --name-IDs='*' --flavor=woff2 --output-file=site/assets/fonts/instrument-serif-latin-400-italic.woff2
+    pyftsubset jakarta.woff2 --unicodes="U+0020-007E,U+00A0-00FF,U+0152,U+0153,U+0178,U+2009,U+2013,U+2014,U+2018-201E,U+2022,U+2026,U+2039,U+203A,U+202F,U+20AC,U+2122" --name-IDs='*' --flavor=woff2 --output-file=site/assets/fonts/jakarta.woff2
+
+The serif list is also in `build.mjs` (LATIN_FONT_CHARS): the build warns if the page text ever
+needs a character outside it. Add the character there and to these commands, then run them again.
+
 ## Social media logos
 
 The footer icons are shapes from [Simple Icons](https://simpleicons.org) (CC0 1.0). The

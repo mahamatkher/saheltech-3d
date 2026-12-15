@@ -1,4 +1,4 @@
-// Division cards on 24 screen sizes, French and Arabic: every card's text must fit inside the card,
+// Division cards on 29 screen sizes, French and Arabic: every card's text must fit inside the card,
 // and while the section is pinned, the whole section must fit in the window.
 // Run: node tests/cards-fit.mjs [http://localhost:5173/] [folder for screenshots of problems]
 import { chromium } from 'playwright-core';
@@ -9,8 +9,11 @@ const sizes = [
   ['laptop 1280x720', 1280, 720], ['laptop 1366x768', 1366, 768], ['laptop 1440x900', 1440, 900], ['laptop 1536x864', 1536, 864],
   ['desktop 1920x1080', 1920, 1080], ['desktop 2560x1440', 2560, 1440], ['short desktop 1280x600', 1280, 600],
   ['tablet 768x1024', 768, 1024, true], ['tablet 820x1180', 820, 1180, true], ['tablet 1024x768', 1024, 768, true], ['tablet 1180x820', 1180, 820, true], ['tablet 1024x1366', 1024, 1366, true],
-  ['phone 360x740', 360, 740, true], ['phone 375x667', 375, 667, true], ['phone 390x844', 390, 844, true], ['phone 430x932', 430, 932, true],
+  ['phone 320x568', 320, 568, true], ['phone 360x740', 360, 740, true], ['phone 375x667', 375, 667, true], ['phone 390x844', 390, 844, true], ['phone 430x932', 430, 932, true],
   ['phone land 844x390', 844, 390, true], ['phone land 740x360', 740, 360, true], ['phone land 667x375', 667, 375, true],
+  // turned sideways with the browser bars showing (iPhone SE Safari, iPhone 14 Safari, Pixel 7 Chrome) and a very short window;
+  // below 340px tall the cards are not pinned but swiped (main.js)
+  ['phone land bars 667x331', 667, 331, true], ['phone land bars 844x340', 844, 340, true], ['phone land bars 915x308', 915, 308, true], ['phone land 640x300', 640, 300, true],
 ];
 const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 let bad = 0;

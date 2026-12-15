@@ -1,8 +1,10 @@
-// Phone swipe row of the divisions, right to left: which card shows and how far the progress bar fills
+// Swipe row of the divisions on a phone: which card shows and how far the progress bar fills.
+// Phones normally get the pinned sideways scroll like laptops (tested by manners.mjs, part 1); the swipe row
+// is for visitors who turned on "reduce motion" and for windows under 340px tall, so this test turns on reduce motion.
 import { chromium } from 'playwright-core';
 const url = process.argv[2] || 'http://localhost:5173/';
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
 await page.goto(url, { waitUntil: 'load' });
 await page.evaluate(() => document.querySelector('#divisions').scrollIntoView());
 await page.waitForTimeout(800);

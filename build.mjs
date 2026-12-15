@@ -25,6 +25,15 @@ const PAGES = [   // preload: fonts the first screen needs
 ];
 const BUSINESS = { phone: '+235 65 22 70 59', email: 'saheltechtchad@gmail.com', city: "N'Djamena", country: 'TD' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+// The Latin fonts are trimmed to these characters (French and English; commands in CREDITS.md).
+// The build warns when the text needs another one, so it can be added before it shows in a fallback font.
+const LATIN_FONT_CHARS = 'U+0020-007E,U+00A0,U+00A9,U+00AB,U+00B0,U+00B7,U+00BB,U+00C0,U+00C2,U+00C4,U+00C6-00CB,U+00CE,U+00CF,U+00D4,U+00D6,U+00D9,U+00DB,U+00DC,U+00E0,U+00E2,U+00E4,U+00E6-00EB,U+00EE,U+00EF,U+00F4,U+00F6,U+00F9,U+00FB,U+00FC,U+00FF,U+0152,U+0153,U+0178,U+2009,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026,U+202F,U+20AC';
+const latinRanges = LATIN_FONT_CHARS.split(',').map((r) => r.slice(2).split('-').map((h) => parseInt(h, 16)));
+const notInFonts = (text) => [...new Set(text)].filter((c) => {
+  const n = c.codePointAt(0);
+  if (n < 0x20 || (n >= 0x0600 && n <= 0x06ff) || (n >= 0x200b && n <= 0x200f) || n === 0x2726) return false;   // Arabic (own fonts), marks, the ✦ symbol
+  return !latinRanges.some(([a, b = a]) => n >= a && n <= b);
+});
 
 const template = readFileSync('src/index.html', 'utf8');
 // scripts: compressed copies for the site; the /*! copyright notices are kept
@@ -256,6 +265,10 @@ for (const page of PAGES) {
   html = html.replace(/<!--[\s\S]*?-->/g, (c) => (c.includes('©') ? c : ''))
     .replace(/\n[ \t]+/g, '\n')
     .replace(/\n{2,}/g, '\n');
+  const visible = html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  const missingChars = notInFonts(visible + Object.values(d.js).join(''));
+  if (missingChars.length) console.warn(`note: ${page.code} text uses characters the trimmed Latin fonts lack: ${missingChars.map((c) => `${c} (U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')})`).join(', ')}. Add them to LATIN_FONT_CHARS and to the font commands in CREDITS.md.`);
   mkdirSync(dirname(page.out), { recursive: true });
   writeFileSync(page.out, html);
   console.log(`${page.out} written (${L.label}, ${(html.length / 1024).toFixed(1)} KB, ${edits.length} translated items, scripts v=${v})`);

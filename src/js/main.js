@@ -15,6 +15,32 @@ const conn = navigator.connection || {};
 const lite = !!(conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''));
 if (lite) document.documentElement.classList.add('lite');
 
+// ---------- Hero grain ----------
+// The faint noise over the hero, drawn once into a 160px tile that repeats. It used to be an SVG
+// noise filter (feTurbulence), which the graphics chip has to compute again each time the hero is
+// drawn: on a phone that is a slow start. The tile has that filter's measured values: every pixel
+// on its own, colour around 186 (spread 21), transparency around 128 (spread 31). Same seed, same tile.
+const grain = $('.hero__grain');
+if (grain) {
+  const size = 160, tile = document.createElement('canvas'), g = tile.getContext('2d');
+  if (g && tile.toBlob) {
+    tile.width = tile.height = size;
+    const img = g.createImageData(size, size), px = img.data;
+    let seed = 0x2545f491;
+    const rand32 = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed >>> 0; };
+    for (let i = 0; i < px.length; i += 4) {
+      const a = rand32(), b = rand32();
+      // two random bytes added gather around the middle (spread 104), then scaled to the filter's values
+      for (let k = 0; k < 4; k++) {
+        const t = ((a >>> (8 * k)) & 255) + ((b >>> (8 * k)) & 255) - 255;
+        px[i + k] = k < 3 ? 186 + t * 0.2 : 128 + t * 0.3;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    tile.toBlob((blob) => { if (blob) grain.style.backgroundImage = `url(${URL.createObjectURL(blob)})`; });
+  }
+}
+
 const scrollTo = (target) => {
   const behavior = reduce ? 'auto' : 'smooth';
   if (target === '#top') return window.scrollTo({ top: 0, behavior });
@@ -236,29 +262,47 @@ const svcStack = $('.svc-stack'), scards = $$('.scard'), svcImgs = $$('.svc-medi
 const svcWide = window.matchMedia('(min-width: 1001px)');
 const actionbar = $('#actionbar');
 let svcShown = 0;
-// the divisions are pinned only where a card fits in the screen height (same rule as style.css)
-const wide = window.matchMedia('(min-width: 681px) and (min-height: 521px)');
+// the divisions are pinned (the page scrolls them sideways) on every screen at least 340px tall: laptops,
+// tablets, phones, and most phones turned sideways; style.css sizes the cards to the screen height.
+// Pinned cards fit down to about 330px (tests/cards-fit.mjs); shorter windows get a row of cards to swipe.
+const pinnable = window.matchMedia('(min-height: 340px)');
 const DIM = 0.46;   // faintest a word gets before it brightens: still readable (3:1 contrast for large text)
 // lastY starts unknown: reading the scroll position while the page starts would force a layout
 let divDistance = 0, divShown = 0, cardBox = [], lastY = Infinity, ticking = false;
 
 // Called by a ResizeObserver, which runs right after the browser's own layout: measuring then
-// costs nothing. It measures everything first and only then changes styles (no forced layouts).
+// costs nothing. It measures now and changes styles in the next frame: changed at once, they would
+// resize the observed boxes again within this frame, which browsers report as an error
+// ("ResizeObserver loop completed with undelivered notifications", shown in Safari's console).
 function layoutDivisions() {
-  if (wide.matches && !reduce) {
-    divDistance = Math.max(0, divTrack.scrollWidth - window.innerWidth);
+  if (pinnable.matches && !reduce) {
+    // the row's width. Once pinned, the row is exactly as wide as its cards (width: max-content), so its own
+    // width is right: its scrollWidth would also count the tilted cards sticking out, which in Arabic made
+    // the row travel about 100px too far after a resize. Before pinning it is a swipe row: scrollWidth is right.
+    const rowWidth = divSection.classList.contains('is-pinned') ? divTrack.offsetWidth : divTrack.scrollWidth;
+    const distance = Math.max(0, rowWidth - window.innerWidth);
     const pinHeight = divPin.offsetHeight;
-    cardBox = dcards.map((c) => ({ left: c.offsetLeft, width: c.offsetWidth }));
-    // the section is as tall as the sideways distance, and the pin sticks while you scroll it
-    divSection.style.height = `${pinHeight + divDistance}px`;
-    divSection.classList.add('is-pinned');
+    // card positions from the left of the screen: offsetLeft counts from the row of cards, which starts
+    // at the screen's left in French but far to the left of it in Arabic (the row runs right to left)
+    const rowLeft = divTrack.offsetLeft;
+    const boxes = dcards.map((c) => ({ left: (c.offsetParent === divTrack ? rowLeft : 0) + c.offsetLeft, width: c.offsetWidth }));
+    requestAnimationFrame(() => {
+      divDistance = distance; cardBox = boxes;
+      // the section is as tall as the sideways distance, and the pin sticks while you scroll it
+      divSection.style.height = `${pinHeight + distance}px`;
+      divSection.classList.add('is-pinned');
+      requestTick();
+    });
   } else {
-    divSection.style.height = '';
-    divSection.classList.remove('is-pinned');
-    divTrack.style.transform = '';
-    dcards.forEach((c) => c.style.removeProperty('--ry'));
+    requestAnimationFrame(() => {
+      divSection.style.height = '';
+      divSection.classList.remove('is-pinned');
+      divTrack.style.transform = '';
+      dcards.forEach((c) => c.style.removeProperty('--ry'));
+      rowBar();   // the bar shows where the row is from the start, not only after a swipe
+      requestTick();
+    });
   }
-  requestTick();
 }
 
 // If the last card of the pile would not fit above the bottom of the window (or the phone action
@@ -273,9 +317,11 @@ function layoutServices() {
   // the cards share one height (style.css); + 8: the corners of a leaning card reach a little lower
   const h = Math.max(...scards.map((c) => c.offsetHeight)), pile = h + (scards.length - 1) * step;
   const start = Math.min(top, room - pile - 8);
-  svcStack.style.setProperty('--fit', (start - top) + 'px');
-  svcStack.style.setProperty('--media-top', start + 'px');
-  svcStack.style.setProperty('--stack-h', pile + 'px');
+  requestAnimationFrame(() => {   // styles change in the next frame, as in layoutDivisions
+    svcStack.style.setProperty('--fit', (start - top) + 'px');
+    svcStack.style.setProperty('--media-top', start + 'px');
+    svcStack.style.setProperty('--stack-h', pile + 'px');
+  });
 }
 function showService(i) {
   svcShown = i;
@@ -290,7 +336,8 @@ function update() {
   const y = window.scrollY, vh = window.innerHeight;
   const splitBoxes = splits.map(({ el }) => el.getBoundingClientRect());
   const pinned = divSection.classList.contains('is-pinned');
-  const divTop = pinned ? divSection.getBoundingClientRect().top : 0;
+  const divBox = pinned ? divSection.getBoundingClientRect() : null;
+  const divTop = divBox ? divBox.top : 0;
   // services: the card on top of the stack is the last one whose top has passed 60% of the window
   let svcTop = -1;
   if (svcWide.matches && svcImgs.length) {
@@ -298,7 +345,9 @@ function update() {
     if (r.bottom > 0 && r.top < vh) { svcTop = 0; scards.forEach((c, i) => { if (c.getBoundingClientRect().top < vh * 0.6) svcTop = i; }); }
   }
   // header hides on scroll down
-  if (!document.body.classList.contains('menu-open')) header.classList.toggle('is-hidden', y > 200 && y > lastY);
+  // ...and stays hidden over the pinned division cards on short screens (phones turned sideways), where it would cover them
+  const overCards = pinned && vh <= 520 && divTop <= 1 && divTop > -divDistance;
+  if (!document.body.classList.contains('menu-open')) header.classList.toggle('is-hidden', overCards || (y > 200 && y > lastY));
   lastY = y;
   // hero drifts and fades away, 3D camera follows
   if (y < vh * 1.2) {
@@ -328,11 +377,14 @@ function update() {
     divTrack.style.transform = `translate3d(${x}px, 0, 0)`;
     divBar.style.transform = `scaleX(${divShown})`;
     const W = window.innerWidth;
+    // the cards fade in as they slide in, while the section is on screen; away from it they stay unfaded
+    // (nothing shows, and accessibility checks read the cards' text at full contrast)
+    const onScreen = divBox.top < vh && divBox.bottom > 0;
     dcards.forEach((c, i) => {
       const left = cardBox[i].left + x, right = left + cardBox[i].width;
       const k = rtl ? clamp((right + W * 0.05) / (W * 0.6)) : clamp((W * 1.05 - left) / (W * 0.6));
       c.style.setProperty('--ry', `${(rtl ? 14 : -14) * (1 - k)}deg`);
-      c.style.opacity = String(0.35 + 0.65 * k);
+      c.style.opacity = onScreen ? String(0.35 + 0.65 * k) : '';
     });
     dimgs.forEach((img, i) => {
       const box = cardBox[imgCard[i]], left = box.left + x;
@@ -358,12 +410,13 @@ if (window.ResizeObserver) {
 // the window can change height without any card changing size (a phone's address bar hiding)
 window.addEventListener('resize', layoutServices);
 
-// phones: cards are swiped natively; the bar shows how far
-divTrack.addEventListener('scroll', () => {
+// not pinned ("reduce motion" on, or a window under 340px tall): the cards are swiped; the bar shows how far
+function rowBar() {
   if (divSection.classList.contains('is-pinned')) return;
   const max = divTrack.scrollWidth - divTrack.clientWidth;
   divBar.style.transform = `scaleX(${max > 0 ? 0.25 + 0.75 * Math.abs(divTrack.scrollLeft) / max : 1})`;
-}, { passive: true });
+}
+divTrack.addEventListener('scroll', rowBar, { passive: true });
 
 // card tilt follows the pointer (combined with the scroll rotation through CSS variables)
 if (fine && !reduce) $$('[data-tilt]').forEach((card) => {
@@ -377,8 +430,10 @@ if (fine && !reduce) $$('[data-tilt]').forEach((card) => {
 
 // ---------- Phone action bar ----------
 if (actionbar && 'IntersectionObserver' in window) {
-  let pastHero = false, atContact = false;
-  const sync = () => actionbar.classList.toggle('is-on', pastHero && !atContact);
+  let pastHero = false, atContact = false, atDivisions = false;
+  // hidden over the contact form, and over the pinned division cards (it would cover them)
+  const sync = () => actionbar.classList.toggle('is-on', pastHero && !atContact && !(atDivisions && divSection.classList.contains('is-pinned')));
+  new IntersectionObserver(([e]) => { atDivisions = e.isIntersecting; sync(); }, { threshold: 0.5 }).observe(divPin);
   new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; sync(); }, { threshold: 0.25 }).observe($('.hero'));
   new IntersectionObserver((es) => { atContact = es.some((e) => e.isIntersecting); sync(); }, { threshold: 0.05 }).observe($('#contact'));
 }

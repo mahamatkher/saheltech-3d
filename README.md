@@ -1,9 +1,9 @@
 # SahelTech 3D site
 
 A one-page SahelTech site with a WebGL dune field in the hero. It is built to be light for slow
-connections: no libraries (plain WebGL, CSS transitions, IntersectionObserver), about 95 KB
-compressed for the French page with its code and fonts (130 KB for the Arabic page, which also
-needs its two Arabic fonts). With data
+connections: no libraries (plain WebGL, CSS transitions, IntersectionObserver), about 75 KB
+compressed for the first screen of the French page with its code and fonts (about 110 KB for the
+Arabic page, which also needs its two Arabic fonts). With data
 saver on or on 2G, the 3D is skipped. It's an original design in the style of award-winning
 studio sites.
 
@@ -55,11 +55,16 @@ go nowhere. WhatsApp is already a link.
   animation has played. Where the browser allows it, the dunes are drawn in a background thread
   (a worker with an OffscreenCanvas), so scrolling stays smooth while they move.
 - Scroll effects measure sizes only when the browser reports them (no forced layouts).
-- The division photos are WebP in three sizes (560, 720 and 960 px); the browser picks the one
-  the screen needs, and photos load only when they come near.
+- Photos are AVIF (about a third smaller), with WebP for browsers that cannot show AVIF. The
+  division photos come in three sizes (560, 720 and 960 px); the browser picks the one the screen
+  needs, and photos load only when they come near.
+- The Latin fonts are cut down to the letters the pages use (commands in CREDITS.md); the build
+  warns if new text needs a letter they lack.
+- The hero's faint grain is drawn once by the script into a small tile that repeats (it was a live
+  SVG noise filter, which the graphics chip had to compute again each time).
 - The services are cards that pile up as you scroll (each one sticks a little lower than the one
-  before). On computers, the photo of the card on top shows beside the pile: six WebP photos in
-  two sizes (520 and 960 px), loaded when the section comes near. Phones and tablets show the
+  before). On computers, the photo of the card on top shows beside the pile: six photos (AVIF,
+  WebP fallback) in two sizes (520 and 960 px), loaded when the section comes near. Phones and tablets show the
   cards without photos and download none. Where the window is too low for the pile, it sticks
   higher, so the card on top always shows whole (`tests/svc.mjs` checks 9 screen sizes).
 - Scripts and styles are compressed by the build; the page loses its comments and indentation.
@@ -98,9 +103,14 @@ the Arabic page).
     node tests/form.mjs           # form validation and fallback (no real email is sent)
     node tests/responsive.mjs     # page width and tap sizes from 320 px phones to 2560 px screens
     node tests/divisions.mjs      # sideways cards: pinning and which card is on screen
-    node tests/cards-fit.mjs      # division cards on 24 screen sizes, both languages: text fits, nothing cut
+    node tests/cards-fit.mjs      # division cards on 29 screen sizes, both languages: text fits, nothing cut
     node tests/cutoff.mjs         # text cut off anywhere on the page (measures the letters), both languages
-    node tests/swipe.mjs          # sideways cards on phones (swipe row)
+    node tests/swipe.mjs          # the swipe row of cards (with reduce motion, or a window under 340 px tall)
+    node tests/manners.mjs        # 8 ways in: finger swipes on a slow phone, slow 3G, data saver, reduce motion,
+                                  # no JavaScript, keyboard only, 200% zoom, Edge
+    tests/wsl-browsers.sh         # Firefox and Safari's engine (WebKit), laptop and phone sizes, iPhone 13 and SE:
+                                  # wsl -d Ubuntu-24.04 -- bash tests/wsl-browsers.sh (sets them up without admin
+                                  # rights, then runs tests/engines.mjs; on Windows, Smart App Control can block them)
     node tests/lang.mjs           # language switch: which page opens, one tap on the globe, choice remembered, Back button
     node tests/social.mjs         # social icons: links and "coming soon"
     node tests/svc.mjs            # services: the cards pile up as you scroll, photo beside them (9 sizes, both languages)
