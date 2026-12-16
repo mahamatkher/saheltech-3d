@@ -242,6 +242,8 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .dcard__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); filter: grayscale(.4) contrast(1.05); }
 .dcard__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, #2f6bff26, transparent 60%); mix-blend-mode: multiply; }
 .dcard__body { padding: clamp(20px, min(3vw, 5vh), 48px); display: flex; flex-direction: column; justify-content: space-between; gap: clamp(10px, 2.4vh, 20px); }
+/* photo above the text: every text box as tall as the longest (main.js evenDivisionText), so the photos share one size */
+.divisions__track.is-even .dcard__body { min-height: var(--dbody-h); justify-content: flex-start; }
 .dcard__idx { color: var(--ink-3); }
 .dcard h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, min(4vw, 7.5vh), 64px); line-height: .95; margin: 0; }
 .dcard h3 em { color: var(--accent-2); display: block; }

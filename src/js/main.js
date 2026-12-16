@@ -295,7 +295,29 @@ document.body.appendChild(smallVH);
 // costs nothing. It measures now and changes styles in the next frame: changed at once, they would
 // resize the observed boxes again within this frame, which browsers report as an error
 // ("ResizeObserver loop completed with undelivered notifications", shown in Safari's console).
+// Photo above the text (phones, tablets): each photo gets the room its card's text leaves, so a card
+// with more text had a shorter photo. Every text box now takes the height of the longest one, which
+// gives the photos one size. The height is added up from the text's own parts (not the box, which the
+// min-height itself stretches), so it shrinks again when the text needs less room.
+function evenDivisionText() {
+  const stacked = dcards.length && getComputedStyle(dcards[0]).gridTemplateColumns.trim().split(/\s+/).length === 1;
+  let h = 0;
+  if (stacked) for (const c of dcards) {
+    const b = c.querySelector('.dcard__body');
+    if (!b) continue;
+    const bs = getComputedStyle(b), kids = [...b.children];
+    let sum = parseFloat(bs.paddingTop) + parseFloat(bs.paddingBottom) + (parseFloat(bs.rowGap) || 0) * Math.max(0, kids.length - 1);
+    for (const k of kids) { const ks = getComputedStyle(k); sum += k.offsetHeight + parseFloat(ks.marginTop) + parseFloat(ks.marginBottom); }
+    h = Math.max(h, Math.ceil(sum));
+  }
+  requestAnimationFrame(() => {
+    divTrack.classList.toggle('is-even', h > 0);
+    if (h > 0) divTrack.style.setProperty('--dbody-h', h + 'px'); else divTrack.style.removeProperty('--dbody-h');
+  });
+}
+
 function layoutDivisions() {
+  evenDivisionText();
   if (pinnable.matches && !reduce) {
     // the row's width. Once pinned, the row is exactly as wide as its cards (width: max-content), so its own
     // width is right: its scrollWidth would also count the tilted cards sticking out, which in Arabic made
