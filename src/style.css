@@ -227,7 +227,7 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .divisions__pin { padding-top: 70px; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; gap: clamp(14px, 4vh, 40px); }
 .divisions__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
 .divisions__head .eyebrow { margin: 0; }
-.divisions__note { max-width: 560px; color: var(--ink-2); margin: 0; }
+.divisions__note { max-width: 680px; color: var(--ink-2); margin: 0; }
 .divisions__track { display: flex; gap: clamp(16px, 2vw, 32px); padding: 0 var(--pad); width: max-content; perspective: 1200px; scroll-margin-top: env(safe-area-inset-top, 0px); }   /* read by main.js: phones keep the pinned cards below the status bar */
 .dcard { width: min(78vw, 980px); min-height: min(62vh, 560px); display: grid; grid-template-columns: 1.1fr 1fr; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; transform: perspective(1200px) rotateX(var(--tx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--ty, 0deg))); transition: transform .4s ease-out; will-change: transform; }
 .divisions.is-pinned .divisions__pin { position: sticky; top: 0; }
@@ -480,7 +480,7 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
   .svc { gap: 32px; }
   .scard { padding: 18px 24px; gap: 10px; }
   .scard__name { font-size: 30px; }
-  .scard__text { font-size: 14px; }
+  .scard__text { font-size: 14px; max-width: none; }
   .menu__inner { grid-template-columns: 1.4fr 1fr; padding-top: 80px; }
   .menu__list a { font-size: 34px; }
 }
