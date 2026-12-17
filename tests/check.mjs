@@ -1,6 +1,7 @@
 import { chromium } from 'playwright-core';
 const url = process.argv[2] || 'http://localhost:5173/';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
+mkdirSync('shots', { recursive: true });   // screenshots go there (not kept in git)
 const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const errors = [];

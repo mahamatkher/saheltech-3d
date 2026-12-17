@@ -35,7 +35,7 @@ go nowhere. WhatsApp is already a link.
 ## Languages
 - The globe button in the header opens the other language in one tap. It is named after that
   language in its own words (العربية on the French page, Français on the Arabic page): screen
-  readers say it, and on a computer the pointer shows it. The menu also has a link to it.
+  readers say it, and on a computer its tooltip shows it. The menu also has a link to it.
 - A visitor who switches stays in the language they chose, even if they tap before the page has
   finished loading, and the Back button returns to the page they came from.
 - The home address opens the language the visitor chose last. On a first visit, it opens
@@ -63,13 +63,21 @@ go nowhere. WhatsApp is already a link.
 - The hero's faint grain is drawn once by the script into a small tile that repeats (it was a live
   SVG noise filter, which the graphics chip had to compute again each time).
 - The services are cards that pile up as you scroll (each one sticks a little lower than the one
-  before). On computers, the photos are beside the pile: each one comes up into the frame with its
-  card, over the one before (which darkens), and the counter shows the card on top. Six photos (AVIF,
-  WebP fallback) in two sizes (520 and 960 px), loaded when the section comes near; with reduce
-  motion the photo simply changes. Phones and tablets show the cards without photos and download
-  none. Where the window is too low for the pile, it sticks higher, so the card on top always shows
-  whole. On phones that is measured with the address bar showing, so the pile stays put when the
-  bar hides as you scroll (`tests/svc.mjs` checks 9 screen sizes).
+  before). Each card is as tall as its own text, so there is no empty space in the shorter ones; the
+  card under a shorter one is trimmed behind it, so nothing shows below the card on top, and the pile
+  leaves the screen in one piece. On computers, the photos are beside the pile: each one comes up into
+  the frame with its card, over the one before (which darkens), the counter shows the card on top, and
+  the frame ends where that card ends. Six photos (AVIF, WebP fallback) in two sizes (520 and 960 px),
+  loaded when the section comes near; with reduce motion the photo simply changes. Phones and tablets
+  show the cards without photos and download none. Where the window is too low for a card, the pile
+  sticks a little higher; a card still too tall for its place (a long text on a small phone) sticks
+  higher on its own, after its top has been read, so its bottom stays above the phone's action bar.
+  On phones that is measured with the address bar showing, so the pile stays put when the bar hides
+  as you scroll (`tests/svc.mjs` checks 13 screen sizes, both languages).
+- Memory: the site uses the computer's own mouse pointer (the drawn ring that followed it, which
+  needed work on every frame, was removed on 2026-12-17). The 3D has no depth buffer (it never needed
+  one), headline lines no longer keep a graphics layer each, and the sliding words and scroll hint
+  pause off screen. `tests/memory.mjs` measures it (graphics memory about 20-35% lower than before).
 - The three divisions are held on screen while their cards slide sideways, on laptops, tablets and
   phones alike, and every screen takes about one screen of scrolling per card. On phones the heading
   scrolls away before the cards stop, so the cards get the whole screen and the photos keep their
@@ -82,6 +90,9 @@ go nowhere. WhatsApp is already a link.
   address to try it locally.
 - Search engines: `site/sitemap.xml` lists both languages, and each page carries the business
   details (schema.org), the other language's address and a link preview (Open Graph).
+- The header hides while you scroll down and comes back when you scroll up, on a white bar so it
+  never sits on top of the text (clear at the very top of the page and over the open menu). What
+  the keyboard focuses (Tab, Shift+Tab) stops below it, not under it (`tests/manners.mjs` part 9).
 - Accessibility: text contrast meets WCAG AA, and every control has a name in the page's language.
 
 Measured with Lighthouse on a simulated mid-range phone, in a fresh browser (as PageSpeed
@@ -106,7 +117,7 @@ the Arabic page).
 
 ## Checks
     npm i                         # playwright-core, lighthouse and esbuild (uses installed Chrome)
-    node tests/check.mjs          # screenshots in shots/, console errors, overflow, 3D, section titles
+    node tests/check.mjs          # screenshots in shots/ (made when needed, not kept), console errors, overflow, 3D, section titles
     node tests/form.mjs           # form validation and fallback (no real email is sent)
     node tests/responsive.mjs     # page width and tap sizes from 320 px phones to 2560 px screens
     node tests/divisions.mjs      # sideways cards: pinning, which card is on screen, photo heights
@@ -114,13 +125,14 @@ the Arabic page).
     node tests/cutoff.mjs         # text cut off anywhere on the page (measures the letters), both languages
     node tests/swipe.mjs          # the swipe row of cards (with reduce motion, or a window under 340 px tall)
     node tests/manners.mjs        # 8 ways in: finger swipes on a slow phone, slow 3G, data saver, reduce motion,
-                                  # no JavaScript, keyboard only, 200% zoom, Edge
+                                  # no JavaScript, keyboard only, 200% zoom, Edge; then the header (part 9)
     tests/wsl-browsers.sh         # Firefox and Safari's engine (WebKit), laptop and phone sizes, iPhone 13 and SE:
                                   # wsl -d Ubuntu-24.04 -- bash tests/wsl-browsers.sh (sets them up without admin
                                   # rights, then runs tests/engines.mjs; on Windows, Smart App Control can block them)
     node tests/lang.mjs           # language switch: which page opens, one tap on the globe, choice remembered, Back button
     node tests/social.mjs         # social icons: links and "coming soon"
-    node tests/svc.mjs            # services: the cards pile up as you scroll, photos come up with them (9 sizes, both languages)
+    node tests/svc.mjs            # services: the cards pile up as you scroll, photos come up with them (13 sizes, both languages)
+    node tests/memory.mjs [a] [b] # memory in a fresh Chrome (page, graphics, all processes), laptop and phone; two addresses compare two builds
     node tests/slow3g.mjs         # load time and size on a slow phone connection
     node tests/offline.mjs        # offline copy: visit once, then reload with no network
     node tests/lighthouse.mjs     # Lighthouse scores for both pages (--desktop, --warm, --trace)
@@ -143,7 +155,7 @@ their metadata. The globe icon is drawn for this site.
 - `src/index.html`: page structure and copy in English, the master for both languages
 - `src/i18n/fr.json`, `src/i18n/ar.json`: French and Arabic text
 - `src/style.css`: design system and layout (compressed and inlined by `build.mjs`)
-- `src/js/main.js`: menu, language switch, cursor, scroll animations, divisions, form
+- `src/js/main.js`: menu, language switch, scroll animations, divisions, services, form
 - `src/js/scene.js`: WebGL hero in plain WebGL (dune lines, drifting sand, hover and hold); runs
   in a background worker or on the page
 - `src/social.mjs`: social media addresses

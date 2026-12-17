@@ -103,7 +103,7 @@ const hasLetters = (s) => /\p{L}/u.test(plain(s));
 const NAMES = /SahelTech|Sahel|Tech|WhatsApp|Facebook|Instagram|LinkedIn|TikTok|YouTube|Telegram|\bX\b|\b[IVX]+\b/g;
 const neutral = (s) => !/\p{L}/u.test(plain(s).replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '').replace(NAMES, ''));
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
-const TEXT_ATTRS = new Set(['aria-label', 'title', 'alt', 'placeholder', 'data-cursor']);
+const TEXT_ATTRS = new Set(['aria-label', 'title', 'alt', 'placeholder']);
 const META_KEYS = new Set(['description', 'copyright', 'og:title', 'og:description']);
 
 const root = parse(template);
@@ -198,7 +198,7 @@ for (const page of PAGES) {
   ].join('\n  '));
   // globe button: one tap opens the page in the other language. It is named after that
   // language in its own words (Français, العربية), which is how visitors look for it.
-  html = swap(html, '<!--i18n:lang-header-->', `<a class="lang__btn magnetic" href="${link}" hreflang="${O.code}" lang="${O.code}" data-lang="${O.code}" aria-label="${esc(O.label)}" title="${esc(O.label)}" data-cursor="${esc(O.label)}"><svg class="lang__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="3.6" ry="9"/><path d="M3 12h18"/></svg></a>`);
+  html = swap(html, '<!--i18n:lang-header-->', `<a class="lang__btn magnetic" href="${link}" hreflang="${O.code}" lang="${O.code}" data-lang="${O.code}" aria-label="${esc(O.label)}" title="${esc(O.label)}"><svg class="lang__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="3.6" ry="9"/><path d="M3 12h18"/></svg></a>`);
   html = swap(html, '<!--i18n:lang-menu-->', `<p class="mono label">${L.word}</p><a class="link lang-link" href="${link}" hreflang="${O.code}" lang="${O.code}" data-lang="${O.code}">${O.label}</a>`);
 
   // business details for search engines (schema.org), in the page's language
@@ -246,7 +246,7 @@ for (const page of PAGES) {
     socialCount++;
     if (!(key in social)) throw new Error(`build: src/social.mjs has no entry for "${key}"`);
     return social[key]
-      ? `<a href="${esc(social[key])}" target="_blank" rel="noopener" aria-label="${label}" data-cursor="${esc(d.js.open)}"${style}>${svg}</a>`
+      ? `<a href="${esc(social[key])}" target="_blank" rel="noopener" aria-label="${label}"${style}>${svg}</a>`
       : `<span class="is-soon" role="img" aria-label="${label} ${esc(d.js.soon)}" title="${label} ${esc(d.js.soon)}"${style}>${svg}</span>`;
   });
   if (socialCount !== Object.keys(social).length) throw new Error(`build: found ${socialCount} social icons in src/index.html but src/social.mjs lists ${Object.keys(social).length}`);

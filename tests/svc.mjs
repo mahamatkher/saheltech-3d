@@ -1,8 +1,11 @@
-// Services: the cards pile up as you scroll. On 9 screen sizes, French and Arabic, it scrolls through
+// Services: the cards pile up as you scroll. On 13 screen sizes, French and Arabic, it scrolls through
 // the stack and checks that:
-// - every card sticks a little lower than the one before (the edges of the pile show),
+// - each card is as tall as its own text: no empty space between the text and the labels under it,
+// - every card sticks a little lower than the one before (the edges of the pile show), except a card
+//   too tall for its place, which sticks higher on its own,
 // - the card on top is whole on screen once it sticks: not cut by the bottom of the window or hidden
 //   under the phone action bar,
+// - nothing of the cards underneath shows below the card on top (they are trimmed behind it),
 // - on wide screens the photo beside the stack is the one of the card on top, the frame lines up
 //   with the stack, and the photos load. With motion, each photo comes up into the frame with its
 //   card: it is as far below its place as its card is from where it sticks (in shares of the way
@@ -17,6 +20,8 @@ const sizes = [
   ['desktop 1920x947', 1920, 947], ['laptop 1440x900', 1440, 900], ['laptop 1366x657', 1366, 657], ['laptop 1280x610', 1280, 610],
   ['tablet sideways 1024x768', 1024, 768, 1], ['tablet 768x1024', 768, 1024, 1], ['phone 390x844', 390, 844, 1], ['phone 360x740', 360, 740, 1],
   ['phone sideways 844x390', 844, 390, 1],
+  // short phones (browser bars showing): the longest cards are taller than the room above the action bar
+  ['phone 390x664', 390, 664, 1], ['phone 375x667', 375, 667, 1], ['phone 320x568', 320, 568, 1], ['phone 457x812', 457, 812, 1],
 ];
 const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 let problems = 0;
@@ -42,6 +47,12 @@ for (const lang of ['', 'ar/']) {
     });
     const found = new Set();
     let pileSeen = false;
+    // each card as tall as its text: the labels follow the text at the card's own gap
+    const gaps = await page.evaluate(() => [...document.querySelectorAll('.scard')].map((c) => {
+      const text = c.querySelector('.scard__text'), chips = c.querySelector('.chips');   // (in the card's own, unturned frame)
+      return Math.round(chips.offsetTop - text.offsetTop - text.offsetHeight - (parseFloat(getComputedStyle(c).rowGap) || 0));
+    }));
+    gaps.forEach((g, i) => { if (Math.abs(g) > 4) found.add(`card ${i + 1} has ${g}px of extra space between its text and its labels`); });
     // from the stack's top reaching the middle of the window to its end, in steps of a sixth of the
     // window, and just after the last card sticks (the whole pile then shows)
     const ys = [];
@@ -60,7 +71,7 @@ for (const lang of ['', 'ar/']) {
           const rr = c.getBoundingClientRect(), mid = (rr.top + rr.bottom) / 2, top = mid - c.offsetHeight / 2;
           // and it rises 30px as it appears (.rv): its place is where it is without that
           const t = getComputedStyle(c).transform, rise = t === 'none' ? 0 : new DOMMatrixReadOnly(t).m42;
-          return { top, place: top - rise, bottom: top + c.offsetHeight, stick: parseFloat(getComputedStyle(c).top), h: c.offsetHeight };
+          return { top, place: top - rise, bottom: top + c.offsetHeight, stick: parseFloat(getComputedStyle(c).top), h: c.offsetHeight, fit: c.style.getPropertyValue('--fit') };
         });
         const stuck = cards.map((c) => Math.abs(c.top - c.stick) < 1.5);
         const last = stuck.lastIndexOf(true);
@@ -69,7 +80,16 @@ for (const lang of ['', 'ar/']) {
           // the room a card has under its place in the stack: if it is taller, it must show its bottom
           if (c.bottom > limit + 1) out.push(`card ${last + 1} sticks with its bottom ${Math.round(c.bottom - limit)}px ${barOn ? 'under the action bar' : 'below the window'}`);
           if (c.top < -1 && c.h < limit - 40) out.push(`card ${last + 1} sticks ${Math.round(-c.top)}px above the window although it would fit`);
-          for (let i = 1; i <= last; i++) if (stuck[i - 1] && cards[i].top <= cards[i - 1].top) out.push(`card ${i + 1} sticks no lower than card ${i} (no edge of the pile shows)`);
+          // (cards moved by the same amount keep the pile's even edges; a card too tall for its place sticks higher on its own)
+          for (let i = 1; i <= last; i++) if (stuck[i - 1] && cards[i].fit === cards[i - 1].fit && cards[i].top <= cards[i - 1].top) out.push(`card ${i + 1} sticks no lower than card ${i} (no edge of the pile shows)`);
+          // just below the card on top: the page or a card still coming, never a card underneath
+          for (const fx of [0.12, 0.5, 0.88]) {
+            const cr = document.querySelectorAll('.scard')[last].getBoundingClientRect();
+            const y = c.bottom + 12;
+            if (y >= limit - 2) continue;
+            const hit = document.elementFromPoint(cr.left + cr.width * fx, y), k = hit && hit.closest('.scard') ? [...document.querySelectorAll('.scard')].indexOf(hit.closest('.scard')) : -1;
+            if (k >= 0 && k < last) out.push(`card ${k + 1} shows below card ${last + 1}, the card on top`);
+          }
         }
         const imgs = [...document.querySelectorAll('.svc-media img')];
         const frame = document.querySelector('.svc-media__frame');
@@ -100,9 +120,11 @@ for (const lang of ['', 'ar/']) {
           const shown = imgs[photo];
           if (shown && shown.complete && !shown.naturalWidth) out.push(`photo ${photo + 1} did not load`);
           if (stuck[5]) {
-            const f = frame.parentElement.getBoundingClientRect();
-            const top = Math.min(...cards.map((c) => c.top)), bottom = Math.max(...cards.map((c) => c.bottom));
-            if (Math.abs(f.top - top) > 2 || Math.abs(f.bottom - bottom) > 2) out.push(`photo frame ${Math.round(f.top)}..${Math.round(f.bottom)} does not line up with the stack ${Math.round(top)}..${Math.round(bottom)}`);
+            // the frame (unturned) runs from the top of the pile to the bottom of the card on top (its lower part is hidden: --frame-cut)
+            const fr = frame.getBoundingClientRect(), fmid = (fr.top + fr.bottom) / 2, ftop = fmid - frame.offsetHeight / 2;
+            const fbottom = ftop + frame.offsetHeight - (parseFloat(frame.parentElement.style.getPropertyValue('--frame-cut')) || 0);
+            const top = Math.min(...cards.map((c) => c.top)), bottom = cards[5].bottom;
+            if (Math.abs(ftop - top) > 2 || Math.abs(fbottom - bottom) > 2) out.push(`photo frame ${Math.round(ftop)}..${Math.round(fbottom)} does not line up with the stack ${Math.round(top)}..${Math.round(bottom)}`);
           }
         }
         return { out, last, photo, onTop, wide, pile: stuck.every(Boolean) };

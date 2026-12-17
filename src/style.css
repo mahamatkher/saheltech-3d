@@ -34,7 +34,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* scroll-padding: what the keyboard focuses (Tab, Shift+Tab) stops below the header (96px tall, 76px on phones), not under it */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 110px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-x: clip; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: none; }
@@ -58,7 +59,7 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 /* headline lines slide up inside a mask: the padding gives letters that reach below the line (p, g, y)
    room inside it, and the negative margin keeps the line spacing as it was */
 .line { display: block; overflow: hidden; padding-bottom: .16em; margin-bottom: -.1em; }
-.line > span { display: inline-block; will-change: transform; }
+.line > span { display: inline-block; }
 
 .link { position: relative; display: inline-block; }
 .link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease); }
@@ -80,26 +81,14 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 
 .hero__canvas.is-ready { opacity: 1; }
 
-/* Cursor */
-.cursor { position: fixed; left: 0; top: 0; z-index: 250; pointer-events: none; display: none; opacity: 0; }
-.has-cursor .cursor { display: block; }
-.has-cursor, .has-cursor a, .has-cursor button, .has-cursor label { cursor: none; }
-.cursor__dot { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--ink); }
-.cursor__ring { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; transition: width .4s var(--ease), height .4s var(--ease), margin .4s var(--ease); }
-.cursor__ring svg { width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
-.cursor__track { fill: none; stroke: #0b0c0f40; stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill .3s; }
-.cursor__progress { fill: none; stroke: var(--accent-2); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 170; stroke-dashoffset: 170; }
-.cursor:not(.is-holding) .cursor__progress { visibility: hidden; }   /* only while holding on the 3D: on a bigger ring a sliver would show */
-.cursor__label { position: absolute; left: 0; top: 0; color: var(--bg); font-size: 11px; opacity: 0; transition: opacity .3s; white-space: nowrap; }
-.cursor.is-label .cursor__ring { width: 84px; height: 84px; margin: -42px 0 0 -42px; }
-.cursor.is-label .cursor__track { fill: var(--ink); stroke: transparent; }
-.cursor.is-label .cursor__label { opacity: 1; }
-.cursor.is-label .cursor__dot { opacity: 0; }
-.cursor.is-hover .cursor__ring { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
-
 /* Header */
-.header { position: fixed; inset: 0 0 auto; z-index: 120; display: flex; align-items: center; justify-content: space-between; padding: calc(22px + env(safe-area-inset-top)) var(--edge) 22px; transition: transform .6s var(--ease); mix-blend-mode: normal; }
+.header { position: fixed; inset: 0 0 auto; z-index: 120; display: flex; align-items: center; justify-content: space-between; padding: calc(22px + env(safe-area-inset-top)) var(--edge) 22px; transition: transform .6s var(--ease), background-color .4s, box-shadow .4s; mix-blend-mode: normal; }
 .header.is-hidden { transform: translateY(-110%); }
+/* Once the page has scrolled (main.js), the header gets a white bar: on scroll up it comes back over text, which
+   would otherwise run through the logo. None while the menu shows (it has its own colour) or is closing. */
+.header.is-solid, html:not(.js) .header { background-color: var(--bg); box-shadow: 0 1px 0 #0b0c0f14; }   /* without JavaScript it never hides: always the bar */
+.menu-open .header.is-solid { background-color: transparent; box-shadow: none; }
+.header.is-solid:has(~ .menu:not([hidden])) { background-color: transparent; box-shadow: none; }
 .header__logo { padding: 10px 0; font-family: var(--sans); font-weight: 700; font-size: 24px; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
 .header__logo span { color: var(--accent); }
 .header__right { display: flex; align-items: center; gap: 14px; }
@@ -109,9 +98,8 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .lang__btn:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .lang__icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 /* Arabic language names use the phone's own Arabic font, so the French page downloads no Arabic font */
-.lang-link[lang="ar"], .cursor__label[lang="ar"] { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; letter-spacing: 0; }
+.lang-link[lang="ar"] { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; letter-spacing: 0; }
 .lang-link[lang="ar"] { font-size: 18px; }
-.cursor__label[lang="ar"] { font-size: 14px; }
 .menu-btn__lines { display: grid; gap: 5px; width: 18px; }
 .menu-btn__lines i { display: block; height: 1.5px; background: currentColor; transition: transform .5s var(--ease); }
 .menu-open .menu-btn__lines i:first-child { transform: translateY(3.25px) rotate(45deg); }
@@ -172,6 +160,7 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .marquee__track b { color: var(--accent); font-size: .4em; font-weight: 400; }
 .marquee__track em { color: transparent; -webkit-text-stroke: 1px var(--ink-2); }
 @keyframes marquee { to { transform: translateX(-50%); } }
+.is-off .marquee__track, .hero__scroll.is-off i { animation-play-state: paused; }   /* off screen (main.js) */
 
 /* Section head */
 .section-head { display: grid; grid-template-columns: 1fr; gap: 0; margin-bottom: clamp(56px, 7vw, 96px); position: relative; }
@@ -180,12 +169,13 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 /* Services: cards that pile up as you scroll, like a stack of paper. Each card sticks a little lower
    than the one before, so the cards underneath show as edges above the one on top, and the cards
    lean slightly, one way then the other. On wide screens the photo of the card on top shows beside
-   the stack. main.js makes the pile stick higher where the window is too low for it (--fit), so
-   every card shows its bottom, and gives the photo frame the pile's top and height (--media-top,
-   --stack-h). */
+   the stack. Each card is as tall as its own text: main.js makes a card stick higher where the window
+   is too low for it (--fit), so every card shows its bottom, trims the card under a shorter one
+   (clip-path) and fades the text of a card whose covered part shows (--fade). It gives the photo
+   frame the pile's top and height (--media-top, --stack-h). */
 .svc-stack { --stack-top: 116px; --stack-step: 12px; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 112px); align-items: start; }
-/* six cards of the same height (the tallest one's), so the pile stays neat; then room for the last one to stick */
-.svc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(6, 1fr) auto; gap: clamp(48px, 10vh, 104px); }
+/* the six cards, then room for the last one to stick */
+.svc { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(48px, 10vh, 104px); }
 .svc::after { content: ""; height: 10vh; }
 .scard { position: sticky; top: calc(var(--stack-top) + var(--i, 0) * var(--stack-step) + var(--fit, 0px)); display: flex; flex-direction: column; gap: clamp(14px, 2.6vh, 26px); padding: clamp(24px, 3vw, 48px); background: var(--bg); border: 1px solid var(--line); border-radius: 18px; rotate: var(--tilt, 0deg); translate: var(--shift, 0px) 0;
   /* a white haze rises from the top edge and fades the card underneath; a soft shadow below */
@@ -197,16 +187,21 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .scard:nth-child(6) { --i: 5; }
 .scard:nth-child(odd) { --tilt: -1deg; --shift: 4px; }
 .scard:nth-child(even) { --tilt: 1deg; --shift: -4px; }
+.scard > * { opacity: var(--fade, 1); }
 .scard__top { display: flex; align-items: center; gap: 14px; margin: 0; color: var(--ink-3); }
 .scard__top::after { content: ""; order: 1; flex: 1; height: 1px; background: var(--line); }   /* a line between the number and the tag */
 .scard__num { color: var(--accent); }
 .scard__tag { order: 2; }
 .scard__name { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, min(4.2vw, 7.5vh), 68px); line-height: 1; letter-spacing: -.01em; margin: 0; }
 .scard__text { max-width: 580px; margin: 0; color: var(--ink-2); font-size: 17px; }
-.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: auto 0 0; padding: 0; }   /* at the bottom of the card */
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
 .chips li { border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; color: var(--ink-2); }
 .svc-media { position: sticky; top: var(--media-top, var(--stack-top)); height: var(--stack-h, min(60vh, 520px)); display: flex; justify-content: center; }
-.svc-media__frame { position: relative; height: 100%; aspect-ratio: 4 / 5; max-width: 100%; border-radius: 18px; overflow: hidden; background: var(--bg-2); rotate: var(--mtilt, 1.5deg); transition: rotate 1s var(--ease); box-shadow: 0 40px 80px -44px #0b0c0f66; }
+/* the frame keeps one size (the tallest card's); its lower part is hidden (--frame-cut, main.js) so it ends with the card on top.
+   Changing its height instead would redraw the photos at every new size, and keep those copies in memory. Its shadow is drawn
+   by ::before, which the hidden part does not cut. */
+.svc-media__frame { position: relative; width: min(100%, calc(var(--stack-h, min(60vh, 520px)) * .8)); height: 100%; border-radius: 18px; overflow: hidden; background: var(--bg-2); rotate: var(--mtilt, 1.5deg); clip-path: inset(0 0 var(--frame-cut, 0px) 0 round 18px); transition: rotate 1s var(--ease), clip-path .7s var(--ease); }
+.svc-media::before { content: ""; position: absolute; top: 0; left: 50%; width: min(100%, calc(var(--stack-h, min(60vh, 520px)) * .8)); height: calc(100% - var(--frame-cut, 0px)); translate: -50% 0; border-radius: 18px; rotate: var(--mtilt, 1.5deg); transform-origin: 50% calc(50% + var(--frame-cut, 0px) / 2); box-shadow: 0 40px 80px -44px #0b0c0f66; transition: rotate 1s var(--ease), height .7s var(--ease), transform-origin .7s var(--ease); }
 .svc-media__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.08; transition: opacity .8s var(--ease), scale 1.4s var(--ease); }
 .svc-media__frame img.is-on { opacity: 1; scale: 1; }
 /* with motion (main.js adds .is-moving): each photo slides up into the frame with its card, over the photo
@@ -423,6 +418,7 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
   .actionbar__btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
   .actionbar__btn--main { flex: 1.6; background: var(--accent); color: #fff; }
   .header { padding: 16px var(--pad); }
+  html { scroll-padding-top: 90px; }
   .header__logo { font-size: 20px; }
   .header .btn--ghost { display: none; }
   .menu-btn { height: 44px; padding: 0 18px; }
@@ -527,7 +523,8 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 [dir="rtl"] .field label { left: auto; right: 0; transform-origin: right top; }
 [dir="rtl"] .field input[type="email"], [dir="rtl"] .field input[type="tel"] { direction: ltr; text-align: right; }
 [dir="rtl"] .hp { left: auto; right: -9999px; }
-[dir="rtl"] .cursor { direction: ltr; }   /* the pointer ring is a drawing, not text: never mirrored */
+/* Arabic: the note under a section title lines up with the title, on the right (on the left, far from a short title, it looked misplaced) */
+[dir="rtl"] .section-head__note { justify-self: start; }
 [dir="rtl"] .menu__aside [dir="ltr"] { text-align: right; }
 [dir="rtl"] .footer__word { direction: ltr; text-align: right; }
 @media (max-width: 1000px) {
@@ -548,5 +545,5 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
   [dir="rtl"] .marquee__track { animation: none; }
   .marquee__track, .hero__scroll i { animation: none; }
   .hero__title .line > span, .hero .reveal-up, .header > *, .hero__hint, .hero__scroll { animation: none !important; }
-  .menu__bg, .menu__list a, .menu__aside, .dcard, .svc-media__frame, .svc-media__frame img { transition: none !important; }
+  .menu__bg, .menu__list a, .menu__aside, .dcard, .svc-media__frame, .svc-media::before, .svc-media__frame img { transition: none !important; }
 }

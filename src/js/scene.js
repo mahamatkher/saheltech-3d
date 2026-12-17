@@ -79,8 +79,10 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
-export function createDunes(canvas, { small, reduce, onHold, onReady, onFail }) {
-  const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false, powerPreference: 'low-power' });
+export function createDunes(canvas, { small, reduce, onReady, onFail }) {
+  // no depth buffer: nothing here tests depth (lines and dust are blended in drawing order), and a depth
+  // buffer as big as the hero would only take graphics memory
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: true, depth: false, premultipliedAlpha: false, powerPreference: 'low-power' });
   if (!gl) { onFail('no WebGL'); return null; }
 
   const ROWS = small ? 40 : 72, COLS = small ? 120 : 240;
@@ -149,7 +151,7 @@ export function createDunes(canvas, { small, reduce, onHold, onReady, onFail }) 
 
   // ----- pointer (-1..1 across the canvas): cast a ray from the camera onto the sand plane (y = 0.2)
   const mouseTarget = [99, 99], par = { x: 0, y: 0, tx: 0, ty: 0 };
-  let basis = matrices(), mouseAmtTarget = 0, holding = false, holdVal = 0, sentHold = [0, false];
+  let basis = matrices(), mouseAmtTarget = 0, holding = false, holdVal = 0;
   function move(nx, ny) {
     par.tx = nx; par.ty = ny;
     const t = Math.tan((cam.fov * Math.PI) / 360);
@@ -182,9 +184,6 @@ export function createDunes(canvas, { small, reduce, onHold, onReady, onFail }) 
     raf = 0;
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
     holdVal += ((holding ? 1 : 0) - holdVal) * (holding ? dt * 1.4 : dt * 2.6);
-    // hold progress for the cursor ring, sent only when it changes
-    const hp = holding ? Math.round(Math.min(1, holdVal / 0.95) * 100) / 100 : 0;
-    if (hp !== sentHold[0] || holding !== sentHold[1]) { sentHold = [hp, holding]; onHold(hp, holding); }
     U.uWind += dt * (reduce ? 0.02 : 0.12 + holdVal * 1.6);
     U.uTime += dt; U.uHold = holdVal;
     const m = 1 - Math.pow(0.001, dt);
@@ -240,7 +239,6 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
       dunes = createDunes(m.canvas, {
         small: m.small,
         reduce: m.reduce,
-        onHold: (p, holding) => self.postMessage({ type: 'hold', p, holding }),
         onReady: () => self.postMessage({ type: 'ready' }),
         onFail: (why) => self.postMessage({ type: 'fail', why: String(why || '') }),
       });

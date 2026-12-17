@@ -20,7 +20,7 @@ for (const [name, width, height, touch] of devices) {
   await page.waitForTimeout(2200);
   const problems = await page.evaluate(() => {
     const W = innerWidth, out = [];
-    const skip = (el) => el.closest('.marquee, .divisions__track, .menu, .cursor, .hp, .loader');
+    const skip = (el) => el.closest('.marquee, .divisions__track, .menu, .hp');
     for (const el of document.querySelectorAll('body *')) {
       if (skip(el)) continue;
       const r = el.getBoundingClientRect();

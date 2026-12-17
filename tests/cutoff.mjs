@@ -15,7 +15,7 @@ const measure = (inside) => {
     const cs = getComputedStyle(box);
     if (!hides(cs) || box.clientHeight < 2 || box.clientWidth < 2) continue;
     if (!box.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
-    if (box.closest('.marquee, .divisions__pin, .hero__canvas, .cursor')) continue; // scroll sideways by design
+    if (box.closest('.marquee, .divisions__pin, .hero__canvas')) continue; // scroll sideways by design
     const br = box.getBoundingClientRect();
     const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
     let n;

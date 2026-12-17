@@ -121,6 +121,27 @@ for (const [name, type, launchOptions, sizes] of ENGINES) {
       return { a: Math.round(a), b: Math.round(b), pos: getComputedStyle(first).position };
     });
     check(svc.pos === 'sticky' && Math.abs(svc.a - svc.b) <= 2, `${label}: services cards stick (first card at ${svc.a} px, still ${svc.b} px after scrolling 150 px more)`);
+    // each card is as tall as its own text; once the whole pile has stuck, nothing of the cards under the top one
+    // shows below it (main.js trims them)
+    step = 'checking the services pile';
+    const pile = await page.evaluate(async () => {
+      const cards = [...document.querySelectorAll('.scard')], last = cards[cards.length - 1], y0 = scrollY;
+      const extra = cards.map((c) => { const t = c.querySelector('.scard__text'), ch = c.querySelector('.chips'); return Math.round(ch.offsetTop - t.offsetTop - t.offsetHeight - (parseFloat(getComputedStyle(c).rowGap) || 0)); });
+      const r = last.getBoundingClientRect(), t = getComputedStyle(last).transform;
+      const place = (r.top + r.bottom) / 2 - last.offsetHeight / 2 - (t === 'none' ? 0 : new DOMMatrix(t).m42) + scrollY;
+      scrollTo(0, Math.round(place - parseFloat(getComputedStyle(last).top) + 2)); await new Promise((res) => setTimeout(res, 1500));
+      const lr = last.getBoundingClientRect(), bottom = (lr.top + lr.bottom) / 2 + last.offsetHeight / 2;
+      const bar = document.querySelector('#actionbar'), limit = bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().top : innerHeight;
+      const under = [];
+      for (const fx of [0.12, 0.5, 0.88]) {
+        const y = bottom + 12; if (y >= limit - 2) continue;
+        const hit = document.elementFromPoint(lr.left + lr.width * fx, y), k = hit && hit.closest('.scard') ? cards.indexOf(hit.closest('.scard')) : -1;
+        if (k >= 0 && k < cards.length - 1) under.push(k + 1);
+      }
+      scrollTo(0, y0); await new Promise((res) => setTimeout(res, 800));   // back where the next check expects the page
+      return { extra, under };
+    });
+    check(pile.extra.every((g) => Math.abs(g) <= 4) && !pile.under.length, `${label}: service cards as tall as their text (extra space ${pile.extra.join('/')} px), nothing under the top card shows below it${pile.under.length ? ` (card ${pile.under.join(', ')} shows)` : ''}`);
     // laptop: the photos come up into the frame with their cards. Card 3 halfway between where cards appear (88%
     // down the window) and where it sticks: its photo should be half below its place, and the counter on 03 or 02
     if (device.startsWith('laptop')) {

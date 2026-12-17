@@ -9,6 +9,8 @@
 //  6. keyboard only
 //  7. browser zoom at 200 %
 //  8. other browsers: Microsoft Edge, Firefox and Safari's engine (WebKit)
+//  9. the header: hidden while scrolling down, back with a white bar on scroll up, none over the menu,
+//     and nothing Shift+Tab reaches ends up under it
 // Run: node tests/manners.mjs [http://localhost:5173/] [only some parts, e.g. 1,8]
 // Screenshots go to shots/manners-*.png
 import { chromium, firefox, webkit } from 'playwright-core';
@@ -287,6 +289,86 @@ if (part(8, 'other browsers: Microsoft Edge, Firefox, Safari engine (WebKit)')) 
       await ctx.close();
     }
     await br.close();
+  }
+}
+
+// ---------- 9. the header ----------
+if (part(9, 'the header (scrolling down and up, the menu, Shift+Tab)')) {
+  const hdr = (page) => page.evaluate(() => { const h = document.querySelector('#header'); return { hidden: h.classList.contains('is-hidden'), bar: getComputedStyle(h).backgroundColor !== 'rgba(0, 0, 0, 0)', y: Math.round(scrollY) }; });
+  for (const [lang, path] of LANGS) {
+    for (const [w, h, mobile] of [[390, 844, true], [1440, 900, false]]) {
+      const label = `${lang} ${w}x${h}`;
+      const ctx = await chrome.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
+      const page = await ctx.newPage(); const errs = errorsOf(page);
+      await page.goto(root + path, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+      let s = await hdr(page);
+      check(!s.hidden && !s.bar, `${label}: at the top the header shows, with no bar`);
+      // the wheel, down into the text of "approach", then a little back up
+      const target = await page.evaluate(() => document.querySelector('#approach').getBoundingClientRect().top + scrollY + 300);
+      await page.mouse.move(w / 2, h / 2);
+      for (let at = 0; at < target; at += 200) { await page.mouse.wheel(0, 200); await page.waitForTimeout(30); }
+      await page.waitForTimeout(700);
+      s = await hdr(page);
+      check(s.hidden, `${label}: hidden while scrolling down (at ${s.y}px)`);
+      await page.evaluate(() => window.dispatchEvent(new Event('resize'))); await page.waitForTimeout(700);
+      s = await hdr(page);
+      check(s.hidden, `${label}: still hidden after the page measured itself again without scrolling`);
+      for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, -60); await page.waitForTimeout(40); }
+      await page.waitForTimeout(900);
+      s = await hdr(page);
+      check(!s.hidden && s.bar, `${label}: back on scroll up, with its white bar (the text runs under the bar, not through the logo)`);
+      await page.click('#menu-btn'); await page.waitForTimeout(1200);
+      const open = await hdr(page);
+      await page.click('#menu-btn'); await page.waitForTimeout(300);
+      const closing = await hdr(page);
+      await page.waitForTimeout(1300);
+      const closed = await hdr(page);
+      check(!open.bar && !closing.bar && closed.bar, `${label}: no bar over the menu while it is open or closing, the bar back once it has closed`);
+      if (!mobile) {
+        // Shift+Tab from the bottom of the page up: the page scrolls up, so the header comes back; what has focus stays below it
+        await page.keyboard.press('End'); await page.waitForTimeout(800);
+        await page.evaluate(() => { const all = [...document.querySelectorAll('a[href], button, input, textarea')].filter((e) => e.offsetParent && !e.closest('[aria-hidden="true"], .hp, #header, .menu')); all[all.length - 1].focus(); });
+        await page.waitForTimeout(500);
+        const under = [], tops = []; let n = 0;
+        for (let i = 0; i < 30; i++) {
+          await page.keyboard.press('Shift+Tab'); await page.waitForTimeout(700);
+          const f = await page.evaluate(() => {
+            const e = document.activeElement, hd = document.querySelector('#header');
+            if (!e || e === document.body || hd.contains(e) || getComputedStyle(e).position === 'fixed') return null;
+            const r = e.getBoundingClientRect();
+            return { text: (e.getAttribute('aria-label') || e.textContent || e.name || '').trim().replace(/\s+/g, ' ').slice(0, 24), shown: !hd.classList.contains('is-hidden'), top: Math.round(r.top), hb: hd.offsetHeight };
+          });
+          if (!f) continue;
+          n++; tops.push(f.top);
+          if (f.shown && f.top < f.hb) under.push(`"${f.text}" top ${f.top}px, header ${f.hb}px`);
+        }
+        check(n >= 10 && !under.length, `${label}: ${n} items reached with Shift+Tab, none under the header (tops ${Math.min(...tops)} to ${Math.max(...tops)}px)${under.length ? ' - under: ' + under.join('; ') : ''}`);
+      }
+      check(!errs.length, `${label}: no errors${errs.length ? ': ' + errs.join(' | ') : ''}`);
+      await ctx.close();
+    }
+    // a laptop too short for the divisions' heading to start below the header: over the pinned cards the
+    // header stays hidden, also on scroll up (as on phones), and comes back above the section
+    const label = `${lang} 1280x610`;
+    const ctx = await chrome.newContext({ viewport: { width: 1280, height: 610 } });
+    const page = await ctx.newPage(); const errs = errorsOf(page);
+    await page.goto(root + path, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+    const wheelTo = async (target) => {
+      let at = await page.evaluate(() => scrollY);
+      while (Math.abs(target - at) > 100) { await page.mouse.wheel(0, Math.max(-200, Math.min(200, target - at))); await page.waitForTimeout(30); at = await page.evaluate(() => scrollY); }
+    };
+    await page.mouse.move(640, 300);
+    const sec = await page.evaluate(() => { const d = document.querySelector('#divisions'); return { top: d.getBoundingClientRect().top + scrollY, h: d.offsetHeight }; });
+    await wheelTo(sec.top + sec.h * 0.4); await page.waitForTimeout(600);
+    for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, -60); await page.waitForTimeout(40); }
+    await page.waitForTimeout(900);
+    const over = await hdr(page);
+    const headTop = await page.evaluate(() => Math.round(document.querySelector('.divisions__head').getBoundingClientRect().top));
+    await wheelTo(sec.top - 400); await page.waitForTimeout(900);
+    const above = await hdr(page);
+    check(over.hidden && !above.hidden, `${label}: over the pinned divisions the header stays hidden on scroll up (their heading starts at ${headTop}px, under the 96px header), back above the section`);
+    check(!errs.length, `${label}: no errors${errs.length ? ': ' + errs.join(' | ') : ''}`);
+    await ctx.close();
   }
 }
 

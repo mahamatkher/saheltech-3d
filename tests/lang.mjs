@@ -2,6 +2,8 @@
 // language), and that a visitor's choice is remembered.
 // Run: node tests/lang.mjs [http://localhost:5173/]
 import { chromium } from 'playwright-core';
+import { mkdirSync } from 'node:fs';
+mkdirSync('shots', { recursive: true });   // screenshots go there (not kept in git)
 const root = process.argv[2] || 'http://localhost:5173/';
 const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const browser = await chromium.launch({ executablePath: chrome, headless: true });
@@ -80,18 +82,18 @@ for (const [locale, want] of [['fr-TD', '/'], ['ar-TD', '/ar/']]) {
   await b2.close();
 }
 
-// desktop, with a mouse: the cursor ring names the language the globe opens; and the keyboard
+// desktop, with a mouse: the globe's tooltip names the language it opens; and the keyboard
 for (const path of ['', 'ar/']) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: path ? 'ar' : 'fr' });
   await page.goto(root + path, { waitUntil: 'load' });
   await page.waitForTimeout(1300);
   await page.hover('header .lang__btn');
   await page.waitForTimeout(700);
-  const ring = await page.evaluate(() => {
-    const l = document.querySelector('#cursor-label');
-    return `"${l.textContent}" lang=${l.lang || '-'}, tooltip ${document.querySelector('header .lang__btn').hasAttribute('title') ? 'kept' : 'off'}`;
+  const tip = await page.evaluate(() => {
+    const g = document.querySelector('header .lang__btn');
+    return `"${g.getAttribute('title') || ''}" lang=${g.lang || '-'}, page pointer: ${document.querySelector('#cursor') ? 'drawn ring' : "the computer's own"}`;
   });
-  console.log(`     ${path || 'fr'} desktop hover: cursor ring ${ring}`);
+  show(`${path || 'fr'} desktop hover: tooltip`, tip, path ? '"Français" lang=fr, page pointer: the computer\'s own' : '"العربية" lang=ar, page pointer: the computer\'s own');
   const box = await page.$eval('header .lang__btn', (a) => { const r = a.getBoundingClientRect(); return { x: r.x, y: r.y }; });
   await page.screenshot({ path: `shots/lang-globe-${path ? 'ar' : 'fr'}-desktop.png`, clip: { x: Math.max(0, box.x - 60), y: 0, width: 220, height: 150 } });
   // keyboard: Tab to the globe and press Enter

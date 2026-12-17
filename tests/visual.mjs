@@ -12,7 +12,7 @@ for (const [name, w, h, mobile] of [['desktop', 1440, 900, false], ['phone', 390
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce', deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   await page.goto(url, { waitUntil: 'load' });
-  await page.addStyleTag({ content: '#dunes, .cursor { visibility: hidden !important; }' });
+  await page.addStyleTag({ content: '#dunes { visibility: hidden !important; }' });
   // scroll through once so lazy images load, then back to the top
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < total; y += h / 2) { await page.evaluate((v) => window.scrollTo(0, v), y); await page.waitForTimeout(60); }

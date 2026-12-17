@@ -3,6 +3,8 @@
 // On phones the heading scrolls away before the cards stop: the pin then sticks that far above the top.
 // Exit code 1 if a card is not pinned, its text is cut, or a photo is squeezed.
 import { chromium } from 'playwright-core';
+import { mkdirSync } from 'node:fs';
+mkdirSync('shots', { recursive: true });   // screenshots go there (not kept in git)
 const url = process.argv[2] || 'http://localhost:5173/';
 const tag = new URL(url).pathname.replace(/\W+/g, '') || 'fr';   // screenshots per language: shots/div-fr-..., shots/div-ar-...
 const sizes = [['320x568', 320, 568], ['375x667', 375, 667], ['390x844', 390, 844], ['430x932', 430, 932], ['768x1024', 768, 1024], ['1440x900', 1440, 900]];
