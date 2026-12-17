@@ -589,11 +589,30 @@ function validate(d) {
   ['name', 'email', 'phone', 'topic', 'message'].forEach((k) => setErr(k, errs[k]));
   return errs;
 }
-function mailtoFallback(d) {
-  const body = `${d.message}\n\n${d.name}\n${d.email}${d.phone ? `\n${d.phone}` : ''}`;
+// Delivery failed, or is taking too long: two buttons, WhatsApp (the business number, data-whatsapp) and the
+// visitor's email app (data-fallback), each with the message already written, so it is not lost.
+function offerBackup(d, text, failed) {
   const topic = form.querySelector(`input[name="topic"][value="${d.topic}"]`).nextElementSibling.textContent;   // in the page's language
-  location.href = `mailto:${form.dataset.fallback}?subject=${encodeURIComponent(`${topic} · SahelTech`)}&body=${encodeURIComponent(body)}`;
+  const subject = `${topic} · SahelTech`;
+  const body = `${d.message}\n\n${d.name}\n${d.email}${d.phone ? `\n${d.phone}` : ''}`;
+  const button = (kind, href, label) => {
+    const a = document.createElement('a');
+    a.className = `btn ${kind}`; a.href = href;
+    if (href.startsWith('https:')) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.append(Object.assign(document.createElement('span'), { textContent: label }));
+    return a;
+  };
+  const row = document.createElement('span');
+  row.className = 'form__backup';
+  row.append(
+    button('btn--solid', `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(`${subject}\n\n${body}`)}`, T.byWhatsApp),
+    button('btn--ghost', `mailto:${form.dataset.fallback}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, T.byEmail),
+  );
+  statusEl.className = failed ? 'form__status err' : 'form__status';
+  statusEl.textContent = text;
+  statusEl.append(row);
 }
+let sendRun = 0;   // counts messages sent: only the latest one's answer changes the status line
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(form);
@@ -628,20 +647,20 @@ form.addEventListener('submit', async (e) => {
 
   // keepalive lets delivery finish even if the visitor closes the page.
   // A form-encoded body is a "simple" request, so no CORS preflight is needed.
+  // No answer after 12 s (the service is down or very slow): the visitor gets the WhatsApp and email buttons,
+  // while delivery carries on; if it then succeeds, the status line says "sent" again.
+  const run = ++sendRun;
+  const slow = setTimeout(() => { if (run === sendRun) offerBackup(d, T.slow, false); }, 12000);
   fetch(`https://formsubmit.co/ajax/${form.dataset.fallback}`, {
     method: 'POST', body, keepalive: true, headers: { Accept: 'application/json' },
   })
     .then((res) => res.json().then((j) => res.ok && String(j.success) === 'true'))
     .catch(() => false)
     .then((ok) => {
-      if (ok) return;
-      // Delivery definitely failed: offer the visitor's email app so the message is not lost.
-      statusEl.className = 'form__status err';
-      statusEl.textContent = T.failed;
-      const a = document.createElement('a');
-      a.href = '#'; a.className = 'link'; a.textContent = T.fallback;
-      a.addEventListener('click', (ev) => { ev.preventDefault(); mailtoFallback(d); });
-      statusEl.append(a, '.');
+      clearTimeout(slow);
+      if (run !== sendRun) return;
+      if (ok) { statusEl.className = 'form__status ok'; statusEl.textContent = T.sent; return; }
+      offerBackup(d, T.failed, true);   // delivery definitely failed
     });
 });
 

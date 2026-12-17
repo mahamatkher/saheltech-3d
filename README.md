@@ -105,20 +105,30 @@ setup of the graphics chip in a brand-new browser.
 Live on GitHub Pages from the `gh-pages` branch, which holds a copy of `site/`. To update it, run `git subtree push --prefix site origin gh-pages`. You can also upload `site/` to any static host: it loads no CDN or external fonts.
 
 ## Contact form
-The form sends messages straight to saheltechtchad@gmail.com through FormSubmit (formsubmit.co), which works on static hosting. If FormSubmit is unreachable, the form opens the visitor's email app with the message filled in.
+The form sends messages straight to saheltechtchad@gmail.com through FormSubmit (formsubmit.co), which works on static hosting.
 
-The visitor sees the confirmation at once; delivery finishes in the background. The address
+The visitor sees the confirmation at once; delivery finishes in the background. If FormSubmit
+refuses the message, or has not answered after 12 seconds, the visitor gets two buttons with the
+message already written: WhatsApp (+235 65 22 70 59, the form's `data-whatsapp`) and their own
+email app. If a slow answer then comes back fine, the form says "sent" again.
+
+On 2026-12-17 FormSubmit was down (our test message got "Server Error", and its own site answered
+with Cloudflare error 522), so the plan is to move to Web3Forms once its access key is requested
+with saheltechtchad@gmail.com at web3forms.com. Note that Web3Forms may refuse free addresses such
+as `*.github.io` on its free plan; Formspree is the alternative if it does.
+
+The address
 changed to saheltechtchad@gmail.com on 2026-12-13. FormSubmit delivers to a new address only after
 it has been confirmed once: a test message sent that day made FormSubmit email an "Activate Form"
-link to that inbox. Until someone clicks it, visitors who send a message are offered their own
-email app instead, with the message filled in. To check again, `node tests/send-live.mjs` sends ONE
+link to that inbox. Until someone clicks it, visitors who send a message get the WhatsApp and email
+buttons instead. To check again, `node tests/send-live.mjs` sends ONE
 real message from the live French page (add `https://mahamatkher.github.io/saheltech-3d/ar/` for
 the Arabic page).
 
 ## Checks
     npm i                         # playwright-core, lighthouse and esbuild (uses installed Chrome)
     node tests/check.mjs          # screenshots in shots/ (made when needed, not kept), console errors, overflow, 3D, section titles
-    node tests/form.mjs           # form validation and fallback (no real email is sent)
+    node tests/form.mjs           # form validation, then WhatsApp + email buttons when sending fails or is slow (no real email is sent)
     node tests/responsive.mjs     # page width and tap sizes from 320 px phones to 2560 px screens
     node tests/divisions.mjs      # sideways cards: pinning, which card is on screen, photo heights
     node tests/cards-fit.mjs      # division cards on 29 screen sizes, both languages: text fits, nothing cut

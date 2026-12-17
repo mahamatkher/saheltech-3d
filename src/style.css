@@ -297,6 +297,8 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .form__status { margin: 0; color: var(--ink-2); font-size: 15px; }
 .form__status.ok { color: #12804a; }
 .form__status.err { color: #c8361f; }
+/* WhatsApp and email buttons when sending fails or is slow (main.js offerBackup) */
+.form__backup { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .form__note { color: var(--ink-3); margin: 0; }
 .btn[disabled] { opacity: .6; pointer-events: none; }
 
@@ -410,6 +412,7 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
   .contact__dl dd { font-size: 18px; }
   .field input, .field textarea, .field label { font-size: 17px; }
   .form__foot .btn { width: 100%; justify-content: center; }
+  .form__foot .form__status { flex: 1 1 100%; }   /* its own full row, so the WhatsApp and email buttons are full width too */
   .footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .footer__word { font-size: 25vw; }
   .actionbar { position: fixed; z-index: 100; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 8px; padding: 6px; border-radius: 999px; background: #ffffffe6; border: 1px solid #0b0c0f1a; box-shadow: 0 10px 30px #0b0c0f1f; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transform: translateY(150%); transition: transform .6s var(--ease); }

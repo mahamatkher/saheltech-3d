@@ -145,7 +145,9 @@
     "errTopic": "Choisissez un sujet.",
     "errMessage": "Dites-nous-en un peu plus (10 caractères minimum).",
     "sent": "Merci. Votre message a bien été envoyé. Nous vous répondrons par e-mail dans les meilleurs délais.",
-    "failed": "Désolé, votre message n’a pas pu être envoyé. ",
-    "fallback": "Envoyez-le plutôt depuis votre messagerie"
+    "failed": "Désolé, votre message n’a pas pu être envoyé. Vous pouvez l’envoyer :",
+    "slow": "L’envoi prend plus de temps que prévu. Pour être sûr que nous le recevions, vous pouvez aussi l’envoyer :",
+    "byWhatsApp": "Par WhatsApp",
+    "byEmail": "Par e-mail"
   }
 }
