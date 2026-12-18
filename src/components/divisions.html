@@ -1,0 +1,52 @@
+    <!-- Divisions (divisions page): the title, then the cards, pinned and scrolled sideways -->
+    <!-- The title has its own block above the pinned cards, so the page does not open on the pinned section
+         (the header would cover its top, and main.js hides the header over the pinned cards). -->
+    <section class="page-intro section intro">
+      <div class="wrap">
+        <nav class="eyebrow mono crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="star" aria-hidden="true">✦</span><span aria-current="page">Divisions</span></nav>
+        <h1 class="h2"><span class="line"><span>Three divisions,</span></span> <span class="line"><span>one <em>contact.</em></span></span></h1>
+      </div>
+    </section>
+
+    <section class="divisions" id="divisions">
+      <div class="divisions__pin">
+        <div class="divisions__head wrap">
+          <p class="eyebrow mono"><span class="star">✦</span> Technology · Digital · Travel</p>
+          <p class="divisions__note">Every service belongs to one of our three divisions. When a project needs more than one team, you keep a single contact person for communication and follow-up.</p>
+        </div>
+        <div class="divisions__track" id="div-track">
+          <article class="dcard" data-tilt>
+            <div class="dcard__media"><picture><source type="image/avif" srcset="assets/img/div-code-560.avif 560w, assets/img/div-code-720.avif 720w, assets/img/div-code-960.avif 960w" sizes="(max-width: 680px) 55vw, (max-height: 520px) and (max-width: 1000px) 26vw, (max-width: 1000px) 92vw, (max-width: 1360px) 44vw, 600px"><img src="assets/img/div-code-560.webp" srcset="assets/img/div-code-560.webp 560w, assets/img/div-code-720.webp 720w, assets/img/div-code-960.webp 960w" sizes="(max-width: 680px) 55vw, (max-height: 520px) and (max-width: 1000px) 26vw, (max-width: 1000px) 92vw, (max-width: 1360px) 44vw, 600px" width="560" height="373" alt="" loading="lazy" decoding="async"></picture></div>
+            <div class="dcard__body">
+              <span class="mono dcard__idx">I / III</span>
+              <h2>SahelTech <em>Technology</em></h2>
+              <p>Our technical team builds software and mobile apps, sets up IT infrastructure and provides security solutions.</p>
+              <ul class="mono"><li>Web &amp; mobile</li><li>Custom software</li><li>Security &amp; CCTV</li><li>IT support</li></ul>
+            </div>
+          </article>
+          <article class="dcard" data-tilt>
+            <div class="dcard__media"><picture><source type="image/avif" srcset="assets/img/div-payment-560.avif 560w, assets/img/div-payment-720.avif 720w, assets/img/div-payment-960.avif 960w" sizes="(max-width: 680px) 55vw, (max-height: 520px) and (max-width: 1000px) 26vw, (max-width: 1000px) 92vw, (max-width: 1360px) 44vw, 600px"><img src="assets/img/div-payment-560.webp" srcset="assets/img/div-payment-560.webp 560w, assets/img/div-payment-720.webp 720w, assets/img/div-payment-960.webp 960w" sizes="(max-width: 680px) 55vw, (max-height: 520px) and (max-width: 1000px) 26vw, (max-width: 1000px) 92vw, (max-width: 1360px) 44vw, 600px" width="560" height="373" alt="" loading="lazy" decoding="async"></picture></div>
+            <div class="dcard__body">
+              <span class="mono dcard__idx">II / III</span>
+              <h2>SahelTech <em>Digital</em></h2>
+              <p>We provide payment solutions and financial technology that make transactions easier and connect local customers to the payment services available.</p>
+              <ul class="mono"><li>Digital payments</li><li>Mobile money</li><li>Moving paper processes online</li></ul>
+            </div>
+          </article>
+          <article class="dcard" data-tilt>
+            <div class="dcard__media"><picture><source type="image/avif" srcset="assets/img/div-travel-560.avif 560w, assets/img/div-travel-720.avif 720w, assets/img/div-travel-960.avif 960w" sizes="(max-width: 680px) 55vw, (max-height: 520px) and (max-width: 1000px) 26vw, (max-width: 1000px) 92vw, (max-width: 1360px) 44vw, 600px"><img src="assets/img/div-travel-560.webp" srcset="assets/img/div-travel-560.webp 560w, assets/img/div-travel-720.webp 720w, assets/img/div-travel-960.webp 960w" sizes="(max-width: 680px) 55vw, (max-height: 520px) and (max-width: 1000px) 26vw, (max-width: 1000px) 92vw, (max-width: 1360px) 44vw, 600px" width="560" height="373" alt="" loading="lazy" decoding="async"></picture></div>
+            <div class="dcard__body">
+              <span class="mono dcard__idx">III / III</span>
+              <h2>SahelTech <em>Travel</em></h2>
+              <p>We help you with visa procedures and book your flights and hotels for business and personal trips.</p>
+              <ul class="mono"><li>Visa assistance</li><li>Flights</li><li>Hotels</li><li>Business travel</li></ul>
+            </div>
+          </article>
+          <div class="dcard dcard--end">
+            <p class="h2"><span>One contact,</span> <em>three teams.</em></p>
+            <a class="btn btn--ghost magnetic" href="/contact/"><span>Talk to us</span></a>
+          </div>
+        </div>
+        <div class="divisions__progress"><span id="div-progress"></span></div>
+      </div>
+    </section>

@@ -1,0 +1,43 @@
+    <!-- Contact (contact page) -->
+    <!-- Without JavaScript the form posts straight to FormSubmit (its own spam check then applies). With JavaScript,
+         main.js checks the fields, says "sent" at once and delivers in the background (see the README). -->
+    <section class="contact section" id="contact">
+      <div class="wrap contact__grid">
+        <div class="contact__intro intro">
+          <nav class="eyebrow mono crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="star" aria-hidden="true">✦</span><span aria-current="page">Contact</span></nav>
+          <h1 class="h2 contact__title"><span class="line"><span>Tell us what</span></span> <span class="line"><span>you <em>need.</em></span></span></h1>
+          <p>Have a project or need one of our services? Describe what you need and our team will reply to point you to the right solution. The best-placed person will get back to you as soon as possible.</p>
+          <dl class="contact__dl">
+            <div><dt class="mono label">Phone</dt><dd><a class="link" href="tel:+23565227059" dir="ltr">+235 65 22 70 59</a></dd></div>
+            <div><dt class="mono label">Email</dt><dd><a class="link" href="mailto:saheltechtchad@gmail.com" dir="ltr">saheltechtchad@gmail.com</a></dd></div>
+            <div><dt class="mono label">Office</dt><dd>N'Djamena, Chad</dd></div>
+          </dl>
+        </div>
+        <form class="form" id="contact-form" action="https://formsubmit.co/saheltechtchad@gmail.com" method="post" data-fallback="saheltechtchad@gmail.com" data-whatsapp="23565227059">
+          <input type="hidden" name="_subject" value="Website message">
+          <input type="hidden" name="_template" value="table">
+          <div class="field"><input id="f-name" name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder=" "><label for="f-name">Your name *</label><span class="field__err" aria-live="polite"></span></div>
+          <div class="field"><input id="f-email" name="email" type="email" required maxlength="160" autocomplete="email" placeholder=" "><label for="f-email">Email *</label><span class="field__err" aria-live="polite"></span></div>
+          <div class="field"><input id="f-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder=" "><label for="f-phone">Phone</label><span class="field__err" aria-live="polite"></span></div>
+          <fieldset class="topics">
+            <legend class="mono label">What is it about? *</legend>
+            <label><input type="radio" name="topic" value="web" required><span>Websites &amp; apps</span></label>
+            <label><input type="radio" name="topic" value="software"><span>Business software</span></label>
+            <label><input type="radio" name="topic" value="support"><span>IT support</span></label>
+            <label><input type="radio" name="topic" value="security"><span>CCTV &amp; security</span></label>
+            <label><input type="radio" name="topic" value="payments"><span>Payments</span></label>
+            <label><input type="radio" name="topic" value="travel"><span>Travel &amp; visas</span></label>
+            <label><input type="radio" name="topic" value="partnership"><span>Partnership</span></label>
+            <label><input type="radio" name="topic" value="general"><span>Something else</span></label>
+            <span class="field__err" data-for="topic" aria-live="polite"></span>
+          </fieldset>
+          <div class="field"><textarea id="f-msg" name="message" required minlength="10" maxlength="5000" rows="4" placeholder=" "></textarea><label for="f-msg">Your message *</label><span class="field__err" aria-live="polite"></span></div>
+          <div class="hp" aria-hidden="true"><label>Leave this empty <input name="_honey" tabindex="-1" autocomplete="off"></label></div>
+          <div class="form__foot">
+            <button class="btn btn--solid magnetic" type="submit"><span>Send message</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <p class="form__status" id="form-status" role="status"></p>
+          </div>
+          <p class="form__note mono">We only use your details to answer your message.</p>
+        </form>
+      </div>
+    </section>

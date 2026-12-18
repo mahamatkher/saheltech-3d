@@ -13,7 +13,8 @@ import * as chromeLauncher from 'chrome-launcher';
 const args = process.argv.slice(2);
 const desktop = args.includes('--desktop'), saveTrace = args.includes('--trace'), warm = args.includes('--warm');
 const urls = args.filter((a) => !a.startsWith('--'));
-if (!urls.length) urls.push('http://localhost:5173/', 'http://localhost:5173/ar/');
+// by default the ten pages: the five pages in French, then in Arabic
+if (!urls.length) for (const lang of ['', 'ar/']) for (const page of ['', 'services/', 'departements/', 'methode/', 'contact/']) urls.push(`http://localhost:5173/${lang}${page}`);
 
 mkdirSync('shots', { recursive: true });
 // a fresh browser for each page, as on PageSpeed Insights: nothing is warmed up by an earlier page

@@ -11,7 +11,7 @@ const sizes = [['320x568', 320, 568], ['375x667', 375, 667], ['390x844', 390, 84
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 for (const [n, w, h] of sizes) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, isMobile: w < 800, hasTouch: w < 800 });
-  await page.goto(url, { waitUntil: 'load' });
+  await page.goto(new URL('departements/', url).href, { waitUntil: 'load' });   // the divisions page
   await page.waitForTimeout(1200);
   const top = await page.evaluate(() => document.querySelector('#divisions').getBoundingClientRect().top + scrollY);
   // how much scrolling the pinned cards take (the row's scrollWidth would also count tilted cards sticking out),

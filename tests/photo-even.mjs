@@ -7,7 +7,7 @@ const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrom
 let bad = 0;
 for (const lang of ['', 'ar/']) for (const [w, h] of sizes) {
   const p = await b.newPage({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 1100 });
-  await p.goto(base + lang + '?nosw', { waitUntil: 'load' });
+  await p.goto(base + lang + 'departements/?nosw', { waitUntil: 'load' });   // the divisions page
   await p.waitForTimeout(600);
   const r = await p.$$eval('article.dcard .dcard__media', (ms) => ms.map((m) => [Math.round(m.offsetHeight), Math.round(m.offsetWidth)]));
   const hs = r.map((x) => x[0]), ws = r.map((x) => x[1]);

@@ -19,9 +19,10 @@ const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrom
 let bad = 0;
 for (const lang of ['', 'ar/']) {
   for (const [name, width, height, touch] of sizes) {
-    const ctx = await b.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: !!touch, hasTouch: !!touch });
+    // bypassCSP: the test adds its own style (below), which the pages' Content Security Policy would block
+    const ctx = await b.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: !!touch, hasTouch: !!touch, bypassCSP: true });
     const page = await ctx.newPage();
-    await page.goto(base + lang, { waitUntil: 'load' });
+    await page.goto(base + lang + 'departements/', { waitUntil: 'load' });   // the divisions page
     await page.evaluate(() => document.fonts.ready);
     // to where the section is held (phones: once its heading has scrolled away, the pin sticks above the top by that
     // much). The page measures that in its first frames: wait for it, and scroll a second time in case it changed.

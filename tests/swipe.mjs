@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core';
 const url = process.argv[2] || 'http://localhost:5173/';
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
-await page.goto(url, { waitUntil: 'load' });
+await page.goto(new URL('departements/', url).href, { waitUntil: 'load' });   // the divisions page
 await page.evaluate(() => document.querySelector('#divisions').scrollIntoView());
 await page.waitForTimeout(800);
 const out = [];

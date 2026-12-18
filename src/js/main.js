@@ -1,6 +1,8 @@
 /*! © 2026 SahelTech. All rights reserved. Do not copy or reuse without written permission. */
 // SahelTech site behaviour: menu, scroll animations, divisions, services, form.
-// No libraries: everything uses built-in browser features to keep the page light.
+// One script for every page: each part runs only on the pages that have it (the 3D dunes on the home page,
+// the service cards on the services page, and so on).
+// No libraries: everything uses built-in browser features to keep the pages light.
 // Edit this file in src/js/; node build.mjs writes the compressed copy the site loads.
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -100,7 +102,7 @@ function startDunes() {
   wireDunes({ move: post('move'), down: post('down'), up: post('up'), leave: post('leave'), resize: post('resize'), visible: post('visible'), setScroll: post('setScroll') });
 }
 const INTRO_MS = 1000;   // the opening animation (intro keyframes in style.css) has mostly played by then
-if (!lite) {
+if (canvas && !lite) {
   const loaded = new Promise((done) => (document.readyState === 'complete' ? done() : window.addEventListener('load', done, { once: true })));
   const painted = new Promise((done) => {
     setTimeout(done, 4000);   // in case the browser does not report paints
@@ -211,6 +213,7 @@ if (!reduce && 'IntersectionObserver' in window) {
     // stagger siblings that share a parent
     const byParent = new Map();
     $$(sel).forEach((el) => {
+      if (el.closest('.intro')) return;   // the title at the top of a page plays the opening animation instead (style.css)
       const key = el.closest('.h2, .statement__grid, #svc, .steps') || el;
       const i = byParent.get(key) || 0; byParent.set(key, i + 1);
       el.classList.add('rv'); if (extra) el.classList.add(extra);
@@ -320,6 +323,9 @@ function layoutDivisions() {
       divSection.style.setProperty('--lift', lift + 'px');
       divSection.style.height = `${pinHeight + length}px`;
       divSection.classList.add('is-pinned');
+      // the layout itself follows <html class="pin">, which the page's first script already set when the
+      // window allowed it (so nothing moves now); this keeps it right after a resize
+      document.documentElement.classList.replace('no-pin', 'pin');
       requestTick();
     });
   } else {
@@ -327,6 +333,7 @@ function layoutDivisions() {
       divSection.style.height = '';
       divSection.style.removeProperty('--lift'); divLift = 0;
       divSection.classList.remove('is-pinned');
+      document.documentElement.classList.replace('pin', 'no-pin');
       divTrack.style.transform = '';
       dcards.forEach((c) => c.style.removeProperty('--ry'));
       rowBar();   // the bar shows where the row is from the start, not only after a swipe
@@ -418,14 +425,14 @@ function update() {
   // read all sizes first, then change styles: reading after a change would force an extra layout
   const y = window.scrollY, vh = window.innerHeight;
   const splitBoxes = splits.map(({ el }) => el.getBoundingClientRect());
-  const pinned = divSection.classList.contains('is-pinned');
+  const pinned = !!divSection && divSection.classList.contains('is-pinned');
   const divBox = pinned ? divSection.getBoundingClientRect() : null;
   const divTop = divBox ? divBox.top : 0;
   // services: the card on top of the stack is the last one whose top has passed 60% of the window.
   // With the photos moving: svcP is how far each card has come, from where cards appear (88% down the
   // window: the reveal's rootMargin) to where it sticks (0 to 1), and the card on top is the last one past half way
   let svcTop = -1, svcP = null;
-  const svcBox = svcStack.getBoundingClientRect(), svcOn = svcBox.bottom > 0 && svcBox.top < vh;
+  const svcBox = svcStack && svcStack.getBoundingClientRect(), svcOn = !!svcBox && svcBox.bottom > 0 && svcBox.top < vh;
   // the cards' boxes, for coverServices()
   const svcBoxes = svcOn && svcH.length ? scards.map((c) => c.getBoundingClientRect()) : null;
   if (svcWide.matches && svcImgs.length) {
@@ -450,7 +457,7 @@ function update() {
   header.classList.toggle('is-solid', y > 40);
   lastY = y;
   // hero drifts and fades away, 3D camera follows
-  if (y < vh * 1.2) {
+  if (heroContent && y < vh * 1.2) {
     const p = clamp(y / vh);
     if (!reduce) {
       heroContent.style.transform = `translateY(${-p * 18}%)`;
@@ -494,14 +501,17 @@ function update() {
     divTrack.style.transform = `translate3d(${x}px, 0, 0)`;
     divBar.style.transform = `scaleX(${divShown})`;
     const W = window.innerWidth;
-    // the cards fade in as they slide in, while the section is on screen; away from it they stay unfaded
-    // (nothing shows, and accessibility checks read the cards' text at full contrast)
+    // the cards coming in from off screen fade in as they slide in, while the section is on screen; away
+    // from it they stay unfaded (nothing shows, and accessibility checks read the cards' text at full
+    // contrast). Cards already on screen before the row moves are never faded: on the divisions page the
+    // row shows from the start, and a half-faded card at the edge was text too faint to read.
     const onScreen = divBox.top < vh && divBox.bottom > 0;
     dcards.forEach((c, i) => {
       const left = cardBox[i].left + x, right = left + cardBox[i].width;
       const k = rtl ? clamp((right + W * 0.05) / (W * 0.6)) : clamp((W * 1.05 - left) / (W * 0.6));
+      const shownAtRest = rtl ? cardBox[i].left + cardBox[i].width > 0 : cardBox[i].left < W;
       c.style.setProperty('--ry', `${(rtl ? 14 : -14) * (1 - k)}deg`);
-      c.style.opacity = onScreen ? String(0.35 + 0.65 * k) : '';
+      c.style.opacity = onScreen && !shownAtRest ? String(0.35 + 0.65 * k) : '';
     });
     dimgs.forEach((img, i) => {
       const box = cardBox[imgCard[i]], left = box.left + x;
@@ -515,17 +525,22 @@ function requestTick() { if (!ticking) { ticking = true; requestAnimationFrame(u
 window.addEventListener('scroll', requestTick, { passive: true });
 // measure again whenever a size changes: at the start, when fonts or photos arrive, on resize
 if (window.ResizeObserver) {
-  const sizes = new ResizeObserver(layoutDivisions);
-  [divPin, divTrack, ...dcards].forEach((el) => sizes.observe(el));
-  const svcSizes = new ResizeObserver(layoutServices);
-  [svcStack, ...scards].forEach((el) => svcSizes.observe(el));
+  if (divSection) {
+    const sizes = new ResizeObserver(layoutDivisions);
+    [divPin, divTrack, ...dcards].forEach((el) => sizes.observe(el));
+  }
+  if (svcStack) {
+    const svcSizes = new ResizeObserver(layoutServices);
+    [svcStack, ...scards].forEach((el) => svcSizes.observe(el));
+  }
 } else {
-  window.addEventListener('resize', layoutDivisions);
-  window.addEventListener('load', () => { layoutDivisions(); layoutServices(); });
-  layoutDivisions(); layoutServices();
+  const layout = () => { if (divSection) layoutDivisions(); if (svcStack) layoutServices(); };
+  if (divSection) window.addEventListener('resize', layoutDivisions);
+  window.addEventListener('load', layout);
+  layout();
 }
 // the window can change height without any card changing size (a phone's address bar hiding)
-window.addEventListener('resize', layoutServices);
+if (svcStack) window.addEventListener('resize', layoutServices);
 
 // not pinned ("reduce motion" on, or a window under 340px tall): the cards are swiped; the bar shows how far
 function rowBar() {
@@ -533,7 +548,7 @@ function rowBar() {
   const max = divTrack.scrollWidth - divTrack.clientWidth;
   divBar.style.transform = `scaleX(${max > 0 ? 0.25 + 0.75 * Math.abs(divTrack.scrollLeft) / max : 1})`;
 }
-divTrack.addEventListener('scroll', rowBar, { passive: true });
+if (divTrack) divTrack.addEventListener('scroll', rowBar, { passive: true });
 
 // card tilt follows the pointer (combined with the scroll rotation through CSS variables)
 if (fine && !reduce) $$('[data-tilt]').forEach((card) => {
@@ -556,17 +571,20 @@ if (svcMoving && 'IntersectionObserver' in window) {
 
 // ---------- Phone action bar ----------
 if (actionbar && 'IntersectionObserver' in window) {
-  let pastHero = false, atContact = false, atDivisions = false;
+  // it shows once the top of the page has gone by: the hero on the home page, the title block on the others
+  const pageTop = $('.hero') || $('.intro'), contact = $('#contact');
+  let pastTop = !pageTop, atContact = false, atDivisions = false;
   // hidden over the contact form, and over the pinned division cards (it would cover them)
-  const sync = () => actionbar.classList.toggle('is-on', pastHero && !atContact && !(atDivisions && divSection.classList.contains('is-pinned')));
-  new IntersectionObserver(([e]) => { atDivisions = e.isIntersecting; sync(); }, { threshold: 0.5 }).observe(divPin);
-  new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; sync(); }, { threshold: 0.25 }).observe($('.hero'));
-  new IntersectionObserver((es) => { atContact = es.some((e) => e.isIntersecting); sync(); }, { threshold: 0.05 }).observe($('#contact'));
+  const sync = () => actionbar.classList.toggle('is-on', pastTop && !atContact && !(atDivisions && divSection.classList.contains('is-pinned')));
+  if (divPin) new IntersectionObserver(([e]) => { atDivisions = e.isIntersecting; sync(); }, { threshold: 0.5 }).observe(divPin);
+  if (pageTop) new IntersectionObserver(([e]) => { pastTop = !e.isIntersecting; sync(); }, { threshold: 0.25 }).observe(pageTop);
+  if (contact) new IntersectionObserver((es) => { atContact = es.some((e) => e.isIntersecting); sync(); }, { threshold: 0.05 }).observe(contact);
 }
 
 $('#year').textContent = new Date().getFullYear();
 
 // ---------- Contact form ----------
+// (contact page). Without this script the form posts to FormSubmit itself, with the browser's own checks.
 const form = $('#contact-form');
 const statusEl = $('#form-status');
 const TOPIC_LABELS = { web: 'Websites and apps', software: 'Business software', support: 'IT support', security: 'CCTV and security', payments: 'Digital payments', travel: 'Travel and visas', partnership: 'Partnership', general: 'General question' };
@@ -613,10 +631,11 @@ function offerBackup(d, text, failed) {
   statusEl.append(row);
 }
 let sendRun = 0;   // counts messages sent: only the latest one's answer changes the status line
-form.addEventListener('submit', async (e) => {
+if (form) form.noValidate = true;   // this script checks the fields itself, with clearer messages
+if (form) form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(form);
-  const d = Object.fromEntries(['name', 'email', 'phone', 'topic', 'message', 'website'].map((k) => [k, String(fd.get(k) || '').trim()]));
+  const d = Object.fromEntries(['name', 'email', 'phone', 'topic', 'message', '_honey'].map((k) => [k, String(fd.get(k) || '').trim()]));
   d.email = d.email.toLowerCase();
   statusEl.className = 'form__status'; statusEl.textContent = '';
   const errs = validate(d);
@@ -633,7 +652,7 @@ form.addEventListener('submit', async (e) => {
     _template: 'table',
     _captcha: 'false',
     _replyto: d.email,
-    _honey: d.website,
+    _honey: d._honey,
     Name: d.name,
     Email: d.email,
     Phone: d.phone || 'Not given',
@@ -677,7 +696,10 @@ if ('serviceWorker' in navigator && window.isSecureContext && (!localPreview || 
       .then((reg) => {
         // save this page and what it has loaded so far: they are still in the browser's cache
         const urls = [location.href.split(/[?#]/)[0], ...performance.getEntriesByType('resource').map((r) => r.name)];
-        if (!lite) urls.push(sceneURL.href);
+        if (canvas && !lite) urls.push(sceneURL.href);   // the 3D, on the home page only
+        // the tab icon: the browser fetches it on its own, so it is not in the list above
+        const icon = document.querySelector('link[rel="icon"]');
+        if (icon) urls.push(icon.href);
         reg.active.postMessage({ type: 'save', urls: [...new Set(urls)].filter((u) => u.startsWith(root)) });
       })
       .catch(() => {});

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!--
+  © 2026 SahelTech. All rights reserved.
+  The design, code and text of this website belong to SahelTech and may not be copied
+  or reused without written permission. The photos, fonts and social media logos belong
+  to their owners and are used under their licenses (fonts: assets/fonts/OFL.txt).
+-->
+<!-- The shell every page shares. build.mjs puts each page's title, description and parts in place of the
+     double-brace markers, translates the English text, makes the links (written from the site root, e.g.
+     /contact/) relative, and adds the search-engine and security tags. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="author" content="SahelTech">
+  <meta name="copyright" content="© 2026 SahelTech. All rights reserved.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="icon" href="assets/brand/favicon.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{social}}">
+  <meta property="og:image" content="assets/brand/og-image.jpg">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+{{header}}
+  <main id="main">
+{{parts}}
+  </main>
+{{footer}}
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>

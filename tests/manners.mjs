@@ -11,6 +11,8 @@
 //  8. other browsers: Microsoft Edge, Firefox and Safari's engine (WebKit)
 //  9. the header: hidden while scrolling down, back with a white bar on scroll up, none over the menu,
 //     and nothing Shift+Tab reaches ends up under it
+// Each part opens the page that has what it tests (the divisions page for the pinned cards, the
+// services page for the photos, all five pages with JavaScript off...).
 // Run: node tests/manners.mjs [http://localhost:5173/] [only some parts, e.g. 1,8]
 // Screenshots go to shots/manners-*.png
 import { chromium, firefox, webkit } from 'playwright-core';
@@ -21,6 +23,9 @@ const part = (n, title) => { const on = !only || only.includes(n); if (on) conso
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const LANGS = [['fr', ''], ['ar', 'ar/']];
+// the five pages (each language): home, services, divisions, how we work, contact
+const PAGES = ['', 'services/', 'departements/', 'methode/', 'contact/'];
+const DIV = 'departements/', SVC = 'services/';
 mkdirSync('shots', { recursive: true });
 let failed = 0;
 const check = (ok, msg) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); return ok; };
@@ -61,7 +66,7 @@ if (part(1, 'finger swipes through the three divisions on phones (processor 4x s
   for (const [lang, path] of LANGS) for (const [w, h] of [[360, 740], [390, 844]]) {
     const ctx = await chrome.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     const page = await ctx.newPage(); const errs = errorsOf(page);
-    await page.goto(root + path, { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(800);
+    await page.goto(root + path + DIV, { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(800);
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await page.evaluate(() => scrollTo(0, document.querySelector('#divisions').getBoundingClientRect().top + scrollY - innerHeight * 0.6));
@@ -128,19 +133,19 @@ if (part(2, 'slow 3G (400 kbit/s, 400 ms) on a phone with a 4x slower processor,
 }
 
 // ---------- 3. data saver ----------
-if (part(3, 'data saver on (phones and browsers that ask for less data)')) {
-  for (const [lang, path] of LANGS) for (const [w, h, touch] of [[1440, 900, false], [390, 844, true]]) {
+if (part(3, 'data saver on (phones and browsers that ask for less data): home (3D) and services (photos)')) {
+  for (const [lang, path] of LANGS) for (const [w, h, touch] of [[1440, 900, false], [390, 844, true]]) for (const slug of ['', SVC]) {
     const ctx = await chrome.newContext({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch });
     await ctx.addInitScript(() => Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true, effectiveType: '4g', addEventListener() {}, removeEventListener() {} } }));
     const page = await ctx.newPage(); const errs = errorsOf(page);
     const got = []; page.on('requestfinished', async (r) => { try { const s = await r.sizes(); got.push({ u: r.url(), n: s.responseBodySize + s.responseHeadersSize }); } catch {} });
-    await page.goto(root + path, { waitUntil: 'load' }); await page.waitForTimeout(2500);
+    await page.goto(root + path + slug, { waitUntil: 'load' }); await page.waitForTimeout(2500);
     const H = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y <= H; y += h * 0.6) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(150); }
     await page.waitForTimeout(1500);
-    const st = await page.evaluate(() => ({ lite: document.documentElement.classList.contains('lite'), canvas: getComputedStyle(document.querySelector('.hero__canvas')).display }));
-    const label = `${lang} ${w}x${h}`;
-    check(st.lite && st.canvas === 'none', `${label}: light mode on, 3D dunes off`);
+    const st = await page.evaluate(() => { const c = document.querySelector('.hero__canvas'); return { lite: document.documentElement.classList.contains('lite'), canvas: c ? getComputedStyle(c).display : 'none' }; });
+    const label = `${lang} ${slug || 'home'} ${w}x${h}`;
+    check(st.lite && st.canvas === 'none', `${label}: light mode on${slug ? '' : ', 3D dunes off'}`);
     check(!got.some((g) => /scene\.js/.test(g.u)) && !got.some((g) => /svc-/.test(g.u)), `${label}: no 3D script and no service photos downloaded`);
     console.log(`     ${label}: whole page scrolled: ${kb(got.reduce((a, g) => a + g.n, 0))} in ${got.length} files`);
     check(!errs.length, `${label}: no errors${errs.length ? ': ' + errs.join(' | ') : ''}`);
@@ -153,7 +158,7 @@ if (part(4, '"reduce motion" on: no pinning; the division cards scroll sideways 
   for (const [lang, path] of LANGS) for (const [w, h, touch] of [[1440, 900, false], [390, 844, true], [320, 568, true]]) {
     const ctx = await chrome.newContext({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch, reducedMotion: 'reduce' });
     const page = await ctx.newPage(); const errs = errorsOf(page);
-    await page.goto(root + path, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+    await page.goto(root + path + DIV, { waitUntil: 'load' }); await page.waitForTimeout(1500);
     await page.evaluate(() => document.querySelector('#divisions').scrollIntoView());
     await page.waitForTimeout(600);
     const st = await page.evaluate(async () => {
@@ -179,28 +184,33 @@ if (part(4, '"reduce motion" on: no pinning; the division cards scroll sideways 
 }
 
 // ---------- 5. JavaScript off ----------
-if (part(5, 'JavaScript switched off: everything still readable')) {
+if (part(5, 'JavaScript switched off: everything still readable, on the five pages')) {
   for (const [lang, path] of LANGS) for (const [w, h] of [[1440, 900], [390, 844]]) {
     const ctx = await chrome.newContext({ viewport: { width: w, height: h }, javaScriptEnabled: false });
     const page = await ctx.newPage();
-    await page.goto(root + path, { waitUntil: 'load' }); await page.waitForTimeout(1800);
-    const hidden = await page.evaluate(() => {
-      const sel = '.hero__title, .hero__lead, .statement__text, .fact, .h2, .scard__name, .scard__text, .dcard h3, .dcard p, .dcard li, .step h3, .step p, .mission__text, .contact__dl, .form .field, .topics label, .footer__grid';
-      return [...document.querySelectorAll(sel)].filter((e) => { let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) o *= +getComputedStyle(n).opacity; return o < 0.9 || e.getBoundingClientRect().height < 4 || getComputedStyle(e).visibility !== 'visible'; }).map((e) => e.className || e.tagName);
-    });
-    const cardsReach = await page.evaluate(() => { const t = document.querySelector('#div-track'); return t.scrollWidth <= t.clientWidth + 2 || getComputedStyle(t).overflowX === 'auto'; });
-    check(!hidden.length, `${lang} ${w}x${h}: all text visible${hidden.length ? ' - hidden: ' + [...new Set(hidden)].join(', ') : ''}`);
+    const hidden = [];
+    let cardsReach = false;
+    for (const slug of PAGES) {
+      await page.goto(root + path + slug, { waitUntil: 'load' }); await page.waitForTimeout(1800);
+      hidden.push(...(await page.evaluate(() => {
+        const sel = '.hero__title, .hero__lead, .statement__text, .fact, .h2, .crumbs, .explore__list a, .scard__name, .scard__text, .dcard h2, .dcard p, .dcard li, .step h2, .step p, .mission__text, .contact__dl, .form .field, .topics label, .next__link, .footer__grid';
+        return [...document.querySelectorAll(sel)].filter((e) => { let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) o *= +getComputedStyle(n).opacity; return o < 0.9 || e.getBoundingClientRect().height < 4 || getComputedStyle(e).visibility !== 'visible'; }).map((e) => e.className || e.tagName);
+      })).map((x) => `${slug || 'home'}: ${x}`));
+      if (slug === DIV) cardsReach = await page.evaluate(() => { const t = document.querySelector('#div-track'); return t.scrollWidth <= t.clientWidth + 2 || getComputedStyle(t).overflowX === 'auto'; });
+    }
+    check(!hidden.length, `${lang} ${w}x${h}: all text visible on the ${PAGES.length} pages${hidden.length ? ' - hidden: ' + [...new Set(hidden)].join(', ') : ''}`);
     check(cardsReach, `${lang} ${w}x${h}: division cards reachable (row scrolls sideways)`);
     await ctx.close();
   }
 }
 
 // ---------- 6. keyboard only ----------
-if (part(6, 'keyboard only (Tab through the page)')) {
-  for (const [lang, path] of LANGS) {
+if (part(6, 'keyboard only (Tab through the home page and the contact page)')) {
+  for (const [lang0, path] of LANGS) for (const slug of ['', 'contact/']) {
+    const lang = `${lang0} ${slug || 'home'}`;
     const ctx = await chrome.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage(); const errs = errorsOf(page);
-    await page.goto(root + path, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+    await page.goto(root + path + slug, { waitUntil: 'load' }); await page.waitForTimeout(1500);
     const bad = [], names = []; let stops = 0;
     for (let i = 0; i < 90; i++) {
       await page.keyboard.press('Tab'); await page.waitForTimeout(450);
@@ -233,8 +243,11 @@ if (part(7, 'browser zoom 200 % (a 1440x900 laptop shows a 720x450 page, 1366x76
   for (const [lang, path] of LANGS) for (const [w, h] of [[720, 450], [683, 384]]) {
     const ctx = await chrome.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
     const page = await ctx.newPage(); const errs = errorsOf(page);
-    await page.goto(root + path, { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(1200);
-    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    let over = 0;
+    for (const slug of [...PAGES.filter((p) => p !== DIV), DIV]) {   // the divisions page last: its cards are checked next
+      await page.goto(root + path + slug, { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(1200);
+      over = Math.max(over, await page.evaluate(() => document.documentElement.scrollWidth - innerWidth));
+    }
     const { top, lift, length } = await divScroll(page);
     const fits = [];
     for (const f of [0.05, 0.4, 0.75]) {
@@ -243,7 +256,7 @@ if (part(7, 'browser zoom 200 % (a 1440x900 laptop shows a 720x450 page, 1366x76
     }
     const st = await divState(page);
     await page.screenshot({ path: `shots/manners-zoom-${lang}-${w}.png` });
-    check(over <= 0, `${lang} ${w}x${h}: nothing wider than the window (${over}px)`);
+    check(over <= 0, `${lang} ${w}x${h}: nothing wider than the window on the ${PAGES.length} pages (${over}px)`);
     check(st.pinned && fits.every(Boolean), `${lang} ${w}x${h}: divisions pinned and every card's text fits`);
     check(!errs.length, `${lang} ${w}x${h}: no errors${errs.length ? ': ' + errs.join(' | ') : ''}`);
     await ctx.close();
@@ -258,10 +271,10 @@ if (part(8, 'other browsers: Microsoft Edge, Firefox, Safari engine (WebKit)')) 
   for (const [name, launch] of engines) {
     let br;
     try { br = await launch(); } catch (e) { console.log(`skip ${name}: could not start on this computer (${e.message.split('\n')[0].slice(0, 90)})`); continue; }
-    for (const [lang, path] of LANGS) for (const [w, h] of [[1440, 900], [390, 844]]) {
+    for (const [lang, path] of LANGS) for (const [w, h] of [[1440, 900], [390, 844]]) for (const slug of ['', SVC, DIV]) {
       const ctx = await br.newContext({ viewport: { width: w, height: h } });
       const page = await ctx.newPage(); const errs = errorsOf(page);
-      await page.goto(root + path, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(1500);
+      await page.goto(root + path + slug, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(1500);
       const H = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y <= H; y += h * 0.7) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(120); }
       await page.waitForTimeout(1500);
@@ -275,17 +288,24 @@ if (part(8, 'other browsers: Microsoft Edge, Firefox, Safari engine (WebKit)')) 
           imgs: shown.map((i) => ({ ok: i.complete && i.naturalWidth > 0, fmt: (i.currentSrc.match(/\.(avif|webp)/) || [])[1] })),
         };
       });
-      const { top, lift, length } = await divScroll(page);
-      await page.evaluate((y) => scrollTo(0, y), Math.round(top + lift + length * 0.45)); await page.waitForTimeout(1500);
-      const div = await divState(page);
-      await page.screenshot({ path: `shots/manners-${name.toLowerCase()}-${lang}-${w}.png` });
+      let div = null;
+      if (slug === DIV) {
+        const { top, lift, length } = await divScroll(page);
+        await page.evaluate((y) => scrollTo(0, y), Math.round(top + lift + length * 0.45)); await page.waitForTimeout(1500);
+        div = await divState(page);
+      }
+      // errors so far: a screenshot in WebKit adds a style of Playwright's own, which the pages' Content
+      // Security Policy refuses (as it should), so the screenshot comes after this
+      const errsSeen = [...errs];
+      await page.screenshot({ path: `shots/manners-${name.toLowerCase()}-${lang}-${slug.replace('/', '') || 'home'}-${w}.png` });
       const fmts = [...new Set(st.imgs.map((i) => i.fmt))].join('+') || 'none';
-      const label = `${name} ${lang} ${w}x${h}`;
+      const label = `${name} ${lang} ${slug || 'home'} ${w}x${h}`;
       check(st.over <= 0, `${label}: nothing wider than the window`);
-      check(st.imgs.length > 0 && st.imgs.every((i) => i.ok), `${label}: ${st.imgs.filter((i) => i.ok).length}/${st.imgs.length} photos shown (${fmts})`);
+      // photos: the divisions always; the services on wide screens only (phones and tablets show none)
+      if (slug === DIV || (slug === SVC && w > 1000)) check(st.imgs.length > 0 && st.imgs.every((i) => i.ok), `${label}: ${st.imgs.filter((i) => i.ok).length}/${st.imgs.length} photos shown (${fmts})`);
       check(st.fonts, `${label}: fonts loaded`);
-      check(div.pinned && Math.abs(div.pinOff) <= 1 && div.x !== 0, `${label}: divisions pinned and moved sideways (card ${div.card} in view, bar ${div.bar})`);
-      check(!errs.length, `${label}: no errors${errs.length ? ': ' + errs.join(' | ') : ''}`);
+      if (div) check(div.pinned && Math.abs(div.pinOff) <= 1 && div.x !== 0, `${label}: divisions pinned and moved sideways (card ${div.card} in view, bar ${div.bar})`);
+      check(!errsSeen.length, `${label}: no errors${errsSeen.length ? ': ' + errsSeen.join(' | ') : ''}`);
       await ctx.close();
     }
     await br.close();
@@ -300,11 +320,11 @@ if (part(9, 'the header (scrolling down and up, the menu, Shift+Tab)')) {
       const label = `${lang} ${w}x${h}`;
       const ctx = await chrome.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
       const page = await ctx.newPage(); const errs = errorsOf(page);
-      await page.goto(root + path, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+      await page.goto(root + path + SVC, { waitUntil: 'load' }); await page.waitForTimeout(1500);
       let s = await hdr(page);
       check(!s.hidden && !s.bar, `${label}: at the top the header shows, with no bar`);
-      // the wheel, down into the text of "approach", then a little back up
-      const target = await page.evaluate(() => document.querySelector('#approach').getBoundingClientRect().top + scrollY + 300);
+      // the wheel, down into the services (the services page), then a little back up
+      const target = await page.evaluate(() => document.querySelector('.svc-stack').getBoundingClientRect().top + scrollY + 900);
       await page.mouse.move(w / 2, h / 2);
       for (let at = 0; at < target; at += 200) { await page.mouse.wheel(0, 200); await page.waitForTimeout(30); }
       await page.waitForTimeout(700);
@@ -352,7 +372,7 @@ if (part(9, 'the header (scrolling down and up, the menu, Shift+Tab)')) {
     const label = `${lang} 1280x610`;
     const ctx = await chrome.newContext({ viewport: { width: 1280, height: 610 } });
     const page = await ctx.newPage(); const errs = errorsOf(page);
-    await page.goto(root + path, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+    await page.goto(root + path + DIV, { waitUntil: 'load' }); await page.waitForTimeout(1500);
     const wheelTo = async (target) => {
       let at = await page.evaluate(() => scrollY);
       while (Math.abs(target - at) > 100) { await page.mouse.wheel(0, Math.max(-200, Math.min(200, target - at))); await page.waitForTimeout(30); at = await page.evaluate(() => scrollY); }
@@ -364,7 +384,7 @@ if (part(9, 'the header (scrolling down and up, the menu, Shift+Tab)')) {
     await page.waitForTimeout(900);
     const over = await hdr(page);
     const headTop = await page.evaluate(() => Math.round(document.querySelector('.divisions__head').getBoundingClientRect().top));
-    await wheelTo(sec.top - 400); await page.waitForTimeout(900);
+    await wheelTo(Math.max(0, sec.top - 400)); await page.waitForTimeout(900);
     const above = await hdr(page);
     check(over.hidden && !above.hidden, `${label}: over the pinned divisions the header stays hidden on scroll up (their heading starts at ${headTop}px, under the 96px header), back above the section`);
     check(!errs.length, `${label}: no errors${errs.length ? ': ' + errs.join(' | ') : ''}`);

@@ -34,7 +34,7 @@ for (const lang of ['', 'ar/']) {
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('requestfailed', (r) => errors.push('failed: ' + r.url()));
     page.on('response', (r) => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
-    await page.goto(base + lang, { waitUntil: 'load' });
+    await page.goto(base + lang + 'services/', { waitUntil: 'load' });   // the services page
     await page.waitForSelector('#loader', { state: 'detached', timeout: 15000 }).catch(() => {});
     await page.evaluate(() => document.fonts.ready);
     // where the stack is, and the scroll position at which the last card sticks (the cards are

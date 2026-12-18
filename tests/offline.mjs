@@ -42,5 +42,17 @@ await ctx.setOffline(false);
 offline = false;
 await page.reload({ waitUntil: 'load' });
 console.log('back online, reload ok:', (await page.title()) === title);
+// another page, opened once online, opens offline too (each page is saved as it is visited)
+const contact = new URL('contact/', url).href;
+await page.goto(contact, { waitUntil: 'load' });
+await page.waitForTimeout(1500);
+await ctx.setOffline(true);
+offline = true;
+await page.goto(new URL('./', url).href, { waitUntil: 'load' });
+await page.goto(contact, { waitUntil: 'load' });
+const h1 = (await page.textContent('h1')).replace(/\s+/g, ' ').trim();
+console.log(`offline, the contact page (visited once before): "${h1}", form ${(await page.$('#contact-form')) ? 'shown' : 'MISSING'}`);
+await ctx.setOffline(false);
+offline = false;
 console.log(problems.length ? problems.join('\n') : 'No errors.');
 await browser.close();

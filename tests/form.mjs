@@ -16,7 +16,7 @@ for (const mode of ['ok', 'fail', 'slow']) {
     await new Promise((r) => setTimeout(r, mode === 'slow' ? 14000 : 3000)); // a slow service; "slow": no answer for 14 s
     await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(mode === 'fail' ? { success: 'false', message: 'x' } : { success: 'true' }) });
   });
-  await page.goto(url);
+  await page.goto(new URL('contact/', url).href);   // the contact page
   await page.evaluate(() => document.querySelector('#contact').scrollIntoView());
   await page.waitForTimeout(1200);
   if (mode === 'ok') {
@@ -56,8 +56,26 @@ for (const mode of ['ok', 'fail', 'slow']) {
     }
   }
   const p = new URLSearchParams(posted || '');
-  check(p.get('Message') === MSG && p.get('_replyto') === 'test@example.com', `${mode}: sent ${[...p.keys()].join(',')} | subject, topic, language: ${['_subject', 'Topic', 'Language'].map((k) => p.get(k)).join(' / ')}`);
+  check(p.get('Message') === MSG && p.get('_replyto') === 'test@example.com' && p.get('_honey') === '', `${mode}: sent ${[...p.keys()].join(',')} | subject, topic, language: ${['_subject', 'Topic', 'Language'].map((k) => p.get(k)).join(' / ')}`);
   await page.close();
+}
+// without JavaScript the form posts straight to FormSubmit, and the browser checks the required fields
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  let posted = null;
+  await page.route('https://formsubmit.co/**', (route) => { posted = route.request(); return route.fulfill({ status: 200, contentType: 'text/html', body: '<p>thanks</p>' }); });
+  await page.goto(new URL('contact/', url).href);
+  const f = await page.$eval('#contact-form', (form) => ({ action: form.action, method: form.method, check: !form.noValidate }));
+  await page.click('#contact-form button[type=submit]'); await page.waitForTimeout(800);
+  const blocked = !posted;   // empty required fields: the browser does not send
+  await page.fill('#f-name', 'Test Person'); await page.fill('#f-email', 'test@example.com');
+  await page.check('input[value=web]', { force: true }); await page.fill('#f-msg', MSG);
+  await Promise.all([page.waitForURL(/formsubmit\.co/), page.click('#contact-form button[type=submit]')]);
+  const sent = posted && new URLSearchParams(posted.postData() || '');
+  check(f.action === 'https://formsubmit.co/saheltechtchad@gmail.com' && f.method === 'post' && f.check && blocked && sent && sent.get('message') === MSG && sent.get('email') === 'test@example.com',
+    `no JavaScript: the form posts to ${f.action} (${f.method}); empty: ${blocked ? 'not sent' : 'SENT'}; filled: sent ${sent ? [...sent.keys()].join(',') : 'nothing'}`);
+  await ctx.close();
 }
 await browser.close();
 console.log(failed ? `\n${failed} check(s) failed` : '\nall form checks passed');

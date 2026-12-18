@@ -1,14 +1,24 @@
 // © 2026 SahelTech. All rights reserved. Do not copy or reuse without written permission.
-// Builds the website from src/: one page per language (French at the root, Arabic in ar/),
-// translated from the English master page (src/index.html) with the dictionaries in
-// src/i18n/. The build stops if any text on the page has no translation, so nothing is left
-// in English. It also keeps the site light and fast:
-// - scripts (src/js) and the stylesheet are compressed with esbuild; the stylesheet is inlined
-//   (one less download) and script addresses carry a content hash so browsers pick up changes
-// - the page itself loses its comments and indentation
-// - each page asks for its main fonts in its header, so they arrive sooner
-// - sw.js keeps a visitor's downloaded files for fast repeat visits and offline use
-// - sitemap.xml lists both languages for search engines
+// Builds the website from src/ into site/: five pages (home, services, divisions, how we work, contact),
+// each in French (at the root) and Arabic (in ar/).
+// - Pages are put together from src/components/: layout.html is the shell, header.html and footer.html go on
+//   every page, and each page has its own parts (PAGES below).
+// - The components are written in English; src/i18n/fr.json and ar.json hold the French and Arabic text,
+//   keyed by the English. The build stops if any text has no translation, so nothing is left in English.
+// - Links in the components are written from the site root (/contact/, /#about) and made relative here, so
+//   the site works at any address (GitHub Pages serves it under /saheltech-3d/). A link to an unknown page
+//   stops the build.
+// - Search engines: each page gets its own title, description, canonical address, its other-language version
+//   (hreflang), link-preview tags and schema.org data (the company, the page, its breadcrumb, the services);
+//   sitemap.xml lists the ten pages with their other-language version and the date each last changed.
+// - Security: GitHub Pages sends no security headers except HSTS, and a site cannot add any. So each page
+//   carries what works from inside the page: a Content Security Policy and a referrer policy in <meta> tags,
+//   and a script that hides the page when another site shows it in a frame (the header that forbids
+//   framing, frame-ancestors / X-Frame-Options, has no <meta> form).
+// - Light and fast: scripts and the stylesheet are compressed with esbuild; the stylesheet is inlined (one
+//   less download) and script addresses carry a content hash, so browsers pick up changes; pages lose their
+//   comments and indentation; each page preloads its main fonts; sw.js keeps a visitor's downloaded files for
+//   fast repeat visits and offline use.
 // Run: node build.mjs
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -17,12 +27,39 @@ import { transform } from 'esbuild';
 import social from './src/social.mjs';
 
 const SITE = 'https://mahamatkher.github.io/saheltech-3d/';
-const PAGES = [   // preload: fonts the first screen needs
-  { code: 'fr', path: '', base: '', out: 'site/index.html', preload: ['jakarta.woff2', 'instrument-serif-latin-400-normal.woff2', 'instrument-serif-latin-400-italic.woff2'] },
+const LANGS = [   // preload: fonts the first screen needs
+  { code: 'fr', prefix: '', preload: ['jakarta.woff2', 'instrument-serif-latin-400-normal.woff2', 'instrument-serif-latin-400-italic.woff2'] },
   // Arabic titles also use the Latin serif (for their spaces, full stops and Latin words), and Arabic text
   // uses Jakarta the same way
-  { code: 'ar', path: 'ar/', base: '../', out: 'site/ar/index.html', preload: ['katibeh-arabic.woff2', 'readex-arabic.woff2', 'instrument-serif-latin-400-normal.woff2', 'instrument-serif-latin-400-italic.woff2', 'jakarta.woff2'] },
+  { code: 'ar', prefix: 'ar/', preload: ['katibeh-arabic.woff2', 'readex-arabic.woff2', 'instrument-serif-latin-400-normal.woff2', 'instrument-serif-latin-400-italic.woff2', 'jakarta.woff2'] },
 ];
+// The pages, in the order of their "Next" links. parts: files in src/components/. name: the page's name in the
+// menu. title and description: what search results and link previews show (keep titles under about 65
+// characters and descriptions under about 160). All in English; the translations are in src/i18n/.
+// type: the schema.org page type.
+const PAGES = [
+  { slug: '', parts: ['hero', 'about', 'mission', 'explore'], type: 'WebPage',
+    title: 'SahelTech · Technology at the service of Chad',
+    description: "SahelTech is a technology and business-services company in N'Djamena: websites and apps, business software, IT support, CCTV and security, digital payments, travel and visas.",
+    social: "Technology, digital and business services from N'Djamena." },
+  { slug: 'services/', parts: ['services'], name: 'Services', type: 'WebPage',
+    title: "IT, payment and travel services in N'Djamena · SahelTech",
+    description: "Websites and mobile apps, business software, IT support and training, CCTV and security, digital payments, travel and visas: six SahelTech services in N'Djamena, Chad." },
+  { slug: 'departements/', parts: ['divisions'], name: 'Divisions', type: 'WebPage',
+    title: 'Our divisions: Technology, Digital and Travel · SahelTech',
+    description: 'SahelTech Technology, SahelTech Digital and SahelTech Travel: three divisions and one contact person for your projects in Chad.' },
+  { slug: 'methode/', parts: ['approach'], name: 'How we work', type: 'WebPage',
+    title: 'How we work: systems that are simple to use · SahelTech',
+    description: 'How SahelTech works: we show you working versions early, build in independent modules and design for phones first.' },
+  { slug: 'contact/', parts: ['contact'], name: 'Contact', type: 'ContactPage',
+    title: "Contact us in N'Djamena · SahelTech",
+    description: "Contact SahelTech in N'Djamena: +235 65 22 70 59, saheltechtchad@gmail.com, or send us a message about your project." },
+];
+// Addresses of the old one-page site (its sections) open the page that holds that section now
+const MOVED = { '#services': 'services/', '#divisions': 'departements/', '#approach': 'methode/', '#contact': 'contact/' };
+// Where the contact form sends messages (allowed by the Content Security Policy). Change it here if the form
+// moves to another service.
+const FORM_SERVICE = 'https://formsubmit.co';
 const BUSINESS = { phone: '+235 65 22 70 59', email: 'saheltechtchad@gmail.com', city: "N'Djamena", country: 'TD' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 // The Latin fonts are trimmed to these characters (French and English; commands in CREDITS.md).
@@ -35,22 +72,28 @@ const notInFonts = (text) => [...new Set(text)].filter((c) => {
   return !latinRanges.some(([a, b = a]) => n >= a && n <= b);
 });
 
-const template = readFileSync('src/index.html', 'utf8');
+const read = (f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+const component = (name) => {
+  const f = `src/components/${name}.html`;
+  if (!existsSync(f)) throw new Error(`build: ${f} does not exist`);
+  return read(f).replace(/\n+$/, '');
+};
+const layout = component('layout'), header = component('header'), footer = component('footer');
 // scripts: compressed copies for the site; the /*! copyright notices are kept
 const SCRIPTS = ['main.js', 'scene.js'];
 mkdirSync('site/assets/js', { recursive: true });
 const minJs = {};
 for (const f of SCRIPTS) {
-  minJs[f] = (await transform(readFileSync(`src/js/${f}`, 'utf8'), { loader: 'js', format: 'esm', minify: true, legalComments: 'inline' })).code;
+  minJs[f] = (await transform(read(`src/js/${f}`), { loader: 'js', format: 'esm', minify: true, legalComments: 'inline' })).code;
   writeFileSync(`site/assets/js/${f}`, minJs[f]);
 }
 const v = createHash('sha1').update(Object.values(minJs).join('')).digest('hex').slice(0, 8);
-const css = (await transform(readFileSync('src/style.css', 'utf8'), { loader: 'css', minify: true, legalComments: 'inline' })).code
+const css = (await transform(read('src/style.css'), { loader: 'css', minify: true, legalComments: 'inline' })).code
   .replace(/url\((["']?)\.\.\/fonts\//g, 'url($1assets/fonts/')
   .trim();
-const dicts = Object.fromEntries(PAGES.map((p) => [p.code, JSON.parse(readFileSync(`src/i18n/${p.code}.json`, 'utf8'))]));
+const dicts = Object.fromEntries(LANGS.map((l) => [l.code, JSON.parse(read(`src/i18n/${l.code}.json`))]));
 
-// ---------- a small HTML reader, enough for our own well-formed page ----------
+// ---------- a small HTML reader, enough for our own well-formed pages ----------
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 function parse(html) {
   const root = { type: 'el', tag: '#root', children: [], parent: null };
@@ -95,8 +138,8 @@ function attrList(html, el) {
   return out;
 }
 
-// ---------- what needs translating ----------
-const decode = (s) => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+// ---------- translating a page ----------
+const decode = (s) => s.replace(/&nbsp;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const plain = (s) => decode(s.replace(/<[^>]*>/g, ''));
 const hasLetters = (s) => /\p{L}/u.test(plain(s));
 // names, numbers, emails and symbols read the same in every language
@@ -106,181 +149,333 @@ const norm = (s) => s.replace(/\s+/g, ' ').trim();
 const TEXT_ATTRS = new Set(['aria-label', 'title', 'alt', 'placeholder']);
 const META_KEYS = new Set(['description', 'copyright', 'og:title', 'og:description']);
 
-const root = parse(template);
-const units = [], attrJobs = [];
-(function walk(node) {
-  for (const el of node.children) {
-    if (el.type !== 'el') continue;
-    const list = attrList(template, el);
-    const metaKey = el.tag === 'meta' && (list.find((a) => a.name === 'name' || a.name === 'property') || {}).value;
-    for (const a of list) if (a.value !== undefined && (TEXT_ATTRS.has(a.name) || (a.name === 'content' && META_KEYS.has(metaKey)))) attrJobs.push(a);
-    if (el.tag === 'script' || el.tag === 'style' || el.tag === 'svg') continue;
-    // an element with its own text is translated as a whole (inner markup included)
-    if (el.children.some((k) => k.type === 'text' && /\S/.test(template.slice(k.start, k.end)))) units.push(el);
-    else walk(el);
-  }
-})(root);
-
-function unitEdit(el, dict, missing, used) {
-  const kids = el.children, src = (k) => template.slice(k.start, k.end);
-  const skip = (k) => (k.type === 'text' && !/\S/.test(src(k))) || (k.type === 'el' && !hasLetters(src(k)));
-  let a = 0, b = kids.length;                 // leave decorations (✦, dots, inputs) at either end alone
-  while (a < b && skip(kids[a])) a++;
-  while (b > a && skip(kids[b - 1])) b--;
-  if (a >= b) return null;
-  let s = kids[a].start, e = kids[b - 1].end;
-  const mid = template.slice(s, e);
-  s += mid.length - mid.trimStart().length;
-  e -= mid.length - mid.trimEnd().length;
-  const key = norm(template.slice(s, e));
-  if (neutral(key)) return null;
-  if (!(key in dict)) { missing.add(key); return null; }
-  used.add(key);
-  return { start: s, end: e, text: dict[key] };
-}
-function attrEdit(a, dict, missing, used) {
-  const key = norm(a.value);
-  if (!key || neutral(key)) return null;
-  if (!(key in dict)) { missing.add(key); return null; }
-  used.add(key);
-  return { start: a.start, end: a.end, text: dict[key].replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') };
-}
-function applyEdits(html, edits) {
-  edits.sort((x, y) => y.start - x.start);
+function translate(html, dict, missing, used) {
+  const units = [], attrJobs = [];
+  (function walk(node) {
+    for (const el of node.children) {
+      if (el.type !== 'el') continue;
+      const list = attrList(html, el);
+      const metaKey = el.tag === 'meta' && (list.find((a) => a.name === 'name' || a.name === 'property') || {}).value;
+      for (const a of list) if (a.value !== undefined && (TEXT_ATTRS.has(a.name) || (a.name === 'content' && META_KEYS.has(metaKey)))) attrJobs.push(a);
+      if (el.tag === 'script' || el.tag === 'style' || el.tag === 'svg') continue;
+      // an element with its own text is translated as a whole (inner markup included)
+      if (el.children.some((k) => k.type === 'text' && /\S/.test(html.slice(k.start, k.end)))) units.push(el);
+      else walk(el);
+    }
+  })(parse(html));
+  const lookup = (key) => {
+    if (!(key in dict)) { missing.add(key); return null; }
+    used.add(key);
+    return dict[key];
+  };
+  const unitEdit = (el) => {
+    const kids = el.children, src = (k) => html.slice(k.start, k.end);
+    const skip = (k) => (k.type === 'text' && !/\S/.test(src(k))) || (k.type === 'el' && !hasLetters(src(k)));
+    let a = 0, b = kids.length;                 // leave decorations (✦, dots, inputs) at either end alone
+    while (a < b && skip(kids[a])) a++;
+    while (b > a && skip(kids[b - 1])) b--;
+    if (a >= b) return null;
+    let s = kids[a].start, e = kids[b - 1].end;
+    const mid = html.slice(s, e);
+    s += mid.length - mid.trimStart().length;
+    e -= mid.length - mid.trimEnd().length;
+    const key = norm(html.slice(s, e));
+    if (neutral(key)) return null;
+    const text = lookup(key);
+    return text === null ? null : { start: s, end: e, text };
+  };
+  const attrEdit = (a) => {
+    const key = norm(a.value);
+    if (!key || neutral(key)) return null;
+    const text = lookup(key);
+    return text === null ? null : { start: a.start, end: a.end, text: esc(text) };
+  };
+  const edits = [...units.map(unitEdit), ...attrJobs.map(attrEdit)].filter(Boolean).sort((x, y) => y.start - x.start);
   for (let i = 1; i < edits.length; i++) if (edits[i].end > edits[i - 1].start) throw new Error('build: overlapping translations');
   for (const e of edits) html = html.slice(0, e.start) + e.text + html.slice(e.end);
-  return html;
+  return { html, count: edits.length };
 }
 function swap(html, from, to) {
-  if (!html.includes(from)) throw new Error(`build: "${from}" not found in src/index.html`);
+  if (!html.includes(from)) throw new Error(`build: "${from}" not found in the page`);
   return html.replace(from, () => to);
 }
 
-// ---------- build each language ----------
-const jsKeys = Object.keys(dicts[PAGES[0].code].js).sort().join();
-const url = (p) => SITE + p.path;
-for (const page of PAGES) {
-  const d = dicts[page.code], L = d.lang;
-  const other = PAGES.find((p) => p !== page), O = dicts[other.code].lang;
-  if (Object.keys(d.js).sort().join() !== jsKeys) throw new Error(`build: ${page.code}.json "js" keys differ from ${PAGES[0].code}.json`);
+// ---------- addresses ----------
+const folder = (lang, page) => lang.prefix + page.slug;               // e.g. 'ar/services/'; '' is the site root
+const url = (lang, page) => SITE + folder(lang, page);
+const depth = (f) => f.split('/').filter(Boolean).length;
+// the relative address from one folder of the site to another
+function rel(from, to) {
+  const a = from.split('/').filter(Boolean), b = to.split('/').filter(Boolean);
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return '../'.repeat(a.length - i) + b.slice(i).map((s) => `${s}/`).join('') || './';
+}
+const SLUGS = new Set(PAGES.map((p) => p.slug));
 
-  const missing = new Set(), used = new Set();
-  const edits = [...units.map((u) => unitEdit(u, d.t, missing, used)), ...attrJobs.map((a) => attrEdit(a, d.t, missing, used))].filter(Boolean);
-  if (missing.size) throw new Error(`build: src/i18n/${page.code}.json has no translation for:\n  ${[...missing].join('\n  ')}`);
-  const unused = Object.keys(d.t).filter((k) => !used.has(k));
-  if (unused.length) console.warn(`note: ${page.code}.json has ${unused.length} entries the page no longer uses:\n  ${unused.join('\n  ')}`);
-  let html = applyEdits(template, edits);
-
-  const link = page.base + other.path;
-  html = swap(html, '<html lang="en">', `<html lang="${L.code}" dir="${L.dir}">`);
-  if (page.path === '') {
-    // Root page: open the Arabic page for visitors who chose it before, or whose phone is in Arabic.
-    // - A visitor arriving from the Arabic page has just switched to French: stay, and remember it
-    //   (this also works when they tap before the page's script has loaded).
-    // - The Back button never sends anyone forward again.
-    const redirect = (await transform(`(function () { try {
-      var chosen = localStorage.getItem('lang');
-      var otherPage = location.href.replace(/[?#].*/, '').replace(/[^/]*$/, '') + '${other.path}';
+// ---------- the script at the top of every page ----------
+// Runs before anything shows: marks that scripts work (style.css), hides the page inside another site's frame,
+// sends old one-page addresses (/#contact) to their page, and on French pages opens the Arabic version for
+// visitors who chose it before or whose phone is in Arabic:
+// - a visitor arriving from an Arabic page has just switched to French: stay, and remember it (this also works
+//   when they tap before the page's script has loaded)
+// - the Back button never sends anyone forward again
+// On the divisions page it also decides, before the first frame, whether the cards will be pinned (the same
+// test as main.js: a window at least 340px tall, motion allowed, and a browser that runs main.js). The page
+// starts as <html class="no-pin"> (the swipe row, also without JavaScript); "pin" gives the pinned layout at
+// once, so nothing moves when main.js starts (it used to switch the layout after the first frame).
+async function headScript(lang, page) {
+  const first = lang === LANGS[0], home = page.slug === '', other = LANGS[1], toRoot = '../'.repeat(depth(folder(lang, page)));
+  const pin = page.parts.includes('divisions') ? `try {
+      if ('noModule' in document.createElement('script') && matchMedia('(min-height: 340px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.replace('no-pin', 'pin');
+    } catch (e) {}` : '';
+  const redirects = !home && !first ? '' : `try {
+      var page = ${JSON.stringify(page.slug)}, hash = location.hash, go = false;
+      ${home ? `var moved = ${JSON.stringify(MOVED)}; if (moved[hash]) { page = moved[hash]; hash = ''; go = true; }` : ''}
+      ${first ? `var chosen = localStorage.getItem('lang');
+      var otherRoot = new URL('${toRoot}${other.prefix}', location.href).href;
       var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-      if (document.referrer.indexOf(otherPage) === 0) localStorage.setItem('lang', '${page.code}');
-      else if (!(nav && nav.type === 'back_forward') && (chosen ? chosen === '${other.code}' : /^${other.code}\\b/i.test(navigator.language || ''))) location.replace('${other.path}' + location.hash);
-    } catch (e) {} })();`, { loader: 'js', minify: true, target: 'es2015' })).code.trim();
-    html = swap(html, '<meta charset="utf-8">', `<meta charset="utf-8">\n  <script>${redirect}</script>`);
-  }
-  html = swap(html, '<meta property="og:image" content="assets/brand/og-image.jpg">', [
-    `<meta property="og:image" content="${SITE}assets/brand/og-image.jpg">`,
-    `<meta property="og:url" content="${url(page)}">`,
-    `<meta property="og:locale" content="${L.locale}">`,
-    `<meta property="og:locale:alternate" content="${O.locale}">`,
-    `<link rel="canonical" href="${url(page)}">`,
-    ...PAGES.map((p) => `<link rel="alternate" hreflang="${p.code}" href="${url(p)}">`),
-    `<link rel="alternate" hreflang="x-default" href="${url(PAGES[0])}">`,
-  ].join('\n  '));
-  // globe button: one tap opens the page in the other language. It is named after that
-  // language in its own words (Français, العربية), which is how visitors look for it.
-  html = swap(html, '<!--i18n:lang-header-->', `<a class="lang__btn magnetic" href="${link}" hreflang="${O.code}" lang="${O.code}" data-lang="${O.code}" aria-label="${esc(O.label)}" title="${esc(O.label)}"><svg class="lang__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="3.6" ry="9"/><path d="M3 12h18"/></svg></a>`);
-  html = swap(html, '<!--i18n:lang-menu-->', `<p class="mono label">${L.word}</p><a class="link lang-link" href="${link}" hreflang="${O.code}" lang="${O.code}" data-lang="${O.code}">${O.label}</a>`);
-
-  // business details for search engines (schema.org), in the page's language
-  const descKey = template.match(/<meta name="description" content="([^"]*)">/)[1];
-  const profiles = Object.values(social).filter(Boolean);
-  const ld = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    '@id': `${SITE}#organization`,
-    name: 'SahelTech',
-    url: SITE,
-    logo: `${SITE}assets/brand/apple-touch-icon.png`,
-    image: `${SITE}assets/brand/og-image.jpg`,
-    description: d.t[descKey.replace(/&#39;/g, "'")] || d.t[descKey],
-    email: BUSINESS.email,
-    telephone: BUSINESS.phone,
-    address: { '@type': 'PostalAddress', addressLocality: BUSINESS.city, addressCountry: BUSINESS.country },
-    areaServed: { '@type': 'Country', name: 'Chad' },
-    contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: BUSINESS.phone, email: BUSINESS.email, availableLanguage: PAGES.map((p) => p.code) },
-    ...(profiles.length ? { sameAs: profiles } : {}),
-  };
-  if (!ld.description) throw new Error('build: no translation found for the page description');
-  for (const f of page.preload) if (!existsSync(`site/assets/fonts/${f}`)) throw new Error(`build: preload font missing: ${f}`);
-  html = swap(html, '<link rel="stylesheet"', [
-    ...page.preload.map((f) => `<link rel="preload" href="assets/fonts/${f}" as="font" type="font/woff2" crossorigin>`),
-    '<link rel="stylesheet"',
-  ].join('\n  '));
-  html = swap(html, '<meta property="og:title" content="SahelTech">', [
-    '<meta property="og:type" content="website">',
-    '<meta property="og:site_name" content="SahelTech">',
-    '<meta property="og:title" content="SahelTech">',
-  ].join('\n  '));
-  html = swap(html, `<link rel="canonical"`, [
-    '<meta property="og:image:width" content="1200">',
-    '<meta property="og:image:height" content="630">',
-    `<meta property="og:image:alt" content="${esc(d.t[template.match(/<title>([^<]*)<\/title>/)[1]])}">`,
-    '<meta name="twitter:card" content="summary_large_image">',
-    '<link rel="canonical"',
-  ].join('\n  '));
-  html = swap(html, '</head>', `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n</head>`);
-
-  // social icons: a link when src/social.mjs has the address, otherwise a plain "coming soon" icon
-  let socialCount = 0;
-  html = html.replace(/<a target="_blank" rel="noopener" aria-label="([^"]+)" data-social="(\w+)"( style="[^"]*")>(<svg[\s\S]*?<\/svg>)<\/a>/g, (m, label, key, style, svg) => {
-    socialCount++;
-    if (!(key in social)) throw new Error(`build: src/social.mjs has no entry for "${key}"`);
-    return social[key]
-      ? `<a href="${esc(social[key])}" target="_blank" rel="noopener" aria-label="${label}"${style}>${svg}</a>`
-      : `<span class="is-soon" role="img" aria-label="${label} ${esc(d.js.soon)}" title="${label} ${esc(d.js.soon)}"${style}>${svg}</span>`;
-  });
-  if (socialCount !== Object.keys(social).length) throw new Error(`build: found ${socialCount} social icons in src/index.html but src/social.mjs lists ${Object.keys(social).length}`);
-
-  const strings = JSON.stringify({ ...d.js, langName: L.name }).replace(/</g, '\\u003c');
-  html = html.replace(/<link rel="stylesheet" href="assets\/css\/style\.css[^"]*">/, () => `<style>\n${css}\n</style>`)
-    .replace(/<script type="module" src="assets\/js\/main\.js[^"]*"><\/script>/,
-      () => `<script type="application/json" id="i18n">${strings}</script>\n  <script type="module" src="assets/js/main.js?v=${v}"></script>`);
-  if (page.base) {
-    // pages in a sub-folder reach the shared files one level up
-    html = html.replace(/(\s(?:src|href|data-img)=")assets\//g, `$1${page.base}assets/`)
-      .replace(/(\ssrcset=")([^"]*)"/g, (m, a, list) => `${a}${list.replace(/(^|,\s*)assets\//g, `$1${page.base}assets/`)}"`)
-      .replace(/url\((["']?)assets\//g, `url($1${page.base}assets/`);
-  }
-  // smaller page: no comments (except the copyright notice) and no indentation
-  html = html.replace(/<!--[\s\S]*?-->/g, (c) => (c.includes('©') ? c : ''))
-    .replace(/\n[ \t]+/g, '\n')
-    .replace(/\n{2,}/g, '\n');
-  const visible = html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
-  const missingChars = notInFonts(visible + Object.values(d.js).join(''));
-  if (missingChars.length) console.warn(`note: ${page.code} text uses characters the trimmed Latin fonts lack: ${missingChars.map((c) => `${c} (U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')})`).join(', ')}. Add them to LATIN_FONT_CHARS and to the font commands in CREDITS.md.`);
-  mkdirSync(dirname(page.out), { recursive: true });
-  writeFileSync(page.out, html);
-  console.log(`${page.out} written (${L.label}, ${(html.length / 1024).toFixed(1)} KB, ${edits.length} translated items, scripts v=${v})`);
+      if (document.referrer.indexOf(otherRoot) === 0) localStorage.setItem('lang', '${lang.code}');
+      else if (!(nav && nav.type === 'back_forward') && (chosen ? chosen === '${other.code}' : /^${other.code}\\b/i.test(navigator.language || ''))) {
+        location.replace('${toRoot}${other.prefix}' + page + location.search + hash);
+        return;
+      }` : ''}
+      if (go) location.replace(page + location.search + hash);
+    } catch (e) {}`;
+  const code = `(function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    if (window.top !== window.self) { d.classList.add('framed'); try { window.top.location.replace(location.href); } catch (e) {} }
+    ${pin}
+    ${redirects}
+  })();`;
+  return (await transform(code, { loader: 'js', minify: true, target: 'es2015' })).code.trim();
 }
 
-// ---------- sitemap for search engines: both languages, each pointing to the other ----------
-const alternates = [...PAGES.map((p) => `<xhtml:link rel="alternate" hreflang="${p.code}" href="${url(p)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${url(PAGES[0])}"/>`].join('');
+// ---------- Content Security Policy, from the finished page ----------
+// Scripts: the site's own files, plus the inline script(s) above by their exact content (sha256). The JSON
+// blocks (translations, schema.org) are data, never run. Styles: the inlined stylesheet by its content; the
+// pages have no style="" attributes (main.js sets styles through the style object, which is allowed).
+// Images: the site's own, plus blob: (the hero's grain tile, drawn by main.js). Connections and form posts:
+// the site and the form service only. No plugins, no frames, no <base>.
+const sha = (s) => `'sha256-${createHash('sha256').update(s, 'utf8').digest('base64')}'`;
+// A page with only text and its own style (404.html) gets the strictest policy: nothing else at all.
+function csp(html, { plain = false } = {}) {
+  const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*\btype="application\/(?:json|ld\+json)")[^>]*>([\s\S]*?)<\/script>/g)].map((m) => sha(m[1]));
+  const styles = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => sha(m[1]));
+  if (/\sstyle="/.test(html)) throw new Error('build: a style="" attribute would need \'unsafe-inline\' in the Content Security Policy: use a class');
+  if (plain) {
+    if (/<(script|img|picture|form|iframe)\b/.test(html)) throw new Error('build: a plain page (strictest policy) has a script, image or form');
+    return ["default-src 'none'", `style-src ${styles.join(' ')}`, "base-uri 'none'", "form-action 'none'"].join('; ');
+  }
+  return [
+    "default-src 'none'",
+    `script-src 'self' ${scripts.join(' ')}`.trim(),
+    `style-src ${styles.join(' ') || "'none'"}`,
+    "img-src 'self' blob:",
+    "font-src 'self'",
+    `connect-src 'self' ${FORM_SERVICE}`,
+    "worker-src 'self'",
+    "base-uri 'none'",
+    `form-action ${FORM_SERVICE}`,
+    "object-src 'none'",
+  ].join('; ');
+}
+// Smaller page: no comments (except the copyright notice) and no indentation
+const minify = (html) => html.replace(/<!--[\s\S]*?-->/g, (c) => (c.includes('©') ? c : '')).replace(/\n[ \t]+/g, '\n').replace(/\n{2,}/g, '\n');
+
+// ---------- each page in each language ----------
+const today = new Date().toISOString().slice(0, 10);
+const oldDates = {};   // the last change dates of the previous build, kept for pages that have not changed
+if (existsSync('site/sitemap.xml')) for (const m of read('site/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)) oldDates[m[1]] = m[2];
+const lastmod = {};
+const unchanged = (a, b) => a.replace(/v=[0-9a-f]{8}/g, '') === b.replace(/v=[0-9a-f]{8}/g, '');   // a new script version alone is no new content
+const jsKeys = Object.keys(dicts[LANGS[0].code].js).sort().join();
+const usedKeys = Object.fromEntries(LANGS.map((l) => [l.code, new Set()]));
+for (const lang of LANGS) {
+  const d = dicts[lang.code], L = d.lang, other = LANGS.find((l) => l !== lang), O = dicts[other.code].lang;
+  if (Object.keys(d.js).sort().join() !== jsKeys) throw new Error(`build: ${lang.code}.json "js" keys differ from ${LANGS[0].code}.json`);
+  for (const f of lang.preload) if (!existsSync(`site/assets/fonts/${f}`)) throw new Error(`build: preload font missing: ${f}`);
+  const missing = new Set();
+  for (const [n, page] of PAGES.entries()) {
+    const here = folder(lang, page), toRoot = '../'.repeat(depth(here)), next = n > 0 ? PAGES[n + 1] : null;
+    // the English page from its components
+    const foot = next
+      ? footer.replace('{{next.href}}', `/${next.slug}`).replace('{{next.name}}', next.name)
+      : footer.replace(/<!--next:start-->[\s\S]*?<!--next:end-->\n?/, '');
+    let html = layout
+      .replace(/\{\{title\}\}/g, page.title).replace('{{description}}', page.description).replace('{{social}}', page.social || page.description)
+      .replace('{{header}}', header).replace('{{footer}}', foot)
+      .replace('{{parts}}', page.parts.map(component).join('\n\n'));
+    if (/\{\{/.test(html)) throw new Error(`build: ${here || 'home'}: a {{marker}} was left: ${html.match(/\{\{[^}]*\}\}/)[0]}`);
+    const t = translate(html, d.t, missing, usedKeys[lang.code]);
+    html = t.html;
+    html = swap(html, '<html lang="en">', `<html lang="${L.code}" dir="${L.dir}"${page.parts.includes('divisions') ? ' class="no-pin"' : ''}>`);
+
+    // links written from the site root become relative; a link to this same page goes to its top, and in the
+    // menus (not on buttons) it is marked as the page that is open
+    html = html.replace(/<a\s[^>]*>/g, (tag) => tag.replace(/(\shref=")\/(?!\/)([^"#]*)(#[^"]*)?"/, (m, a, slug, hash = '') => {
+      if (!SLUGS.has(slug)) throw new Error(`build: link to a page that does not exist: /${slug}${hash}`);
+      if (slug !== page.slug) return `${a}${rel(here, lang.prefix + slug)}${hash}"`;
+      if (hash) return `${a}${hash}"`;
+      return /\bclass="[^"]*\b(btn|actionbar__btn)\b/.test(tag) ? `${a}#top"` : `${a}#top" aria-current="page"`;
+    }));
+    if (/\shref="\/(?!\/)/.test(html)) throw new Error(`build: ${here || 'home'}: a link from the site root was not made relative`);
+    // globe button and menu link: one tap opens this page in the other language. They are named after that
+    // language in its own words (Français, العربية), which is how visitors look for it.
+    const switchTo = rel(here, folder(other, page));
+    html = swap(html, '<!--i18n:lang-header-->', `<a class="lang__btn magnetic" href="${switchTo}" hreflang="${O.code}" lang="${O.code}" data-lang="${O.code}" aria-label="${esc(O.label)}" title="${esc(O.label)}"><svg class="lang__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="3.6" ry="9"/><path d="M3 12h18"/></svg></a>`);
+    html = swap(html, '<!--i18n:lang-menu-->', `<p class="mono label">${L.word}</p><a class="link lang-link" href="${switchTo}" hreflang="${O.code}" lang="${O.code}" data-lang="${O.code}">${O.label}</a>`);
+
+    // search engines and link previews
+    const title = d.t[page.title], description = d.t[page.description];
+    html = swap(html, '<link rel="stylesheet"', [
+      ...lang.preload.map((f) => `<link rel="preload" href="assets/fonts/${f}" as="font" type="font/woff2" crossorigin>`),
+      '<link rel="stylesheet"',
+    ].join('\n  '));
+    html = swap(html, '<meta property="og:title"', [
+      '<meta property="og:type" content="website">',
+      '<meta property="og:site_name" content="SahelTech">',
+      '<meta property="og:title"',
+    ].join('\n  '));
+    html = swap(html, '<meta property="og:image" content="assets/brand/og-image.jpg">', [
+      `<meta property="og:image" content="${SITE}assets/brand/og-image.jpg">`,
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      `<meta property="og:image:alt" content="${esc(d.t[PAGES[0].title])}">`,
+      `<meta property="og:url" content="${url(lang, page)}">`,
+      `<meta property="og:locale" content="${L.locale}">`,
+      `<meta property="og:locale:alternate" content="${O.locale}">`,
+      '<meta name="twitter:card" content="summary_large_image">',
+      `<link rel="canonical" href="${url(lang, page)}">`,
+      ...LANGS.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${url(l, page)}">`),
+      `<link rel="alternate" hreflang="x-default" href="${url(LANGS[0], page)}">`,
+    ].join('\n  '));
+
+    // schema.org data, in the page's language: the company (home page), the page, its breadcrumb, the services
+    const ORG = `${SITE}#organization`, WEBSITE = `${SITE}#website`, PAGE = `${url(lang, page)}#webpage`;
+    const webpage = { '@type': page.type, '@id': PAGE, url: url(lang, page), name: title, description, inLanguage: L.code, isPartOf: { '@id': WEBSITE }, about: { '@id': ORG } };
+    const graph = [webpage];
+    if (page.slug === '') {
+      const profiles = Object.values(social).filter(Boolean);
+      graph.push({
+        '@type': 'Organization', '@id': ORG, name: 'SahelTech', url: SITE,
+        logo: `${SITE}assets/brand/apple-touch-icon.png`, image: `${SITE}assets/brand/og-image.jpg`,
+        description, email: BUSINESS.email, telephone: BUSINESS.phone,
+        address: { '@type': 'PostalAddress', addressLocality: BUSINESS.city, addressCountry: BUSINESS.country },
+        areaServed: { '@type': 'Country', name: 'Chad' },
+        contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: BUSINESS.phone, email: BUSINESS.email, availableLanguage: LANGS.map((l) => l.code) },
+        ...(profiles.length ? { sameAs: profiles } : {}),
+      }, { '@type': 'WebSite', '@id': WEBSITE, url: SITE, name: 'SahelTech', inLanguage: LANGS.map((l) => l.code), publisher: { '@id': ORG } });
+    } else {
+      const crumbs = html.match(/<nav class="eyebrow mono crumbs"[^>]*><a [^>]*>([^<]+)<\/a>[\s\S]*?<span aria-current="page">([^<]+)<\/span><\/nav>/);
+      if (!crumbs) throw new Error(`build: ${here}: no breadcrumb (nav.crumbs) on the page`);
+      webpage.breadcrumb = { '@id': `${url(lang, page)}#breadcrumb` };
+      graph.push({ '@type': 'BreadcrumbList', '@id': `${url(lang, page)}#breadcrumb`, itemListElement: [
+        { '@type': 'ListItem', position: 1, name: decode(crumbs[1]), item: url(lang, PAGES[0]) },
+        { '@type': 'ListItem', position: 2, name: decode(crumbs[2]), item: url(lang, page) },
+      ] });
+    }
+    const svcNames = [...html.matchAll(/<h2 class="scard__name">([\s\S]*?)<\/h2>/g)].map((m) => plain(m[1]));
+    if (svcNames.length) {
+      const svcTexts = [...html.matchAll(/<p class="scard__text">([\s\S]*?)<\/p>/g)].map((m) => plain(m[1]));
+      webpage.mainEntity = { '@id': `${url(lang, page)}#services` };
+      graph.push({ '@type': 'ItemList', '@id': `${url(lang, page)}#services`, itemListElement: svcNames.map((name, i) => ({
+        '@type': 'ListItem', position: i + 1,
+        item: { '@type': 'Service', name, description: svcTexts[i], provider: { '@id': ORG }, areaServed: { '@type': 'Country', name: 'Chad' } },
+      })) });
+    }
+    if (!title || !description) throw new Error(`build: ${here || 'home'}: no translation for the page title or description`);
+    html = swap(html, '</head>', `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>\n</head>`);
+
+    // social icons: a link when src/social.mjs has the address, otherwise a plain "coming soon" icon
+    let socialCount = 0;
+    html = html.replace(/<a class="(s-\w+)" target="_blank" rel="noopener" aria-label="([^"]+)" data-social="(\w+)">(<svg[\s\S]*?<\/svg>)<\/a>/g, (m, cls, label, key, svg) => {
+      socialCount++;
+      if (!(key in social)) throw new Error(`build: src/social.mjs has no entry for "${key}"`);
+      return social[key]
+        ? `<a class="${cls}" href="${esc(social[key])}" target="_blank" rel="noopener" aria-label="${label}">${svg}</a>`
+        : `<span class="is-soon ${cls}" role="img" aria-label="${label} ${esc(d.js.soon)}" title="${label} ${esc(d.js.soon)}">${svg}</span>`;
+    });
+    if (socialCount !== Object.keys(social).length) throw new Error(`build: found ${socialCount} social icons in src/components/footer.html but src/social.mjs lists ${Object.keys(social).length}`);
+
+    // stylesheet inlined; translations for main.js; scripts with their version
+    const strings = JSON.stringify({ ...d.js, langName: L.name }).replace(/</g, '\\u003c');
+    html = html.replace(/<link rel="stylesheet" href="assets\/css\/style\.css[^"]*">/, () => `<style>\n${css}\n</style>`)
+      .replace(/<script type="module" src="assets\/js\/main\.js[^"]*"><\/script>/,
+        () => `<script type="application/json" id="i18n">${strings}</script>\n  <script type="module" src="assets/js/main.js?v=${v}"></script>`);
+    if (toRoot) {
+      // pages in a sub-folder reach the shared files through the site root
+      html = html.replace(/(\s(?:src|href|data-img)=")assets\//g, `$1${toRoot}assets/`)
+        .replace(/(\ssrcset=")([^"]*)"/g, (m, a, list) => `${a}${list.replace(/(^|,\s*)assets\//g, `$1${toRoot}assets/`)}"`)
+        .replace(/url\((["']?)assets\//g, `url($1${toRoot}assets/`);
+    }
+    html = minify(html);
+    // the script at the top, then the security policy above it (it covers what follows it)
+    html = swap(html, '<meta charset="utf-8">', `<meta charset="utf-8">\n<script>${await headScript(lang, page)}</script>`);
+    html = swap(html, '<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${csp(html)}">`);
+
+    const visible = html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]*>/g, ' ');
+    const missingChars = notInFonts(decode(visible) + Object.values(d.js).join(''));
+    if (missingChars.length) console.warn(`note: ${here || 'home'} (${lang.code}) uses characters the trimmed Latin fonts lack: ${missingChars.map((c) => `${c} (U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')})`).join(', ')}. Add them to LATIN_FONT_CHARS and to the font commands in CREDITS.md.`);
+    const out = `site/${here}index.html`;
+    const loc = url(lang, page);
+    lastmod[loc] = existsSync(out) && oldDates[loc] && unchanged(read(out), html) ? oldDates[loc] : today;
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, html);
+    console.log(`${out} written (${L.label}, ${(html.length / 1024).toFixed(1)} KB, ${t.count} translated items)`);
+  }
+  if (missing.size) throw new Error(`build: src/i18n/${lang.code}.json has no translation for:\n  ${[...missing].join('\n  ')}`);
+  const unused = Object.keys(d.t).filter((k) => !usedKeys[lang.code].has(k));
+  if (unused.length) console.warn(`note: ${lang.code}.json has ${unused.length} entries no page uses:\n  ${unused.join('\n  ')}`);
+}
+console.log(`scripts v=${v}`);
+
+// ---------- sitemap for search engines: every page, each with its other-language version ----------
 writeFileSync('site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${PAGES.map((p) => `<url><loc>${url(p)}</loc>${alternates}</url>`).join('\n')}
+${PAGES.flatMap((p) => LANGS.map((l) => `<url><loc>${url(l, p)}</loc><lastmod>${lastmod[url(l, p)]}</lastmod>${[
+  ...LANGS.map((x) => `<xhtml:link rel="alternate" hreflang="${x.code}" href="${url(x, p)}"/>`),
+  `<xhtml:link rel="alternate" hreflang="x-default" href="${url(LANGS[0], p)}"/>`,
+].join('')}</url>`)).join('\n')}
 </urlset>
 `);
+
+// ---------- page for addresses that do not exist (GitHub Pages shows site/404.html) ----------
+// It can show at any address, so its links are full addresses. No downloads: system fonts, inline style.
+{
+  const style = ':root{color-scheme:light}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#0b0c0f;font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}main{width:min(100% - 40px,560px);padding:48px 0}.code{margin:0;font:400 clamp(96px,30vw,180px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.04em;color:#2a67ff}h1,h2{margin:8px 0 4px;font-size:24px;font-weight:600}p{margin:0 0 20px;color:#55565c}a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:#2a67ff;color:#fff;text-decoration:none;font-weight:500}a:hover{background:#0b0c0f}a:focus-visible{outline:2px solid #2a67ff;outline-offset:3px}section+section{margin-top:40px;padding-top:32px;border-top:1px solid #e2e2e5}';
+  let html = `<!DOCTYPE html>
+<!-- © 2026 SahelTech. All rights reserved. -->
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page introuvable · SahelTech</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>${style}</style>
+</head>
+<body>
+<main>
+<p class="code" aria-hidden="true">404</p>
+<section>
+<h1>Page introuvable</h1>
+<p>Cette page n’existe pas ou a changé d’adresse.</p>
+<a href="${SITE}">Aller à l’accueil</a>
+</section>
+<section lang="ar" dir="rtl">
+<h2>الصفحة غير موجودة</h2>
+<p>هذه الصفحة غير موجودة أو تغيّر عنوانها.</p>
+<a href="${SITE}ar/">الذهاب إلى الصفحة الرئيسية</a>
+</section>
+</main>
+</body>
+</html>
+`;
+  html = swap(html, '<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${csp(html, { plain: true })}">`);
+  writeFileSync('site/404.html', html);
+}
 
 // ---------- service worker: fast repeat visits and an offline copy ----------
 // Its version follows the files in site/assets, so any change to them replaces the saved copies.
@@ -336,4 +531,4 @@ async function file(e) {
   return res;
 }
 `);
-console.log(`site/sitemap.xml and site/sw.js written (saved-files version ${sv})`);
+console.log(`site/sitemap.xml (${PAGES.length * LANGS.length} pages), site/404.html and site/sw.js written (saved-files version ${sv})`);

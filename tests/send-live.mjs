@@ -8,9 +8,9 @@ let answer = null;
 page.on('response', async (r) => { if (r.url().includes('formsubmit')) answer = `${r.status()} ${await r.text().catch(() => '')}`; });
 const url = process.argv[2] || 'https://mahamatkher.github.io/saheltech-3d/';
 const arabic = /\/ar\/?(#.*)?$/.test(url);
-await page.goto(url);
+await page.goto(new URL('contact/', url).href);   // the contact page
 await page.waitForSelector('#loader', { state: 'detached', timeout: 15000 });
-await page.evaluate(() => document.querySelector('#contact').scrollIntoView());
+await page.evaluate(() => document.querySelector('#contact-form').scrollIntoView());
 await page.waitForTimeout(1200);
 await page.fill('#f-name', arabic ? 'Website test (Arabic page)' : 'Website test');
 await page.fill('#f-email', 'saheltechtchad@gmail.com');

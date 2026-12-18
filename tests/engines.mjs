@@ -1,11 +1,12 @@
 // © 2026 SahelTech. All rights reserved. Do not copy or reuse without written permission.
 // The site in Firefox and in WebKit (the engine of Safari on iPhone, iPad and Mac), French and Arabic:
 // laptop window, phone-sized window, iPhone 13 and iPhone SE (WebKit with Safari's phone settings).
-// For each: no errors, nothing wider than the window, the 3D dunes start, fonts and photos load,
-// the divisions are pinned and slide sideways with their text fitting, the services cards stick
-// (and on the laptop each service photo comes up into its frame with its card),
-// the menu opens and closes, the form checks its fields and sends (FormSubmit is mocked: no real
-// email), and the globe opens the other language.
+// For each, through the five pages: no errors and nothing blocked by the pages' Content Security
+// Policy, nothing wider than the window, fonts and photos load; on the home page the 3D dunes start
+// and the menu opens and closes; the divisions are pinned and slide sideways with their text fitting;
+// the services cards stick (and on the laptop each service photo comes up into its frame with its
+// card); the form checks its fields and sends (FormSubmit is mocked: no real email); and the globe
+// opens the same page in the other language.
 // Playwright's own Firefox and WebKit are needed. On this Windows PC, Windows Smart App Control
 // blocks their Windows builds, so this test runs in WSL (Ubuntu): tests/wsl-browsers.sh sets
 // everything up there and runs it. Screenshots go to shots/engines-*.png
@@ -25,7 +26,7 @@ const ENGINES = [
   ['WebKit', webkit, process.env.WEBKIT_RUN ? { executablePath: process.env.WEBKIT_RUN } : {}, [laptop, ['iPhone 13', devices['iPhone 13']], ['iPhone SE', devices['iPhone SE']]]],
 ];
 
-// where the divisions are: pinned or not, how far the cards moved, which card shows most, how faded the next one is,
+// where the divisions are: pinned or not, how far the cards moved, which card shows most, how faded the cards partly in view are,
 // and whether every card's text fits
 const divState = (page) => page.evaluate(() => {
   const s = document.querySelector('#divisions'), pin = s.querySelector('.divisions__pin');
@@ -36,7 +37,7 @@ const divState = (page) => page.evaluate(() => {
   return {
     // (on phones the pin sticks above the top by the heading's height: its top is then minus that)
     pinned: s.classList.contains('is-pinned'), pinOff: Math.round(pin.getBoundingClientRect().top - (parseFloat(getComputedStyle(pin).top) || 0)), x: m === 'none' ? 0 : Math.round(new DOMMatrix(m).m41), card: card + 1,
-    nextOpacity: cards[card + 1] ? +(+getComputedStyle(cards[card + 1]).opacity).toFixed(2) : null,
+    partOpacity: cards.filter((c, i) => vis[i] > 0.02 && vis[i] < 0.98).map((c) => +(+getComputedStyle(c).opacity).toFixed(2)),
     fits: [...document.querySelectorAll('.dcard:not(.dcard--end) .dcard__body')].every((b) => b.scrollHeight <= b.clientHeight + 1) && pin.getBoundingClientRect().bottom <= innerHeight + 1,
   };
 });
@@ -48,32 +49,62 @@ for (const [name, type, launchOptions, sizes] of ENGINES) {
   for (const [device, options] of sizes) for (const [lang, path] of LANGS) {
     const label = `${name} ${lang} ${device}`;
     const ctx = await browser.newContext(options);
+    // anything the pages' Content Security Policy blocks is collected by the page and read before leaving it.
+    // While a screenshot is taken (window.__shooting), WebKit's screenshot adds a style of Playwright's own,
+    // which the policy refuses as it should: that refusal is the test's, not the site's, and is left out.
+    await ctx.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => { if (!(window.__shooting && e.violatedDirective.startsWith('style-src'))) window.__csp.push(`${e.violatedDirective} ${e.blockedURI || ''}`.trim()); }); });
     const page = await ctx.newPage();
     const errs = []; let step = 'loading';
     page.on('pageerror', (e) => errs.push(`${e.message} (while ${step})`));
-    page.on('console', (m) => { if (m.type() === 'error') errs.push(`${m.text()} (while ${step})`); });
+    let shooting = false;
+    page.on('console', (m) => { if (m.type() === 'error' && !(shooting && /^Refused to apply a stylesheet/.test(m.text()))) errs.push(`${m.text()} (while ${step})`); });
     await page.route('https://formsubmit.co/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ success: 'true' }) }));
-    await page.goto(root + path, { waitUntil: 'load', timeout: 60000 });
-    await page.evaluate(() => document.fonts.ready);
-    const dunes = await page.waitForFunction(() => document.querySelector('#dunes').classList.contains('is-ready'), null, { timeout: 10000 }).then(() => true, () => false);
-    const vh = await page.evaluate(() => innerHeight);
-    step = 'scrolling through the page';
-    // scroll through the whole page, as a visitor would (photos load when they come near)
-    const H = await page.evaluate(() => document.documentElement.scrollHeight);
-    for (let y = 0; y <= H; y += vh * 0.7) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(120); }
-    await page.waitForTimeout(1500);
-    const st = await page.evaluate(() => ({
-      over: document.documentElement.scrollWidth - innerWidth,
-      fonts: [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')))],
-      lang: document.documentElement.lang, dir: document.documentElement.dir,
-    }));
-    const wantFonts = lang === 'ar' ? ['Jakarta', 'Serif', 'Readex'] : ['Jakarta', 'Serif'];
-    check(st.lang === lang && st.dir === (lang === 'ar' ? 'rtl' : 'ltr'), `${label}: page is ${st.lang} ${st.dir}`);
-    check(dunes, `${label}: 3D dunes started`);
-    check(st.over <= 0, `${label}: nothing wider than the window (${st.over}px)`);
-    check(wantFonts.every((f) => st.fonts.includes(f)), `${label}: fonts loaded (${st.fonts.join(', ')})`);
+    const blocked = async () => (await page.evaluate(() => window.__csp || []).catch(() => [])).forEach((c) => errs.push(`blocked by the Content Security Policy: ${c} (while ${step})`));
+    // open one of the five pages (first noting what the page being left had blocked)
+    const open = async (slug) => {
+      if (page.url().startsWith('http')) await blocked();
+      step = `loading ${slug || 'home'}`;
+      await page.goto(root + path + slug, { waitUntil: 'load', timeout: 60000 });
+      await page.evaluate(() => document.fonts.ready);
+    };
+    // scroll through the whole page, as a visitor would (photos load when they come near); note its width and fonts
+    let over = 0; const fonts = new Set();
+    const scrollThrough = async (slug) => {
+      step = `scrolling through ${slug || 'home'}`;
+      const vh = await page.evaluate(() => innerHeight), H = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y <= H; y += vh * 0.7) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(120); }
+      await page.waitForTimeout(1500);
+      const st = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')) }));
+      over = Math.max(over, st.over); st.fonts.forEach((f) => fonts.add(f));
+    };
+    // every photo shown on the page has arrived (and in which format)
+    const photos = () => page.waitForFunction(() => {
+      const shown = [...document.querySelectorAll('picture img')].filter((i) => i.getClientRects().length && getComputedStyle(i.closest('.svc-media') || i).display !== 'none');
+      const r = shown.map((i) => ({ ok: i.complete && i.naturalWidth > 0, fmt: (i.currentSrc.match(/\.(avif|webp)/) || [])[1] }));
+      return r.length && r.every((i) => i.ok) ? r : false;
+    }, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => null);
+    const photoText = (imgs) => (imgs ? `${imgs.length}/${imgs.length} photos shown (${[...new Set(imgs.map((i) => i.fmt))].join('+')})` : 'some photos did not arrive within 8 s');
 
-    // divisions: pinned, sliding sideways in order, text fitting, the next card fading in
+    // ---- home: the 3D dunes, then the menu
+    await open('');
+    const dunes = await page.waitForFunction(() => document.querySelector('#dunes').classList.contains('is-ready'), null, { timeout: 10000 }).then(() => true, () => false);
+    const doc = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir }));
+    check(doc.lang === lang && doc.dir === (lang === 'ar' ? 'rtl' : 'ltr'), `${label}: page is ${doc.lang} ${doc.dir}`);
+    check(dunes, `${label}: 3D dunes started`);
+    await scrollThrough('');
+    step = 'opening and closing the menu';
+    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(700);
+    await page.click('#menu-btn'); await page.waitForTimeout(1000);
+    const open1 = await page.evaluate(() => document.body.classList.contains('menu-open') && !document.querySelector('#menu').hidden);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(1100);
+    const closed = await page.evaluate(() => !document.body.classList.contains('menu-open') && document.querySelector('#menu').hidden);
+    check(open1 && closed, `${label}: menu opens and closes`);
+
+    // ---- divisions page: pinned, sliding sideways in order, text fitting, the next card fading in
+    await open('departements/');
+    await scrollThrough('departements/');
+    const divPhotos = await photos();
+    check(!!divPhotos, `${label}: divisions page: ${photoText(divPhotos)}`);
     // where the section starts, how far above the top its pin sticks (phones: the heading's height), and how much
     // scrolling the pinned cards take
     const { top, lift, length } = await page.evaluate(() => {
@@ -96,23 +127,26 @@ for (const [name, type, launchOptions, sizes] of ENGINES) {
         return Math.abs(x - want) <= Math.max(4, Math.abs(want) * 0.02);
       }, lang === 'ar', { timeout: 12000, polling: 200 }).catch(() => {});
       seq.push(await divState(page));
-      if (f === 0.45) await page.screenshot({ path: `shots/engines-${name.toLowerCase()}-${lang}-${device.split(' ')[0].toLowerCase()}${device.includes('SE') ? '-se' : ''}.png` });
+      if (f === 0.45) {
+        shooting = true; await page.evaluate(() => { window.__shooting = true; });
+        await page.screenshot({ path: `shots/engines-${name.toLowerCase()}-${lang}-${device.split(' ')[0].toLowerCase()}${device.includes('SE') ? '-se' : ''}.png` });
+        await page.waitForTimeout(400);
+        await page.evaluate(() => { window.__shooting = false; }); shooting = false;
+      }
     }
     const moved = seq.every((s, i) => i === 0 || Math.abs(s.x) > Math.abs(seq[i - 1].x)) && seq.every((s, i) => i === 0 || s.card >= seq[i - 1].card);
     check(seq.every((s) => s.pinned && Math.abs(s.pinOff) <= 1) && moved, `${label}: divisions pinned and sliding sideways (cards ${seq.map((s) => s.card).join(' > ')}, ${lang === 'ar' ? 'to the right' : 'to the left'}: ${seq.map((s) => s.x).join(' > ')} px)`);
     check(seq.every((s) => s.fits), `${label}: every division card's text fits`);
-    const fade = seq.find((s) => s.nextOpacity !== null);
-    check(fade && fade.nextOpacity < 1, `${label}: the next card fades in as it slides in (opacity ${fade ? fade.nextOpacity : '-'})`);
-    // every photo on the page has arrived (and in which format)
-    const imgs = await page.waitForFunction(() => {
-      const shown = [...document.querySelectorAll('picture img')].filter((i) => i.getClientRects().length && getComputedStyle(i.closest('.svc-media') || i).display !== 'none');
-      const r = shown.map((i) => ({ ok: i.complete && i.naturalWidth > 0, fmt: (i.currentSrc.match(/\.(avif|webp)/) || [])[1] }));
-      return r.length && r.every((i) => i.ok) ? r : false;
-    }, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => null);
-    check(!!imgs, `${label}: ${imgs ? `${imgs.length}/${imgs.length} photos shown (${[...new Set(imgs.map((i) => i.fmt))].join('+')})` : 'some photos did not arrive within 8 s'}`);
+    // a card coming in from off screen is faded while partly in view (cards on screen before the row moves never are)
+    const fade = Math.min(1, ...seq.flatMap((s) => s.partOpacity));
+    check(fade < 1, `${label}: a card coming in from off screen fades in as it slides in (cards partly in view: ${seq.map((s) => s.partOpacity.join('/') || '-').join(' > ')})`);
 
-    // services: the first card sticks while the page scrolls on (measured 300 and 450 px into the pile, where it
-    // is stuck on every screen; short phones stick the pile higher, even partly above the top)
+    // ---- services page: the first card sticks while the page scrolls on (measured 300 and 450 px into the pile,
+    // where it is stuck on every screen; short phones stick the pile higher, even partly above the top)
+    await open('services/');
+    await scrollThrough('services/');
+    // the photos are in the frame beside the cards, shown on wide screens only
+    if (device.startsWith('laptop')) { const p = await photos(); check(!!p, `${label}: services page: ${photoText(p)}`); }
     step = 'checking the services cards';
     const svc = await page.evaluate(async () => {
       const first = document.querySelector('.scard'), st = first.closest('.svc-stack').getBoundingClientRect().top + scrollY;
@@ -161,18 +195,15 @@ for (const [name, type, launchOptions, sizes] of ENGINES) {
       check(!!photo, `${label}: services photo 3 comes up with its card (${photo ? `${photo.below}% below its place halfway, counter ${photo.count}` : 'not where its card calls for'})`);
     }
 
-    // menu
-    step = 'opening and closing the menu';
-    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(700);
-    await page.click('#menu-btn'); await page.waitForTimeout(1000);
-    const open = await page.evaluate(() => document.body.classList.contains('menu-open') && !document.querySelector('#menu').hidden);
-    await page.keyboard.press('Escape'); await page.waitForTimeout(1100);
-    const closed = await page.evaluate(() => !document.body.classList.contains('menu-open') && document.querySelector('#menu').hidden);
-    check(open && closed, `${label}: menu opens and closes`);
+    // ---- how we work: nothing more than looking at it
+    await open('methode/');
+    await scrollThrough('methode/');
 
-    // contact form: empty send shows the errors; a filled one sends (mocked) and thanks the visitor
+    // ---- contact page: an empty send shows the errors; a filled one sends (mocked) and thanks the visitor
+    await open('contact/');
+    await scrollThrough('contact/');
     step = 'using the form';
-    await page.evaluate(() => document.querySelector('#contact').scrollIntoView()); await page.waitForTimeout(900);
+    await page.evaluate(() => document.querySelector('#contact-form').scrollIntoView()); await page.waitForTimeout(900);
     await page.click('#contact-form button[type=submit]');
     const errors = await page.$$eval('.field__err', (e) => e.filter((x) => x.textContent.trim()).length);
     await page.fill('#f-name', 'Test Person'); await page.fill('#f-email', 'test@example.com');
@@ -183,14 +214,21 @@ for (const [name, type, launchOptions, sizes] of ENGINES) {
     const sent = await page.waitForFunction((w) => document.querySelector('#form-status').textContent.includes(w), SENT[lang], { timeout: 8000 }).then(() => true, () => false);
     check(errors === 4 && topic && sent, `${label}: form shows ${errors} errors when empty; a tapped topic ${topic ? 'is' : 'is NOT'} selected; it sends and says "${SENT[lang]}"`);
 
-    // the globe opens the other language
+    // the globe opens the same page (contact) in the other language
     step = 'switching language';
+    await blocked();
     await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(700);
-    await Promise.all([page.waitForURL((u) => u.pathname.endsWith(lang === 'fr' ? '/ar/' : '/'), { timeout: 15000 }).catch(() => {}), page.click('a.lang__btn')]);
+    const want = lang === 'fr' ? /\/ar\/contact\/$/ : /^(?!.*\/ar\/).*\/contact\/$/;
+    await Promise.all([page.waitForURL((u) => want.test(u.pathname), { timeout: 15000 }).catch(() => {}), page.click('a.lang__btn')]);
     await page.waitForLoadState('load');
-    const other = await page.evaluate(() => document.documentElement.lang);
-    check(other === (lang === 'fr' ? 'ar' : 'fr'), `${label}: the globe opens the ${lang === 'fr' ? 'Arabic' : 'French'} page`);
-    check(!errs.length, `${label}: no errors during all of the above${errs.length ? ': ' + [...new Set(errs)].join(' | ').slice(0, 400) : ''}`);
+    const other = await page.evaluate(() => ({ lang: document.documentElement.lang, path: location.pathname }));
+    check(other.lang === (lang === 'fr' ? 'ar' : 'fr') && want.test(other.path), `${label}: the globe opens the ${lang === 'fr' ? 'Arabic' : 'French'} contact page (${other.path})`);
+    await blocked();
+
+    const wantFonts = lang === 'ar' ? ['Jakarta', 'Serif', 'Readex'] : ['Jakarta', 'Serif'];
+    check(over <= 0, `${label}: nothing wider than the window on the 5 pages (${over}px)`);
+    check(wantFonts.every((f) => fonts.has(f)), `${label}: fonts loaded (${[...fonts].join(', ')})`);
+    check(!errs.length, `${label}: no errors and nothing blocked during all of the above${errs.length ? ': ' + [...new Set(errs)].join(' | ').slice(0, 500) : ''}`);
     await ctx.close();
   }
   await browser.close();

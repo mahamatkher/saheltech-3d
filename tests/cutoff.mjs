@@ -1,4 +1,4 @@
-// Looks for text cut off anywhere on the page (letters reaching outside a box that hides overflow),
+// Looks for text cut off anywhere on the five pages (letters reaching outside a box that hides overflow),
 // on six screen sizes in both languages, also with the services pile complete and the menu open. It measures the
 // letters themselves, so tight headline line spacing does not count as a cut.
 // Run: node tests/cutoff.mjs [http://localhost:5173/]
@@ -51,43 +51,50 @@ const measure = (inside) => {
   return [...new Set(out)];
 };
 
+const PAGES = ['', 'services/', 'departements/', 'methode/', 'contact/'];
 for (const lang of ['', 'ar/']) {
   for (const [w, h, touch] of sizes) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: !!touch, hasTouch: !!touch });
-    const page = await ctx.newPage();
-    await page.goto(base + lang, { waitUntil: 'load' });
-    await page.evaluate(() => document.fonts.ready);
-    // scroll down the whole page so every reveal has run
-    const total = await page.evaluate(() => document.documentElement.scrollHeight);
-    for (let y = 0; y < total; y += Math.round(h * 0.6)) { await page.evaluate((yy) => window.scrollTo(0, yy), y); await page.waitForTimeout(120); }
-    await page.waitForTimeout(1500);
-    await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; } .line > span, .split .w, [data-reveal] { transform: none !important; }' });
-    await page.waitForTimeout(200);
+    // bypassCSP: the test adds its own style (below), which the pages' Content Security Policy would block
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: !!touch, hasTouch: !!touch, bypassCSP: true });
     const report = [];
-    // the whole page as it is
-    report.push(...(await page.evaluate(measure)).map((s) => 'page: ' + s));
-    // the services pile, just after its last card sticks (from the top of the page, the cards are
-    // still in their places, so their boxes give the scroll position)
-    const pileAt = await page.evaluate(() => {
-      const c = [...document.querySelectorAll('.scard')].pop();
-      if (!c) return null;
-      window.scrollTo(0, 0);
-      const r = c.getBoundingClientRect();
-      return (r.top + r.bottom) / 2 - c.offsetHeight / 2 + window.scrollY - parseFloat(getComputedStyle(c).top) + 2;
-    });
-    if (pileAt !== null) {
-      await page.evaluate((y) => window.scrollTo(0, y), Math.round(pileAt));
-      await page.waitForTimeout(600);
-      report.push(...(await page.evaluate(measure, '.services')).map((s) => 'services pile: ' + s));
+    for (const slug of PAGES) {
+      const page = await ctx.newPage(), where = slug.replace('/', '') || 'home';
+      await page.goto(base + lang + slug, { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      // scroll down the whole page so every reveal has run
+      const total = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < total; y += Math.round(h * 0.6)) { await page.evaluate((yy) => window.scrollTo(0, yy), y); await page.waitForTimeout(120); }
+      await page.waitForTimeout(1500);
+      await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; } .line > span, .split .w, [data-reveal] { transform: none !important; }' });
+      await page.waitForTimeout(200);
+      // the whole page as it is
+      report.push(...(await page.evaluate(measure)).map((x) => `${where}: ${x}`));
+      // the services pile, just after its last card sticks (from the top of the page, the cards are
+      // still in their places, so their boxes give the scroll position)
+      const pileAt = await page.evaluate(() => {
+        const c = [...document.querySelectorAll('.scard')].pop();
+        if (!c) return null;
+        window.scrollTo(0, 0);
+        const r = c.getBoundingClientRect();
+        return (r.top + r.bottom) / 2 - c.offsetHeight / 2 + window.scrollY - parseFloat(getComputedStyle(c).top) + 2;
+      });
+      if (pileAt !== null) {
+        await page.evaluate((y) => window.scrollTo(0, y), Math.round(pileAt));
+        await page.waitForTimeout(600);
+        report.push(...(await page.evaluate(measure, '.services')).map((x) => 'services pile: ' + x));
+      }
+      // the menu opened (the same on every page: checked on the home page)
+      if (!slug) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        const mb = await page.$('.menu-btn');
+        if (mb) {
+          await mb.click(); await page.waitForTimeout(1200);
+          report.push(...(await page.evaluate(measure, '.menu')).map((x) => 'menu open: ' + x));
+        }
+      }
+      await page.close();
     }
-    // the menu opened
-    await page.evaluate(() => window.scrollTo(0, 0));
-    const mb = await page.$('.menu-btn');
-    if (mb) {
-      await mb.click(); await page.waitForTimeout(1200);
-      report.push(...(await page.evaluate(measure, '.menu')).map((s) => 'menu open: ' + s));
-    }
-    console.log(`${lang ? 'AR' : 'FR'} ${w}x${h}: ${report.length ? '\n   ' + report.join('\n   ') : 'nothing cut'}`);
+    console.log(`${lang ? 'AR' : 'FR'} ${w}x${h}: ${report.length ? '\n   ' + report.join('\n   ') : 'nothing cut on the 5 pages'}`);
     await ctx.close();
   }
 }

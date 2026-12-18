@@ -18,5 +18,9 @@ createServer(async (req, res) => {
     if (/^(text|application\/(json|xml)|image\/svg)/.test(type) && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
       res.writeHead(200, { 'Content-Type': type, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' }).end(gzipSync(body, { level: 6 }));
     } else res.writeHead(200, { 'Content-Type': type }).end(body);
-  } catch { res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found'); }
+  } catch {
+    // like GitHub Pages: an address that does not exist shows site/404.html
+    const page = await readFile(join(root, '404.html')).catch(() => 'Not found');
+    res.writeHead(404, { 'Content-Type': typeof page === 'string' ? 'text/plain' : TYPES['.html'] }).end(page);
+  }
 }).listen(port, () => console.log(`SahelTech preview: http://localhost:${port}`));
