@@ -1,7 +1,7 @@
 # SahelTech 3D site
 
-A five-page SahelTech site (home, services, divisions, how we work, contact) with a WebGL dune
-field in the home page's hero. It is built to be light for slow connections: no libraries (plain
+A fifteen-page SahelTech site (home, about, services with a page for each service, divisions with a
+page for each division, how we work, contact) with a WebGL dune field in the home page's hero. It is built to be light for slow connections: no libraries (plain
 WebGL, CSS transitions, IntersectionObserver). With data saver on or on 2G, the 3D is skipped. It's
 an original design in the style of award-winning studio sites.
 
@@ -9,34 +9,67 @@ The site is in two languages: French at the root (`/`) and Arabic under `/ar/`, 
 Each page in each language is complete on its own, so visitors download only their language.
 
 ## Pages and addresses
-Each part of the site has its own page, in French and in Arabic (ten pages in all). The menu, the
-footer, the buttons and a big "Next" link at the bottom of each page lead from one to the next, and
-the home page ends with a link to each of the others. This is also the site's keyword map: each page
+Fifteen pages, in French and in Arabic (thirty in all). This is also the site's keyword map: each page
 has its own title and description, written for what people search for.
 
-| Page | French | Arabic | Title (French) | What it is about |
-|---|---|---|---|---|
-| Home | `/` | `/ar/` | SahelTech · Une technologie moderne au service du Tchad | who SahelTech is, its mission and vision |
-| Services | `/services/` | `/ar/services/` | Services informatiques, paiements et voyages à N’Djamena | websites and apps, business software, IT support and training, CCTV, digital payments, travel and visas |
-| Divisions | `/departements/` | `/ar/departements/` | Nos départements : Technologie, Numérique et Voyages | the three divisions and their one contact |
-| How we work | `/methode/` | `/ar/methode/` | Notre méthode : des systèmes simples à utiliser | working versions early, modules, phone first |
-| Contact | `/contact/` | `/ar/contact/` | Contactez-nous à N’Djamena | phone, email, WhatsApp and the form |
+| Page | French | Arabic | Title (French) |
+|---|---|---|---|
+| Home | `/` | `/ar/` | SahelTech · Une technologie moderne au service du Tchad |
+| About | `/a-propos/` | `/ar/a-propos/` | Qui sommes-nous ? Mission, vision et valeurs |
+| Services | `/services/` | `/ar/services/` | Services informatiques, paiements et voyages à N’Djamena |
+| - Websites and mobile apps | `/services/sites-web-applications/` | under `/ar/` | Sites web et applications mobiles à N’Djamena |
+| - Business software | `/services/logiciels-de-gestion/` | under `/ar/` | Logiciels de gestion d’entreprise à N’Djamena |
+| - IT support and training | `/services/support-informatique/` | under `/ar/` | Support informatique et formation à N’Djamena |
+| - CCTV and security | `/services/videosurveillance-securite/` | under `/ar/` | Vidéosurveillance et sécurité à N’Djamena |
+| - Digital payments | `/services/paiement-numerique/` | under `/ar/` | Solutions de paiement numérique à N’Djamena |
+| - Travel and visas | `/services/voyages-visas/` | under `/ar/` | Voyages et visas depuis N’Djamena |
+| Divisions | `/departements/` | `/ar/departements/` | Nos départements : Technologie, Numérique et Voyages |
+| - Technology | `/departements/technologie/` | under `/ar/` | Département Technologie : logiciels, informatique et sécurité |
+| - Digital | `/departements/numerique/` | under `/ar/` | Département Numérique : paiements numériques et mobile money |
+| - Travel | `/departements/voyages/` | under `/ar/` | Département Voyages : visas, vols et hôtels |
+| How we work | `/methode/` | `/ar/methode/` | Notre méthode : des systèmes simples à utiliser |
+| Contact | `/contact/` | `/ar/contact/` | Contactez-nous à N’Djamena |
 
-Links to the parts of the old one-page site still work: `/#services`, `/#divisions`, `/#approach`
-and `/#contact` (and the same under `/ar/`) open the matching page; `/#about` is still on the home page.
+Getting around:
+- Laptops and tablets (744 px wide and more) have a navbar with the main pages. Services and Divisions
+  have an arrow that opens the list of their pages (a mouse also opens it by pointing at it). From
+  1120 px the navbar also has the "Start a project" button. The page that is open is blue, and so is
+  its section on a service or division page.
+- Phones (743 px wide or less, also turned sideways) have the Menu button instead, with the same pages;
+  Services and Divisions have an arrow there too, which shows their pages under them.
+- The services and divisions pages, and each service and division page, start with a bar of the
+  section's pages (on phones it scrolls sideways, with the open page in view), then a breadcrumb
+  (Home ✦ Services ✦ the service).
+- The services and divisions pages are short grids of cards, one per service or division, each
+  opening its page. A service's page has its full text, what it includes, its division and its photo;
+  a division's page has its text, its photo and its services. A big "Next" link at the bottom of each
+  page leads on, and the home page ends with a link to each main page.
+
+Links to the parts of the old one-page site still work: `/#about`, `/#services`, `/#divisions`,
+`/#approach` and `/#contact` (and the same under `/ar/`) open the matching page.
 
 ## Edit and run locally
 The pages are put together from `src/components/`, one small HTML file per part, written in English:
 
 - `layout.html`: the frame every page shares (head, header, main part, footer, scripts)
-- `header.html`, `footer.html`: the header with its menu, and the footer (with the "Next" link)
-- `hero.html`, `about.html`, `mission.html`, `explore.html`: the parts of the home page
-- `services.html`, `divisions.html`, `approach.html`, `contact.html`: one page each
+- `header.html`, `footer.html`: the header with its navbar and menu, and the footer (with the "Next" link)
+- `hero.html`, `explore.html`: the home page; `about.html`, `mission.html`: the about page
+- `services.html`, `divisions.html`: the services and divisions pages. Their cards are also where
+  each service and division is written: its name, text, what it includes, its address (the card's
+  link), its photo (`data-photo`) and, for a service, its division (`data-division`)
+- `service.html`, `division.html`: the page of one service and of one division; the build makes one
+  page per card, filling in the card's text and photo (the `{{...}}` marks)
+- `approach.html`, `contact.html`: one page each
 
-The list of pages (their parts, title and description) is at the top of `build.mjs`.
+In the components, `<!--list:services-->` and `<!--list:divisions-->` are filled in by the build with a link
+to each service or division page (the navbar's lists, the menu, the bar of a section's pages), so a new
+card shows everywhere at once.
+
+The list of pages (their parts, title and description) is at the top of `build.mjs`, with the titles of
+the service and division pages (their descriptions are the cards' texts).
 `src/i18n/fr.json` and `src/i18n/ar.json` hold the French and Arabic text, keyed by the English
-text. The build writes the ten pages to `site/` (`site/index.html`, `site/services/index.html`...
-and the same under `site/ar/`):
+text. The build writes the thirty pages to `site/` (`site/index.html`, `site/services/index.html`,
+`site/services/voyages-visas/index.html`... and the same under `site/ar/`):
 
     npm i                   # once: esbuild (compression) and the test tools
     node build.mjs
@@ -47,7 +80,7 @@ dictionaries. The build stops and lists any text that has no translation, so no 
 left on the live site. Messages shown by the scripts (form errors, menu button) are in the
 `js` part of each dictionary.
 
-In the components, links to other pages are written from the site root (`/contact/`, `/#about`).
+In the components, links to other pages are written from the site root (`/contact/`, `/services/voyages-visas/`).
 The build makes them relative, so the site works in any folder (GitHub Pages serves it under
 `/saheltech-3d/`), and it stops on a link to a page that does not exist.
 
@@ -82,37 +115,21 @@ go nowhere. WhatsApp is already a link.
   animation has played. Where the browser allows it, the dunes are drawn in a background thread
   (a worker with an OffscreenCanvas), so scrolling stays smooth while they move.
 - Scroll effects measure sizes only when the browser reports them (no forced layouts).
-- Photos are AVIF (about a third smaller), with WebP for browsers that cannot show AVIF. The
-  division photos come in three sizes (560, 720 and 960 px); the browser picks the one the screen
-  needs, and photos load only when they come near.
+- Photos are AVIF (about a third smaller), with WebP for browsers that cannot show AVIF, one on each
+  service and division page. The service photos come in two sizes (520 and 960 px), the division
+  photos in three (560, 720 and 960 px); the browser picks the one the screen needs.
 - The Latin fonts are cut down to the letters the pages use (commands in CREDITS.md); the build
   warns if new text needs a letter they lack.
 - The hero's faint grain is drawn once by the script into a small tile that repeats (it was a live
   SVG noise filter, which the graphics chip had to compute again each time).
-- The services are cards that pile up as you scroll (each one sticks a little lower than the one
-  before). Each card is as tall as its own text, so there is no empty space in the shorter ones; the
-  card under a shorter one is trimmed behind it, so nothing shows below the card on top, and the pile
-  leaves the screen in one piece. On computers, the photos are beside the pile: each one comes up into
-  the frame with its card, over the one before (which darkens), the counter shows the card on top, and
-  the frame ends where that card ends. Six photos (AVIF, WebP fallback) in two sizes (520 and 960 px),
-  loaded when the section comes near; with reduce motion the photo simply changes. Phones and tablets
-  show the cards without photos and download none. Where the window is too low for a card, the pile
-  sticks a little higher; a card still too tall for its place (a long text on a small phone) sticks
-  higher on its own, after its top has been read, so its bottom stays above the phone's action bar.
-  On phones that is measured with the address bar showing, so the pile stays put when the bar hides
-  as you scroll (`tests/svc.mjs` checks 13 screen sizes, both languages).
+- The services and divisions pages used to be long scroll effects (cards piling up with their photos,
+  then the divisions held on screen while their cards slid sideways). On 2026-12-19 they became short
+  grids of cards, with a page for each service and division, so every page is about two to four
+  screens long and nothing is held or pinned while scrolling.
 - Memory: the site uses the computer's own mouse pointer (the drawn ring that followed it, which
   needed work on every frame, was removed on 2026-12-17). The 3D has no depth buffer (it never needed
   one), headline lines no longer keep a graphics layer each, and the sliding words and scroll hint
   pause off screen. `tests/memory.mjs` measures it (graphics memory about 20-35% lower than before).
-- The three divisions are held on screen while their cards slide sideways, on laptops, tablets and
-  phones alike, and every screen takes about one screen of scrolling per card. On phones the heading
-  scrolls away before the cards stop, so the cards get the whole screen and the photos keep their
-  height (`tests/divisions.mjs` and `tests/cards-fit.mjs` check it). The page's first script decides
-  whether the cards will be pinned before anything shows (`<html class="pin">`, or `no-pin` for the
-  swipe row, also without JavaScript), so nothing jumps when the scripts start. Cards that come in
-  from off screen fade in as they slide in; cards on screen from the start are never faded, so their
-  text keeps full contrast.
 - Scripts and styles are compressed by the build; the page loses its comments and indentation.
 - Offline copy and fast repeat visits: `site/sw.js` (a service worker, written by the build) keeps
   the files a visitor has downloaded. The next visit loads from the phone, and the site still
@@ -128,21 +145,26 @@ go nowhere. WhatsApp is already a link.
 - Accessibility: text contrast meets WCAG AA (the blue is #2a67ff, 4.7:1 on white), and every
   control has a name in the page's language.
 
-Measured on 2026-12-18 with Lighthouse on a simulated mid-range phone, in a fresh browser (as
-PageSpeed Insights does): accessibility, best practices, SEO and agentic browsing 100 on all ten
-pages, and no layout shift above 0.006. Performance swings between runs on this computer: 95-100 on
-nine pages in one run, 75-91 in later ones. The blocking time is the part that changes, also for an
-unchanged page, so compare two builds with `tests/compare.mjs`, which alternates their runs.
+Measured on 2026-12-19 with Lighthouse on a simulated mid-range phone, in a fresh browser (as
+PageSpeed Insights does): accessibility, best practices, SEO and agentic browsing 100 on all thirty
+pages, layout shift 0 on every page, first paint 0.8-1.1 s, main content 0.8-1.7 s. Performance swings
+between runs on this computer: 69-98 that day (with little free memory), 95-100 on nine of the ten
+earlier pages in one run on 2026-12-18. The blocking time is the part that changes, also for an
+unchanged page: nearly all of it is the browser's own work, which Lighthouse cannot tie to the page
+(one page measured 870 ms, then 4,240 ms), while the site's script takes about 60 ms. So compare two
+builds with `tests/compare.mjs`, which alternates their runs: against the five-page build, four runs
+each, the median went from 79 to 85 on Notre méthode and from 71 to 72 on the home page.
 
 ## Search engines
 - Each page has its own title and description (see the table above). It names its own address
   (canonical) and the address of the same page in the other language (hreflang; French is the default).
-- `site/sitemap.xml` lists the ten pages, each with its other-language address and the date it last
+- `site/sitemap.xml` lists the thirty pages, each with its other-language address and the date it last
   changed (the build keeps the old date for a page that has not changed).
 - Structured data (schema.org JSON-LD): on the home page, the business (name, phone, email,
-  N'Djamena) and the site; on the other pages, the page and its breadcrumb (Home > page); on the
-  services page, the six services, each provided by SahelTech in Chad. The contact page is marked
-  as a contact page.
+  N'Djamena) and the site; on the other pages, the page and its breadcrumb (Home > page, or Home >
+  Services > the service); on the services page, the six services with their pages, each provided by
+  SahelTech in Chad; on each service's page, that service. The about page is marked as an about page,
+  the services and divisions pages as collections, the contact page as a contact page.
 - Link previews (Open Graph and X cards): title, description and picture on every page.
 - One main title (h1) per page; the cards and steps under it are h2.
 - `site/404.html`: a page-not-found page in both languages, shown by GitHub Pages for any wrong
@@ -200,38 +222,41 @@ the Arabic page).
 
 ## Checks
     npm i                         # playwright-core, lighthouse and esbuild (uses installed Chrome)
-    node tests/pages.mjs          # the ten pages, laptop and phone: errors, anything the security policy blocks,
+    node tests/pages.mjs          # every page, laptop and phone: errors, anything the security policy blocks,
                                   # one h1 and heading order, width; screenshots in shots/pages
-    node tests/check.mjs          # the home page with its 3D, then the other four: screenshots in shots/ (made when
+    node tests/check.mjs          # the home page with its 3D, then every other page: screenshots in shots/ (made when
                                   # needed, not kept), console errors, anything blocked, title lines, width
+    node tests/nav.mjs            # the navbar (from 744 px) or the Menu button (below), checked every 8 px; the navbar's
+                                  # lists with a mouse, the keyboard and a finger; the menu's lists; the open page marked
     node tests/form.mjs           # form validation, then WhatsApp + email buttons when sending fails or is slow, and
                                   # the form without JavaScript (no real email is sent)
-    node tests/responsive.mjs     # the five pages: width and tap sizes from 320 px phones to 2560 px screens
-    node tests/divisions.mjs      # sideways cards: pinning, which card is on screen, photo heights
-    node tests/cards-fit.mjs      # division cards on 29 screen sizes, both languages: text fits, nothing cut
-    node tests/cutoff.mjs         # text cut off anywhere on the five pages (measures the letters), both languages
-    node tests/swipe.mjs          # the swipe row of cards (with reduce motion, or a window under 340 px tall)
-    node tests/manners.mjs        # 8 ways in: finger swipes on a slow phone, slow 3G, data saver, reduce motion,
-                                  # no JavaScript, keyboard only, 200% zoom, Edge; then the header (part 9).
+    node tests/responsive.mjs     # every page: width and tap sizes from 320 px phones to 2560 px screens
+    node tests/cutoff.mjs         # text cut off anywhere on every page (measures the letters), menu and navbar lists open,
+                                  # both languages (or one: add the address, then fr or ar; about five minutes each)
+    node tests/manners.mjs        # 8 ways in: a finger on a slow phone, slow 3G, data saver, reduce motion, no JavaScript,
+                                  # keyboard only, 200% zoom, Edge; then the header (part 9).
                                   # Each part opens the pages that have what it tests
     tests/wsl-browsers.sh         # Firefox and Safari's engine (WebKit), laptop and phone sizes, iPhone 13 and SE:
                                   # wsl -d Ubuntu-24.04 -- bash tests/wsl-browsers.sh (sets them up without admin
-                                  # rights, then runs tests/engines.mjs; on Windows, Smart App Control can block them)
+                                  # rights, then runs tests/engines.mjs; on Windows, Smart App Control can block them).
+                                  # Add firefox or webkit at the end to test one of them
     node tests/lang.mjs           # language switch: which page opens, one tap on the globe (same page, other language),
                                   # choice remembered, Back button, old one-page links (#services...) open their pages
     node tests/social.mjs         # social icons: links and "coming soon"
-    node tests/svc.mjs            # services: the cards pile up as you scroll, photos come up with them (13 sizes, both languages)
     node tests/memory.mjs [a] [b] # memory in a fresh Chrome (page, graphics, all processes), laptop and phone; two addresses compare two builds
     node tests/slow3g.mjs         # load time and size on a slow phone connection
     node tests/offline.mjs        # offline copy: visit once, reload with no network; a page visited once opens offline
-    node tests/lighthouse.mjs [addresses]   # Lighthouse scores, the ten pages unless addresses are given (--desktop, --warm, --trace)
+    node tests/lighthouse.mjs [addresses]   # Lighthouse scores, every page unless addresses are given (--desktop, --warm, --trace)
     node tests/compare.mjs <a> <b> [runs] [page, e.g. ar/services/]   # Lighthouse on two builds, several runs each
-    node tests/visual.mjs <dir>   # full-page screenshots of the five pages; compare two runs to prove a change is invisible
+    node tests/visual.mjs <dir>   # full-page screenshots of every page; compare two runs to prove a change is invisible
 
-Each test opens the pages it needs from the address it is given: the French site by default; add
-`ar/` for the Arabic one, for example `node tests/form.mjs http://localhost:5173/ar/`. `pages`,
-`cards-fit`, `cutoff`, `photo-even`, `svc` and `manners` check both languages themselves: give them
-the site's address.
+The tests read the list of pages from `site/sitemap.xml` (`tests/site-pages.mjs`), so run `node build.mjs`
+first. Each test opens the pages it needs from the address it is given: the French site by default; add
+`ar/` for the Arabic one, for example `node tests/form.mjs http://localhost:5173/ar/`. `pages`, `nav`,
+`cutoff`, `lang` and `manners` check both languages themselves: give them the site's address.
+On a computer short of memory, run the long ones in pieces, one after the other: `manners.mjs <address> 1,2,3`
+(its parts), `responsive.mjs <address> phone` (or tablet, laptop, desk), `cutoff.mjs <address> fr` (or ar),
+`wsl-browsers.sh firefox` (or webkit).
 
 ## Copyright
 © 2026 SahelTech. All rights reserved: see [LICENSE](LICENSE). The photos, fonts and social
@@ -245,11 +270,11 @@ their metadata. The globe icon is drawn for this site.
 - `src/components/`: the parts of the pages, in English (one small HTML file each, see above)
 - `src/i18n/fr.json`, `src/i18n/ar.json`: French and Arabic text
 - `src/style.css`: design system and layout (compressed and inlined by `build.mjs`)
-- `src/js/main.js`: menu, language switch, scroll animations, divisions, services, form
+- `src/js/main.js`: navbar lists and menu, language switch, scroll animations, form
 - `src/js/scene.js`: WebGL hero in plain WebGL (dune lines, drifting sand, hover and hold); runs
   in a background worker or on the page
 - `src/social.mjs`: social media addresses
-- `build.mjs`: the list of pages; builds the ten pages (with their search-engine and security tags),
+- `build.mjs`: the list of pages; builds the thirty pages (with their search-engine and security tags),
   the compressed scripts, `site/sw.js`, `site/sitemap.xml` and `site/404.html`
 - `serve.mjs`: local preview server (`node serve.mjs [port] [folder]`); like GitHub Pages, it shows
   `site/404.html` for an address that does not exist

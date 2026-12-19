@@ -1,23 +1,40 @@
-  <!-- Header (every page) -->
+  <!-- Header (every page). Laptops and tablets: the main pages as a navbar, with the service and division
+       pages in drop-down lists. Phones (680px wide or less): the Menu button and the overlay menu instead
+       (style.css). build.mjs fills the lists (the list: markers) from the cards in services.html and
+       divisions.html. -->
   <header class="header" id="header">
     <a class="header__logo" href="/" aria-label="SahelTech, home">Sahel<span>Tech</span></a>
+    <nav class="nav" aria-label="Main">
+      <ul class="nav__list">
+        <li class="nav__item"><a class="nav__link" href="/a-propos/">About</a></li>
+        <li class="nav__item"><a class="nav__link" href="/services/">Services</a><button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-services" aria-label="Services list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <ul class="nav__sub" id="nav-services"><!--list:services--></ul></li>
+        <li class="nav__item"><a class="nav__link" href="/departements/">Divisions</a><button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-divisions" aria-label="Divisions list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <ul class="nav__sub" id="nav-divisions"><!--list:divisions--></ul></li>
+        <li class="nav__item"><a class="nav__link" href="/methode/">How we work</a></li>
+        <li class="nav__item"><a class="nav__link" href="/contact/">Contact</a></li>
+      </ul>
+    </nav>
     <div class="header__right">
       <!--i18n:lang-header-->
-      <a class="btn btn--ghost magnetic" href="/contact/"><span>Start a project</span></a>
-      <button class="menu-btn magnetic" id="menu-btn" aria-expanded="false" aria-controls="menu"><span class="menu-btn__lines"><i></i><i></i></span><span class="menu-btn__text">Menu</span></button>
+      <a class="btn btn--ghost magnetic header__cta" href="/contact/"><span>Start a project</span></a>
+      <button class="menu-btn magnetic" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-btn__lines"><i></i><i></i></span><span class="menu-btn__text">Menu</span></button>
     </div>
   </header>
 
-  <!-- Overlay menu (every page) -->
+  <!-- Overlay menu (phones only, opened by the Menu button). The arrow next to Services and Divisions shows
+       their pages. -->
   <nav class="menu" id="menu" aria-label="Main" hidden>
     <div class="menu__bg"></div>
     <div class="menu__inner">
       <ol class="menu__list">
-        <li><a href="/services/"><span class="mono">01</span><em>Services</em></a></li>
-        <li><a href="/departements/"><span class="mono">02</span><em>Divisions</em></a></li>
-        <li><a href="/methode/"><span class="mono">03</span><em>How we work</em></a></li>
-        <li><a href="/#about"><span class="mono">04</span><em>About</em></a></li>
-        <li><a href="/contact/"><span class="mono">05</span><em>Contact</em></a></li>
+        <li><a class="menu__link" href="/a-propos/"><span class="mono">01</span><em>About</em></a></li>
+        <li><a class="menu__link" href="/services/"><span class="mono">02</span><em>Services</em></a><button class="menu__toggle" type="button" aria-expanded="false" aria-controls="menu-services" aria-label="Services list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <ul class="menu__sub" id="menu-services"><!--list:services--></ul></li>
+        <li><a class="menu__link" href="/departements/"><span class="mono">03</span><em>Divisions</em></a><button class="menu__toggle" type="button" aria-expanded="false" aria-controls="menu-divisions" aria-label="Divisions list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <ul class="menu__sub" id="menu-divisions"><!--list:divisions--></ul></li>
+        <li><a class="menu__link" href="/methode/"><span class="mono">04</span><em>How we work</em></a></li>
+        <li><a class="menu__link" href="/contact/"><span class="mono">05</span><em>Contact</em></a></li>
       </ol>
       <div class="menu__aside">
         <p class="mono label">Reach us</p>

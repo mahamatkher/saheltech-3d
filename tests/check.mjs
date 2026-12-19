@@ -1,16 +1,17 @@
-// The main check, on a laptop and a phone: the home page with its 3D, then the four other pages, with
+// The main check, on a laptop and a phone: the home page with its 3D, then every other page (site/sitemap.xml), with
 // screenshots of each part in shots/. It reports console errors and warnings, files that fail to load,
 // anything the pages' Content Security Policy blocks, title lines that never show and pages wider than
 // the window.
 // Run: node tests/check.mjs [http://localhost:5173/]   (and again with /ar/)
 import { chromium } from 'playwright-core';
 import { existsSync, mkdirSync } from 'node:fs';
+import { SLUGS, nameOf } from './site-pages.mjs';
 const url = process.argv[2] || 'http://localhost:5173/';
 mkdirSync('shots', { recursive: true });   // screenshots go there (not kept in git)
 const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const errors = [];
-const OTHER_PAGES = [['services', 'services/'], ['divisions', 'departements/'], ['approach', 'methode/'], ['contact', 'contact/']];
+const OTHER_PAGES = SLUGS.filter(Boolean).map((s) => [nameOf(s), s]);
 
 async function open(ctx, tag, path) {
   const page = await ctx.newPage();
@@ -60,7 +61,7 @@ async function run(name, viewport, mobile = false) {
     await page.screenshot({ path: `shots/${name}-home-2-hold.png` });
     await page.mouse.up();
   }
-  for (const [k, sel] of Object.entries({ about: '#about', mission: '.mission', explore: '.explore' })) {
+  for (const [k, sel] of Object.entries({ explore: '.explore' })) {
     const y = await page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top + window.scrollY, sel);
     await page.evaluate((yy) => window.scrollTo(0, yy), y + H * 0.15);
     await page.waitForTimeout(1600);
@@ -71,8 +72,9 @@ async function run(name, viewport, mobile = false) {
   await page.screenshot({ path: `shots/${name}-home-4-footer.png` });
   await report(page, `${name} home`);
   await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400); await page.mouse.wheel(0, -50); await page.waitForTimeout(1200);
-  await page.click('#menu-btn'); await page.waitForTimeout(1400);
-  await page.screenshot({ path: `shots/${name}-home-5-menu.png` });
+  // phones: the menu; laptops: the navbar's list of services (the pointer over Services)
+  if (mobile) { await page.click('#menu-btn'); await page.waitForTimeout(1400); } else { await page.hover('.nav__item:nth-child(2) .nav__link'); await page.waitForTimeout(600); }
+  await page.screenshot({ path: `shots/${name}-home-5-${mobile ? 'menu' : 'navbar'}.png` });
   await page.close();
   // the other pages: their top, then scrolled through to the end
   for (const [k, path] of OTHER_PAGES) {

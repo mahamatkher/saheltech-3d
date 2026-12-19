@@ -1,0 +1,16 @@
+    <!-- One service: the page of each card in services.html. build.mjs fills the double-brace markers from the
+         card (its number, division, name, text, details and photo). -->
+    <nav class="subnav" aria-label="Services"><ul class="subnav__list"><!--list:subnav-services--></ul></nav>
+    <section class="service section">
+      <div class="wrap service__grid">
+        <div class="service__text intro">
+          <nav class="eyebrow mono crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="star" aria-hidden="true">✦</span><a href="/services/">What we do</a><span class="star" aria-hidden="true">✦</span><span aria-current="page">{{name}}</span></nav>
+          <p class="scard__top mono"><span class="scard__num">{{num}}</span><a class="scard__tag" href="/{{division}}">{{tag}}</a></p>
+          <h1 class="h2"><span class="line"><span>{{name}}</span></span></h1>
+          <p class="service__lead">{{text}}</p>
+          <ul class="chips mono">{{chips}}</ul>
+          <a class="btn btn--solid magnetic" href="/contact/"><span>Start a project</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="service__media">{{photo}}</div>
+      </div>
+    </section>

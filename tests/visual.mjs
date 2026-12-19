@@ -1,12 +1,13 @@
-// Full-page screenshots of the five pages with motion and the 3D turned off, so two versions of the
+// Full-page screenshots of every page with motion and the 3D turned off, so two versions of the
 // site can be compared pixel by pixel (proves a change left the look untouched).
 // Usage: node tests/visual.mjs <output folder> [url]   (saves <folder>/<desktop|phone>-<page>.png)
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
+import { SLUGS, nameOf } from './site-pages.mjs';
 
 const out = process.argv[2] || 'shots/visual';
 const url = process.argv[3] || 'http://localhost:5173/';
-const PAGES = [['home', ''], ['services', 'services/'], ['divisions', 'departements/'], ['approach', 'methode/'], ['contact', 'contact/']];
+const PAGES = SLUGS.map((s) => [nameOf(s), s]);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 for (const [name, w, h, mobile] of [['desktop', 1440, 900, false], ['phone', 390, 844, true]]) {

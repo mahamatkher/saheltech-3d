@@ -76,4 +76,4 @@ node serve.mjs 5190 > /dev/null 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2> /dev/null' EXIT
 sleep 1
-node tests/engines.mjs http://localhost:5190/
+node tests/engines.mjs http://localhost:5190/ "$@"   # e.g. bash tests/wsl-browsers.sh firefox

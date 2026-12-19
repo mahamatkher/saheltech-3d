@@ -1,0 +1,20 @@
+    <!-- One division: the page of each card in divisions.html. build.mjs fills the double-brace markers from the
+         card (its number, name, text, list and photo), and lists the services that belong to it. -->
+    <nav class="subnav" aria-label="Divisions"><ul class="subnav__list"><!--list:subnav-divisions--></ul></nav>
+    <section class="division section">
+      <div class="wrap division__grid">
+        <div class="division__text intro">
+          <nav class="eyebrow mono crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="star" aria-hidden="true">✦</span><a href="/departements/">Divisions</a><span class="star" aria-hidden="true">✦</span><span aria-current="page">{{tag}}</span></nav>
+          <p class="mono dcard__idx">{{idx}}</p>
+          <h1 class="h2"><span class="line"><span>{{name}}</span></span></h1>
+          <p class="division__lead">{{text}}</p>
+          <ul class="division__list mono">{{list}}</ul>
+          <a class="btn btn--solid magnetic" href="/contact/"><span>Talk to us</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="division__media">{{photo}}</div>
+      </div>
+      <div class="wrap division__more">
+        <h2 class="eyebrow mono"><span class="star">✦</span> Services</h2>
+        <ol class="explore__list explore__list--sm">{{services}}</ol>
+      </div>
+    </section>

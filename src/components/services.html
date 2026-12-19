@@ -1,4 +1,7 @@
-    <!-- Services (services page) -->
+    <!-- Services (services page): a card for each service, opening its page. Each card is also the source of
+         that page: build.mjs makes services/<address>/ from it with service.html (data-photo: its photo in
+         assets/img; data-division: the page of the division it belongs to), and fills the menus' lists. -->
+    <nav class="subnav" aria-label="Services"><ul class="subnav__list"><!--list:subnav-services--></ul></nav>
     <section class="services section" id="services">
       <div class="wrap">
         <div class="section-head intro">
@@ -6,57 +9,49 @@
           <h1 class="h2"><span class="line"><span>Six services.</span></span> <span class="line"><span><em>One</em> company.</span></span></h1>
           <p class="section-head__note">Not sure which service to choose? Describe what you need and we will point you to the best-suited team.</p>
         </div>
-        <!-- the cards pile up as you scroll (style.css, main.js); on wide screens the photo of the card on top shows beside them -->
-        <div class="svc-stack">
-          <ul class="svc" id="svc">
-            <li class="scard">
-              <p class="scard__top mono"><span class="scard__num">01</span><span class="scard__tag">Technology</span></p>
-              <h2 class="scard__name">Websites &amp; mobile apps</h2>
-              <p class="scard__text">We build websites and mobile apps for businesses and organisations, designed around the people who will use them and built to grow with you.</p>
-              <ul class="chips mono"><li>Company websites &amp; portals</li><li>Online shops</li><li>Android &amp; iOS apps</li></ul>
-            </li>
-            <li class="scard">
-              <p class="scard__top mono"><span class="scard__num">02</span><span class="scard__tag">Technology</span></p>
-              <h2 class="scard__name">Business software</h2>
-              <p class="scard__text">Ready-made software rarely matches the way a business really works. We build software around your processes, so it takes over repetitive tasks and gives you clear reports.</p>
-              <ul class="chips mono"><li>ERP &amp; CRM systems</li><li>Process automation</li><li>Database design</li></ul>
-            </li>
-            <li class="scard">
-              <p class="scard__top mono"><span class="scard__num">03</span><span class="scard__tag">Technology</span></p>
-              <h2 class="scard__name">IT support &amp; training</h2>
-              <p class="scard__text">We keep your computers and network working, and train your staff to use their tools with confidence.</p>
-              <ul class="chips mono"><li>Helpdesk support</li><li>Network set-up &amp; management</li><li>IT training for staff</li></ul>
-            </li>
-            <li class="scard">
-              <p class="scard__top mono"><span class="scard__num">04</span><span class="scard__tag">Technology</span></p>
-              <h2 class="scard__name">CCTV &amp; security</h2>
-              <p class="scard__text">We design, install and maintain camera, access-control and alarm systems for offices, shops and other premises.</p>
-              <ul class="chips mono"><li>HD surveillance cameras</li><li>Access control</li><li>Alarms &amp; alerts</li></ul>
-            </li>
-            <li class="scard">
-              <p class="scard__top mono"><span class="scard__num">05</span><span class="scard__tag">Digital</span></p>
-              <h2 class="scard__name">Digital payment solutions</h2>
-              <p class="scard__text">We connect your business to payment gateways and mobile money, so customers can pay you more easily and you can keep track of what comes in.</p>
-              <ul class="chips mono"><li>Payment gateway integration</li><li>Mobile money</li><li>Secure payment portals</li></ul>
-            </li>
-            <li class="scard">
-              <p class="scard__top mono"><span class="scard__num">06</span><span class="scard__tag">Travel</span></p>
-              <h2 class="scard__name">Travel &amp; visas</h2>
-              <p class="scard__text">For work trips or personal travel, we prepare visa files and book flights and hotels, and we keep you informed at each step.</p>
-              <ul class="chips mono"><li>Visa applications</li><li>Flight &amp; hotel booking</li><li>Business travel</li></ul>
-            </li>
-          </ul>
-          <div class="svc-media" aria-hidden="true">
-            <div class="svc-media__frame">
-              <picture><source type="image/avif" srcset="assets/img/svc-web-520.avif 520w, assets/img/svc-web-960.avif 960w" sizes="min(52vh, 480px)"><img class="is-on" src="assets/img/svc-web-520.webp" srcset="assets/img/svc-web-520.webp 520w, assets/img/svc-web-960.webp 960w" sizes="min(52vh, 480px)" width="520" height="650" alt="" loading="lazy" decoding="async"></picture>
-              <picture><source type="image/avif" srcset="assets/img/svc-software-520.avif 520w, assets/img/svc-software-960.avif 960w" sizes="min(52vh, 480px)"><img src="assets/img/svc-software-520.webp" srcset="assets/img/svc-software-520.webp 520w, assets/img/svc-software-960.webp 960w" sizes="min(52vh, 480px)" width="520" height="650" alt="" loading="lazy" decoding="async"></picture>
-              <picture><source type="image/avif" srcset="assets/img/svc-support-520.avif 520w, assets/img/svc-support-960.avif 960w" sizes="min(52vh, 480px)"><img src="assets/img/svc-support-520.webp" srcset="assets/img/svc-support-520.webp 520w, assets/img/svc-support-960.webp 960w" sizes="min(52vh, 480px)" width="520" height="650" alt="" loading="lazy" decoding="async"></picture>
-              <picture><source type="image/avif" srcset="assets/img/svc-cctv-520.avif 520w, assets/img/svc-cctv-960.avif 960w" sizes="min(52vh, 480px)"><img src="assets/img/svc-cctv-520.webp" srcset="assets/img/svc-cctv-520.webp 520w, assets/img/svc-cctv-960.webp 960w" sizes="min(52vh, 480px)" width="520" height="650" alt="" loading="lazy" decoding="async"></picture>
-              <picture><source type="image/avif" srcset="assets/img/svc-payments-520.avif 520w, assets/img/svc-payments-960.avif 960w" sizes="min(52vh, 480px)"><img src="assets/img/svc-payments-520.webp" srcset="assets/img/svc-payments-520.webp 520w, assets/img/svc-payments-960.webp 960w" sizes="min(52vh, 480px)" width="520" height="650" alt="" loading="lazy" decoding="async"></picture>
-              <picture><source type="image/avif" srcset="assets/img/svc-travel-520.avif 520w, assets/img/svc-travel-960.avif 960w" sizes="min(52vh, 480px)"><img src="assets/img/svc-travel-520.webp" srcset="assets/img/svc-travel-520.webp 520w, assets/img/svc-travel-960.webp 960w" sizes="min(52vh, 480px)" width="520" height="650" alt="" loading="lazy" decoding="async"></picture>
-              <p class="svc-media__count mono"><span id="svc-count">01</span> / 06</p>
-            </div>
-          </div>
-        </div>
+        <ul class="sgrid">
+          <li class="scard" data-photo="svc-web" data-division="departements/technologie/">
+            <p class="scard__top mono"><span class="scard__num">01</span><span class="scard__tag">Technology</span></p>
+            <h2 class="scard__name"><a href="/services/sites-web-applications/">Websites &amp; mobile apps</a></h2>
+            <p class="scard__text">We build websites and mobile apps for businesses and organisations, designed around the people who will use them and built to grow with you.</p>
+            <ul class="chips mono"><li>Company websites &amp; portals</li><li>Online shops</li><li>Android &amp; iOS apps</li></ul>
+            <svg class="scard__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </li>
+          <li class="scard" data-photo="svc-software" data-division="departements/technologie/">
+            <p class="scard__top mono"><span class="scard__num">02</span><span class="scard__tag">Technology</span></p>
+            <h2 class="scard__name"><a href="/services/logiciels-de-gestion/">Business software</a></h2>
+            <p class="scard__text">Ready-made software rarely matches the way a business really works. We build software around your processes, so it takes over repetitive tasks and gives you clear reports.</p>
+            <ul class="chips mono"><li>ERP &amp; CRM systems</li><li>Process automation</li><li>Database design</li></ul>
+            <svg class="scard__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </li>
+          <li class="scard" data-photo="svc-support" data-division="departements/technologie/">
+            <p class="scard__top mono"><span class="scard__num">03</span><span class="scard__tag">Technology</span></p>
+            <h2 class="scard__name"><a href="/services/support-informatique/">IT support &amp; training</a></h2>
+            <p class="scard__text">We keep your computers and network working, and train your staff to use their tools with confidence.</p>
+            <ul class="chips mono"><li>Helpdesk support</li><li>Network set-up &amp; management</li><li>IT training for staff</li></ul>
+            <svg class="scard__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </li>
+          <li class="scard" data-photo="svc-cctv" data-division="departements/technologie/">
+            <p class="scard__top mono"><span class="scard__num">04</span><span class="scard__tag">Technology</span></p>
+            <h2 class="scard__name"><a href="/services/videosurveillance-securite/">CCTV &amp; security</a></h2>
+            <p class="scard__text">We design, install and maintain camera, access-control and alarm systems for offices, shops and other premises.</p>
+            <ul class="chips mono"><li>HD surveillance cameras</li><li>Access control</li><li>Alarms &amp; alerts</li></ul>
+            <svg class="scard__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </li>
+          <li class="scard" data-photo="svc-payments" data-division="departements/numerique/">
+            <p class="scard__top mono"><span class="scard__num">05</span><span class="scard__tag">Digital</span></p>
+            <h2 class="scard__name"><a href="/services/paiement-numerique/">Digital payment solutions</a></h2>
+            <p class="scard__text">We connect your business to payment gateways and mobile money, so customers can pay you more easily and you can keep track of what comes in.</p>
+            <ul class="chips mono"><li>Payment gateway integration</li><li>Mobile money</li><li>Secure payment portals</li></ul>
+            <svg class="scard__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </li>
+          <li class="scard" data-photo="svc-travel" data-division="departements/voyages/">
+            <p class="scard__top mono"><span class="scard__num">06</span><span class="scard__tag">Travel</span></p>
+            <h2 class="scard__name"><a href="/services/voyages-visas/">Travel &amp; visas</a></h2>
+            <p class="scard__text">For work trips or personal travel, we prepare visa files and book flights and hotels, and we keep you informed at each step.</p>
+            <ul class="chips mono"><li>Visa applications</li><li>Flight &amp; hotel booking</li><li>Business travel</li></ul>
+            <svg class="scard__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </li>
+        </ul>
       </div>
     </section>

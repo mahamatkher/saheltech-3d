@@ -1,7 +1,7 @@
 /*! © 2026 SahelTech. All rights reserved. Do not copy or reuse without written permission. */
-// SahelTech site behaviour: menu, scroll animations, divisions, services, form.
+// SahelTech site behaviour: navbar and menu, scroll animations, the 3D dunes, form.
 // One script for every page: each part runs only on the pages that have it (the 3D dunes on the home page,
-// the service cards on the services page, and so on).
+// the form on the contact page, and so on).
 // No libraries: everything uses built-in browser features to keep the pages light.
 // Edit this file in src/js/; node build.mjs writes the compressed copy the site loads.
 const $ = (s, r = document) => r.querySelector(s);
@@ -11,8 +11,7 @@ const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // Messages in the page's language (written into each page by build.mjs from src/i18n/)
 const T = JSON.parse($('#i18n').textContent);
-const rtl = document.documentElement.dir === 'rtl';
-// Very slow connection or data saver on: skip the 3D and photo preloading.
+// Very slow connection or data saver on: skip the 3D.
 const conn = navigator.connection || {};
 const lite = !!(conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''));
 if (lite) document.documentElement.classList.add('lite');
@@ -115,7 +114,7 @@ if (canvas && !lite) {
   }, INTRO_MS));
 }
 
-// ---------- Overlay menu (CSS transitions, see .menu.is-open) ----------
+// ---------- Overlay menu (phones; CSS transitions, see .menu.is-open) ----------
 const header = $('#header');
 const menu = $('#menu'), menuBtn = $('#menu-btn');
 let menuTimer = 0;
@@ -128,7 +127,7 @@ function setMenu(open) {
     menu.hidden = false;
     header.classList.remove('is-hidden');
     requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('is-open')));
-    setTimeout(() => $('.menu__list a').focus({ preventScroll: true }), 50);
+    setTimeout(() => $('.menu__link').focus({ preventScroll: true }), 50);
   } else {
     menu.classList.remove('is-open');
     menuTimer = setTimeout(() => { menu.hidden = true; }, reduce ? 0 : 800);
@@ -136,6 +135,32 @@ function setMenu(open) {
 }
 menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+// the Menu button is for phones only (style.css): a window made wider closes the menu
+const phoneWidth = window.matchMedia('(max-width: 743px)');
+const onWidth = () => { if (!phoneWidth.matches && !menu.hidden) setMenu(false); };
+if (phoneWidth.addEventListener) phoneWidth.addEventListener('change', onWidth); else phoneWidth.addListener(onWidth);
+
+// ---------- Drop-down lists: the service and division pages ----------
+// In the navbar, and inside the phone menu: an arrow button next to Services and Divisions shows their pages
+// (aria-expanded; style.css shows the list when it is "true"). In the navbar a mouse also opens a list by
+// hovering over it (style.css). One navbar list at a time; Escape, a click elsewhere or moving the keyboard
+// focus out of it closes it.
+const toggles = $$('.nav__toggle, .menu__toggle'), navToggles = $$('.nav__toggle');
+const setList = (btn, open) => btn.setAttribute('aria-expanded', String(open));
+const isOpen = (btn) => btn.getAttribute('aria-expanded') === 'true';
+const closeNavLists = (except) => navToggles.forEach((b) => { if (b !== except && isOpen(b)) setList(b, false); });
+toggles.forEach((btn) => btn.addEventListener('click', () => {
+  if (navToggles.includes(btn)) closeNavLists(btn);
+  setList(btn, !isOpen(btn));
+}));
+document.addEventListener('keydown', (e) => {
+  const open = e.key === 'Escape' && navToggles.find(isOpen);
+  if (open) { setList(open, false); open.focus(); }
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('.nav__item')) closeNavLists(); });
+$$('.nav__item').forEach((item) => item.addEventListener('focusout', (e) => {
+  if (!item.contains(e.relatedTarget)) closeNavLists();
+}));
 
 // ---------- Language switch (the globe in the header and the link in the menu) ----------
 // They are plain links to the other page. Remember the choice, so the home address opens in it
@@ -197,9 +222,9 @@ if (!reduce && 'IntersectionObserver' in window) {
   const groups = [
     ['.section .h2 .line > span', 0.1, 'rv-line'],
     ['.statement__grid .fact', 0.08],
-    ['#svc .scard', 0],
+    ['.sgrid .scard, .dgrid .dcard', 0.06],
     ['.section-head__note', 0],
-    ['.section .eyebrow, .divisions .eyebrow', 0],
+    ['.section .eyebrow', 0],
     ['.step', 0.15, 'rv-step'],
     ['.footer__word', 0],
   ];
@@ -214,7 +239,7 @@ if (!reduce && 'IntersectionObserver' in window) {
     const byParent = new Map();
     $$(sel).forEach((el) => {
       if (el.closest('.intro')) return;   // the title at the top of a page plays the opening animation instead (style.css)
-      const key = el.closest('.h2, .statement__grid, #svc, .steps') || el;
+      const key = el.closest('.h2, .statement__grid, .sgrid, .dgrid, .steps') || el;
       const i = byParent.get(key) || 0; byParent.set(key, i + 1);
       el.classList.add('rv'); if (extra) el.classList.add(extra);
       el.style.setProperty('--d', `${i * stagger}s`);
@@ -230,230 +255,22 @@ if (!reduce && 'IntersectionObserver' in window) {
 
 // ---------- Scroll-driven effects (one rAF per frame) ----------
 const heroContent = $('.hero__content'), heroHints = $$('.hero__hint, .hero__scroll');
-const divSection = $('.divisions'), divPin = $('.divisions__pin'), divTrack = $('#div-track'), divBar = $('#div-progress');
-const divHead = $('.divisions__head');
-const dcards = $$('.dcard'), dimgs = $$('.dcard__media img');
-const imgCard = dimgs.map((img) => dcards.indexOf(img.closest('.dcard')));
-// services: the cards stick one above the other (style.css); the photo beside them shows on wide screens
-const svcStack = $('.svc-stack'), scards = $$('.scard'), svcImgs = $$('.svc-media img'), svcCount = $('#svc-count');
-const svcWide = window.matchMedia('(min-width: 1001px)');
-const actionbar = $('#actionbar');
-let svcShown = 0;
-// wide screens: each photo slides up into the frame with its card (update()), over the photo before it.
-// With reduced motion the photo simply changes (style.css).
-const svcMedia = $('.svc-media'), svcFrame = $('.svc-media__frame'), svcPics = svcImgs.map((img) => img.parentElement);
-const svcMoving = !reduce && !!svcMedia, svcList = $('#svc');
-// where each card sticks, from the top of the window, and where it sits in the list when not stuck
-// (layoutServices). The photos follow those places, not the cards' boxes: a card rises 30px as it
-// appears (.rv), and a photo following its box lagged behind once that was over.
-let svcStick = [], svcOffs = [];
-const svcSet = [];   // what each photo was last set to: photos waiting below the frame or already in place are not set again
-if (svcMoving) svcMedia.classList.add('is-moving');
-// the divisions are pinned (the page scrolls them sideways) on every screen at least 340px tall: laptops,
-// tablets, phones, and most phones turned sideways; style.css sizes the cards to the screen height.
-// Pinned cards fit down to about 330px (tests/cards-fit.mjs); shorter windows get a row of cards to swipe.
-const pinnable = window.matchMedia('(min-height: 340px)');
 const DIM = 0.46;   // faintest a word gets before it brightens: still readable (3:1 contrast for large text)
 // lastY starts unknown: reading the scroll position while the page starts would force a layout
-// divDistance: how far the cards move sideways. divLength: how much page scrolling that takes (the same share
-// of a screen per card on laptops, tablets and phones). divLift: on phones the heading and note scroll away
-// before the cards stop, so the cards get the whole screen; the pin then sticks that far above the top.
-let divDistance = 0, divLength = 0, divLift = 0, divShown = 0, cardBox = [], lastY = Infinity, ticking = false;
-
-// The window's height with a phone's address bar showing (100svh). Phones hide that bar while you scroll,
-// which makes window.innerHeight grow: measured with that, the pile of service cards moved down a little
-// each time (and up again when the bar came back). 100svh stays the same. Older browsers: 100vh.
-const smallVH = document.createElement('div');
-smallVH.setAttribute('aria-hidden', 'true');
-smallVH.style.cssText = 'position:absolute;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
-document.body.appendChild(smallVH);
-
-// Called by a ResizeObserver, which runs right after the browser's own layout: measuring then
-// costs nothing. It measures now and changes styles in the next frame: changed at once, they would
-// resize the observed boxes again within this frame, which browsers report as an error
-// ("ResizeObserver loop completed with undelivered notifications", shown in Safari's console).
-// Photo above the text (phones, tablets): each photo gets the room its card's text leaves, so a card
-// with more text had a shorter photo. Every text box now takes the height of the longest one, which
-// gives the photos one size. The height is added up from the text's own parts (not the box, which the
-// min-height itself stretches), so it shrinks again when the text needs less room.
-function evenDivisionText() {
-  const stacked = dcards.length && getComputedStyle(dcards[0]).gridTemplateColumns.trim().split(/\s+/).length === 1;
-  let h = 0;
-  if (stacked) for (const c of dcards) {
-    const b = c.querySelector('.dcard__body');
-    if (!b) continue;
-    const bs = getComputedStyle(b), kids = [...b.children];
-    let sum = parseFloat(bs.paddingTop) + parseFloat(bs.paddingBottom) + (parseFloat(bs.rowGap) || 0) * Math.max(0, kids.length - 1);
-    for (const k of kids) { const ks = getComputedStyle(k); sum += k.offsetHeight + parseFloat(ks.marginTop) + parseFloat(ks.marginBottom); }
-    h = Math.max(h, Math.ceil(sum));
-  }
-  requestAnimationFrame(() => {
-    divTrack.classList.toggle('is-even', h > 0);
-    if (h > 0) divTrack.style.setProperty('--dbody-h', h + 'px'); else divTrack.style.removeProperty('--dbody-h');
-  });
-}
-
-function layoutDivisions() {
-  evenDivisionText();
-  if (pinnable.matches && !reduce) {
-    // the row's width. Once pinned, the row is exactly as wide as its cards (width: max-content), so its own
-    // width is right: its scrollWidth would also count the tilted cards sticking out, which in Arabic made
-    // the row travel about 100px too far after a resize. Before pinning it is a swipe row: scrollWidth is right.
-    const rowWidth = divSection.classList.contains('is-pinned') ? divTrack.offsetWidth : divTrack.scrollWidth;
-    const distance = Math.max(0, rowWidth - window.innerWidth);
-    // the scrolling it takes: about one screen per card on every screen, as on laptops (where the sideways
-    // distance gives 0.85 to 1.15 screens per card). Phones, tablets and big monitors moved the cards by in
-    // a third to half a screen each; phones held sideways took one and a half screens each.
-    const screen = smallVH.offsetHeight || window.innerHeight, steps = Math.max(1, dcards.length - 1);
-    const length = Math.round(Math.min(Math.max(distance, 0.9 * screen * steps), 1.15 * screen * steps));
-    // phones (style.css sets --head-away): the pin sticks above the top by the heading's height, so the
-    // heading is just out of sight and the cards sit the pin's gap below the top of the screen. Less the
-    // status bar where the page runs under it (saved to an iPhone's home screen): the track's scroll-margin-top
-    const away = getComputedStyle(divSection).getPropertyValue('--head-away').trim() === '1';
-    const safeTop = parseFloat(getComputedStyle(divTrack).scrollMarginTop) || 0;
-    const lift = away ? Math.max(0, Math.round(divPin.querySelector('.divisions__head').getBoundingClientRect().bottom - divPin.getBoundingClientRect().top - safeTop)) : 0;
-    const pinHeight = divPin.offsetHeight - divLift + lift;   // the pin is 100svh + the lift (style.css)
-    // card positions from the left of the screen: offsetLeft counts from the row of cards, which starts
-    // at the screen's left in French but far to the left of it in Arabic (the row runs right to left)
-    const rowLeft = divTrack.offsetLeft;
-    const boxes = dcards.map((c) => ({ left: (c.offsetParent === divTrack ? rowLeft : 0) + c.offsetLeft, width: c.offsetWidth }));
-    requestAnimationFrame(() => {
-      divDistance = distance; divLength = length; divLift = lift; cardBox = boxes;
-      // the section is the pin plus the scrolling length, and the pin sticks while you scroll it
-      divSection.style.setProperty('--lift', lift + 'px');
-      divSection.style.height = `${pinHeight + length}px`;
-      divSection.classList.add('is-pinned');
-      // the layout itself follows <html class="pin">, which the page's first script already set when the
-      // window allowed it (so nothing moves now); this keeps it right after a resize
-      document.documentElement.classList.replace('no-pin', 'pin');
-      requestTick();
-    });
-  } else {
-    requestAnimationFrame(() => {
-      divSection.style.height = '';
-      divSection.style.removeProperty('--lift'); divLift = 0;
-      divSection.classList.remove('is-pinned');
-      document.documentElement.classList.replace('pin', 'no-pin');
-      divTrack.style.transform = '';
-      dcards.forEach((c) => c.style.removeProperty('--ry'));
-      rowBar();   // the bar shows where the row is from the start, not only after a swipe
-      requestTick();
-    });
-  }
-}
-
-// Each card is as tall as its own text (style.css) and sticks a step lower than the one before it.
-// Where the window is too low for a card to show its bottom (above the window's bottom or the phone
-// action bar), the whole pile sticks higher (--fit), by up to SVC_LIFT px, so the pile keeps its
-// even edges. If that is not enough (a long text on a small phone), the pile stays where it is and a
-// card too tall for its place sticks higher on its own: its top has scrolled away (after being read)
-// and its bottom stays on screen. The photo frame (wide screens) gets the pile's top and height.
-// Called by a ResizeObserver like layoutDivisions, and when the window changes size.
-const SVC_LIFT = 60;
-let svcH = [], svcPad = [], svcRound = 0, svcFrameH = [], svcFrameSet = '';
-const svcClip = [], svcFade = [];   // what coverServices() last set, so nothing is set again
-function layoutServices() {
-  const cs = getComputedStyle(svcStack);
-  const top = parseFloat(cs.getPropertyValue('--stack-top')) || 0, step = parseFloat(cs.getPropertyValue('--stack-step')) || 0;
-  // the phone action bar's height plus its gap to the bottom edge
-  const abs = actionbar && getComputedStyle(actionbar);
-  const bar = abs && abs.position === 'fixed' ? actionbar.offsetHeight + (parseFloat(abs.bottom) || 0) : 0;
-  const room = (smallVH.offsetHeight || window.innerHeight) - bar - 16;
-  // + 8: the corners of a leaning card reach a little lower
-  const hs = scards.map((c) => c.offsetHeight);
-  const need = Math.max(...hs.map((h, i) => top + i * step + h + 8 - room));
-  const lift = need > 0 && need <= SVC_LIFT ? need : 0;
-  const stick = hs.map((h, i) => Math.min(top - lift + i * step, room - h - 8));
-  // each card's place in the list: the heights of the cards before it, and the list's gap
-  const gap = parseFloat(getComputedStyle(svcList).rowGap) || 0;
-  const offs = hs.map((h, i) => hs.slice(0, i).reduce((a, x) => a + x + gap, 0));
-  const ccs = getComputedStyle(scards[0]), pads = scards.map(() => parseFloat(ccs.paddingTop) || 0);
-  const mediaTop = Math.min(...stick), bottom = Math.max(...stick.map((s, i) => s + hs[i])), mediaH = bottom - mediaTop;
-  // When the end of the list comes up, it pushes the cards up as it reaches their bottom: a taller card
-  // would leave first and uncover the text of the cards above it. Each card gets the room under it that
-  // brings its bottom (margin included) level with the lowest one, so the pile leaves in one piece; the
-  // next card's negative top margin takes that room back, so the cards keep their places in the page.
-  const under = stick.map((s, i) => Math.round(bottom - s - hs[i]));
-  requestAnimationFrame(() => {   // styles change in the next frame, as in layoutDivisions
-    scards.forEach((c, i) => {
-      c.style.setProperty('--fit', (stick[i] - top - i * step) + 'px');
-      c.style.marginBottom = under[i] ? under[i] + 'px' : '';
-      c.style.marginTop = i && under[i - 1] ? -under[i - 1] + 'px' : '';
-    });
-    svcStack.style.setProperty('--media-top', mediaTop + 'px');
-    svcStack.style.setProperty('--stack-h', mediaH + 'px');
-    svcStick = stick; svcOffs = offs; svcH = hs; svcPad = pads; svcRound = parseFloat(ccs.borderBottomLeftRadius) || 0;
-    svcFrameH = stick.map((s, i) => s + hs[i] - mediaTop); svcFrameSet = '';
-    svcClip.length = 0; svcFade.length = 0;   // set them again
-    requestTick();
-  });
-}
-
-// The card on top can be shorter than the card under it. Nothing of a card may show below the cards
-// covering it: it is cut off a little above their bottom (behind them, so the cut never shows), with
-// round corners there; its edge above the next card stays. Where a card sticks well above the next
-// one (a long card on a small phone), more than its edge shows above that card: its text then fades
-// out as the next card arrives. Boxes: the cards' boxes, read by update() before any style changes.
-function coverServices(boxes) {
-  let below = Infinity;   // the lowest visible point of the card covering this one
-  for (let i = scards.length - 1; i >= 0; i--) {
-    const b = boxes[i], h = svcH[i], top = (b.top + b.bottom) / 2 - h / 2;   // a leaning card's box is a little taller
-    let keep = h, fade = 1;
-    if (i + 1 < scards.length) {
-      const nb = boxes[i + 1], nextTop = (nb.top + nb.bottom) / 2 - svcH[i + 1] / 2;
-      if (nextTop < top + h) {   // the next card has reached this one
-        keep = Math.min(h, Math.max(nextTop - top + 30, below - 24 - top));
-        if (svcStick[i + 1] - svcStick[i] > svcPad[i]) fade = clamp((nextTop - svcStick[i + 1]) / 200);
-      }
-    }
-    below = top + keep;
-    const clip = keep < h - 0.5 ? `inset(-80px 0 ${(h - keep).toFixed(1)}px 0 round 0 0 ${svcRound}px ${svcRound}px)` : '';
-    if (svcClip[i] !== clip) { svcClip[i] = clip; scards[i].style.clipPath = clip; }
-    const f = fade < 1 ? fade.toFixed(2) : '';
-    if (svcFade[i] !== f) { svcFade[i] = f; scards[i].style.setProperty('--fade', f); }
-  }
-}
-function showService(i) {
-  svcShown = i;
-  svcImgs.forEach((img, k) => img.classList.toggle('is-on', k === i));
-  svcCount.textContent = String(i + 1).padStart(2, '0');
-  svcStack.style.setProperty('--mtilt', (i % 2 ? -1.5 : 1.5) + 'deg');
-}
+let lastY = Infinity, ticking = false;
 
 function update() {
   ticking = false;
   // read all sizes first, then change styles: reading after a change would force an extra layout
   const y = window.scrollY, vh = window.innerHeight;
   const splitBoxes = splits.map(({ el }) => el.getBoundingClientRect());
-  const pinned = !!divSection && divSection.classList.contains('is-pinned');
-  const divBox = pinned ? divSection.getBoundingClientRect() : null;
-  const divTop = divBox ? divBox.top : 0;
-  // services: the card on top of the stack is the last one whose top has passed 60% of the window.
-  // With the photos moving: svcP is how far each card has come, from where cards appear (88% down the
-  // window: the reveal's rootMargin) to where it sticks (0 to 1), and the card on top is the last one past half way
-  let svcTop = -1, svcP = null;
-  const svcBox = svcStack && svcStack.getBoundingClientRect(), svcOn = !!svcBox && svcBox.bottom > 0 && svcBox.top < vh;
-  // the cards' boxes, for coverServices()
-  const svcBoxes = svcOn && svcH.length ? scards.map((c) => c.getBoundingClientRect()) : null;
-  if (svcWide.matches && svcImgs.length) {
-    if (svcOn) {
-      svcTop = 0;
-      if (svcMoving && svcOffs.length) {
-        const listTop = svcList.getBoundingClientRect().top, from = vh * 0.88;
-        svcP = scards.map((c, i) => (i ? clamp((from - listTop - svcOffs[i]) / Math.max(1, from - svcStick[i])) : 1));
-        svcP.forEach((p, i) => { if (p >= 0.5) svcTop = i; });
-      } else scards.forEach((c, i) => { if ((svcBoxes ? svcBoxes[i] : c.getBoundingClientRect()).top < vh * 0.6) svcTop = i; });
-    }
-  }
-  // header hides on scroll down and comes back on scroll up. It changes only when the page has moved: update() also
-  // runs when nothing scrolled (e.g. after the services were measured again), and must not bring it back then.
-  // ...and stays hidden over the pinned division cards on short screens (phones turned sideways), where it would cover them
-  // (phones in both directions: there the cards fill the screen, from just below its top), and on laptops too
-  // short for the section's heading to start below it (the pin's padding is 70px, the header 96px: 1280x610)
+  // the header hides on scroll down and comes back on scroll up (with an open navbar list, which closes).
   // Past the top of the page it has a white bar (style.css .is-solid), so it never sits on top of text.
-  const inPin = pinned && divTop <= 1 - divLift && divTop > -divLift - divLength;
-  const overCards = inPin && (vh <= 520 || divLift > 0 || divHead.getBoundingClientRect().top < header.offsetHeight);
-  if (!document.body.classList.contains('menu-open') && (overCards || y !== lastY)) header.classList.toggle('is-hidden', overCards || (y > 200 && y > lastY));
+  if (!document.body.classList.contains('menu-open') && y !== lastY) {
+    const hide = y > 200 && y > lastY;
+    header.classList.toggle('is-hidden', hide);
+    if (hide) closeNavLists();
+  }
   header.classList.toggle('is-solid', y > 40);
   lastY = y;
   // hero drifts and fades away, 3D camera follows
@@ -474,109 +291,36 @@ function update() {
     const n = words.length * p;
     words.forEach((w, i) => { w.style.opacity = String(DIM + (1 - DIM) * clamp(n - i)); });
   });
-  if (svcBoxes) coverServices(svcBoxes);
-  if (svcTop >= 0 && svcTop !== svcShown) showService(svcTop);
-  // the photo frame ends with the card on top: its lower part is hidden (style.css), with a short slide
-  // each time the card on top changes
-  if (svcTop >= 0 && svcFrame && svcFrameH.length) {
-    const v = (Math.max(...svcFrameH) - svcFrameH[svcTop]).toFixed(1) + 'px';
-    if (svcFrameSet !== v) { svcFrameSet = v; svcMedia.style.setProperty('--frame-cut', v); }
-  }
-  // each photo comes up from below the frame with its card. The picture inside is taller than the frame
-  // (style.css) and moves a little slower; the photo underneath darkens as the next one covers it.
-  if (svcP) svcPics.forEach((pic, i) => {
-    const p = svcP[i], over = i + 1 < svcP.length ? svcP[i + 1] : 0, set = `${p.toFixed(4)} ${over.toFixed(4)}`;
-    if (svcSet[i] === set) return;
-    svcSet[i] = set;
-    if (i) pic.style.transform = `translate3d(0, ${((1 - p) * 100).toFixed(2)}%, 0)`;
-    svcImgs[i].style.transform = `translate3d(0, ${(-11 * Math.min(1, 1 - p + over)).toFixed(2)}%, 0)`;
-    pic.style.setProperty('--dim', (0.5 * over).toFixed(3));
-  });
-  // divisions: sideways movement while pinned (card positions come from layoutDivisions)
-  if (pinned && cardBox.length) {
-    const target = clamp((-divTop - divLift) / (divLength || 1));
-    divShown += (target - divShown) * 0.18; // smoothing
-    if (Math.abs(target - divShown) < 0.0005) divShown = target;
-    const x = (rtl ? 1 : -1) * divShown * divDistance;   // Arabic: the cards come in from the left
-    divTrack.style.transform = `translate3d(${x}px, 0, 0)`;
-    divBar.style.transform = `scaleX(${divShown})`;
-    const W = window.innerWidth;
-    // the cards coming in from off screen fade in as they slide in, while the section is on screen; away
-    // from it they stay unfaded (nothing shows, and accessibility checks read the cards' text at full
-    // contrast). Cards already on screen before the row moves are never faded: on the divisions page the
-    // row shows from the start, and a half-faded card at the edge was text too faint to read.
-    const onScreen = divBox.top < vh && divBox.bottom > 0;
-    dcards.forEach((c, i) => {
-      const left = cardBox[i].left + x, right = left + cardBox[i].width;
-      const k = rtl ? clamp((right + W * 0.05) / (W * 0.6)) : clamp((W * 1.05 - left) / (W * 0.6));
-      const shownAtRest = rtl ? cardBox[i].left + cardBox[i].width > 0 : cardBox[i].left < W;
-      c.style.setProperty('--ry', `${(rtl ? 14 : -14) * (1 - k)}deg`);
-      c.style.opacity = onScreen && !shownAtRest ? String(0.35 + 0.65 * k) : '';
-    });
-    dimgs.forEach((img, i) => {
-      const box = cardBox[imgCard[i]], left = box.left + x;
-      const k = rtl ? clamp((left + box.width) / (W + box.width)) : clamp((W - left) / (W + box.width));
-      img.style.transform = `scale(1.15) translateX(${(rtl ? -1 : 1) * (-6 + 12 * k)}%)`;
-    });
-    if (divShown !== target) requestTick();
-  }
 }
 function requestTick() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
 window.addEventListener('scroll', requestTick, { passive: true });
-// measure again whenever a size changes: at the start, when fonts or photos arrive, on resize
-if (window.ResizeObserver) {
-  if (divSection) {
-    const sizes = new ResizeObserver(layoutDivisions);
-    [divPin, divTrack, ...dcards].forEach((el) => sizes.observe(el));
-  }
-  if (svcStack) {
-    const svcSizes = new ResizeObserver(layoutServices);
-    [svcStack, ...scards].forEach((el) => svcSizes.observe(el));
-  }
-} else {
-  const layout = () => { if (divSection) layoutDivisions(); if (svcStack) layoutServices(); };
-  if (divSection) window.addEventListener('resize', layoutDivisions);
-  window.addEventListener('load', layout);
-  layout();
-}
-// the window can change height without any card changing size (a phone's address bar hiding)
-if (svcStack) window.addEventListener('resize', layoutServices);
+window.addEventListener('resize', requestTick);
+requestTick();
 
-// not pinned ("reduce motion" on, or a window under 340px tall): the cards are swiped; the bar shows how far
-function rowBar() {
-  if (divSection.classList.contains('is-pinned')) return;
-  const max = divTrack.scrollWidth - divTrack.clientWidth;
-  divBar.style.transform = `scaleX(${max > 0 ? 0.25 + 0.75 * Math.abs(divTrack.scrollLeft) / max : 1})`;
-}
-if (divTrack) divTrack.addEventListener('scroll', rowBar, { passive: true });
-
-// card tilt follows the pointer (combined with the scroll rotation through CSS variables)
-if (fine && !reduce) $$('[data-tilt]').forEach((card) => {
-  card.addEventListener('pointermove', (e) => {
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--tx', `${-((e.clientY - r.top) / r.height - 0.5) * 6}deg`);
-    card.style.setProperty('--ty', `${((e.clientX - r.left) / r.width - 0.5) * 8}deg`);
+// ---------- Bar of a section's pages (services, divisions) ----------
+// On phones it scrolls sideways: bring the open page's link to the middle, without moving the page itself.
+// (Measured from the boxes, so it works the same in Arabic, where the bar runs from the right.) Measured when
+// the browser reports the sizes (a ResizeObserver, so no extra layout), and again when they change: the fonts
+// arriving change the links' widths. Not any more once the visitor has moved the bar.
+const subnav = $('.subnav__list'), subnavOpen = subnav && $('[aria-current="page"]', subnav);
+if (subnavOpen && window.ResizeObserver) {
+  const centre = new ResizeObserver(() => {
+    if (subnav.scrollWidth <= subnav.clientWidth + 1) return;
+    const r = subnavOpen.getBoundingClientRect(), box = subnav.getBoundingClientRect();
+    subnav.scrollLeft += (r.left + r.width / 2) - (box.left + box.width / 2);
   });
-  card.addEventListener('pointerleave', () => { card.style.setProperty('--tx', '0deg'); card.style.setProperty('--ty', '0deg'); });
-});
-
-// The photos below the frame are out of sight until they slide in, and browsers load a lazy photo only once
-// it is in sight: load them all when the frame comes near. (The frame is not shown on phones: no loading there.)
-if (svcMoving && 'IntersectionObserver' in window) {
-  const near = new IntersectionObserver((es) => {
-    if (es.some((e) => e.isIntersecting)) { svcImgs.forEach((img) => { img.loading = 'eager'; }); near.disconnect(); }
-  }, { rootMargin: '1200px 0px' });
-  near.observe(svcMedia);
+  centre.observe(subnav); centre.observe(subnavOpen);
+  ['pointerdown', 'wheel'].forEach((t) => subnav.addEventListener(t, () => centre.disconnect(), { once: true, passive: true }));
 }
 
 // ---------- Phone action bar ----------
+const actionbar = $('#actionbar');
 if (actionbar && 'IntersectionObserver' in window) {
-  // it shows once the top of the page has gone by: the hero on the home page, the title block on the others
+  // it shows once the top of the page has gone by: the hero on the home page, the title block on the others;
+  // and hides over the contact form
   const pageTop = $('.hero') || $('.intro'), contact = $('#contact');
-  let pastTop = !pageTop, atContact = false, atDivisions = false;
-  // hidden over the contact form, and over the pinned division cards (it would cover them)
-  const sync = () => actionbar.classList.toggle('is-on', pastTop && !atContact && !(atDivisions && divSection.classList.contains('is-pinned')));
-  if (divPin) new IntersectionObserver(([e]) => { atDivisions = e.isIntersecting; sync(); }, { threshold: 0.5 }).observe(divPin);
+  let pastTop = !pageTop, atContact = false;
+  const sync = () => actionbar.classList.toggle('is-on', pastTop && !atContact);
   if (pageTop) new IntersectionObserver(([e]) => { pastTop = !e.isIntersecting; sync(); }, { threshold: 0.25 }).observe(pageTop);
   if (contact) new IntersectionObserver((es) => { atContact = es.some((e) => e.isIntersecting); sync(); }, { threshold: 0.05 }).observe(contact);
 }

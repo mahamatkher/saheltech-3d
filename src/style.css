@@ -82,7 +82,7 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .hero__canvas.is-ready { opacity: 1; }
 
 /* Header */
-.header { position: fixed; inset: 0 0 auto; z-index: 120; display: flex; align-items: center; justify-content: space-between; padding: calc(22px + env(safe-area-inset-top)) var(--edge) 22px; transition: transform .6s var(--ease), background-color .4s, box-shadow .4s; mix-blend-mode: normal; }
+.header { position: fixed; inset: 0 0 auto; z-index: 120; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: calc(22px + env(safe-area-inset-top)) var(--edge) 22px; transition: transform .6s var(--ease), background-color .4s, box-shadow .4s; mix-blend-mode: normal; }
 .header.is-hidden { transform: translateY(-110%); }
 /* Once the page has scrolled (main.js), the header gets a white bar: on scroll up it comes back over text, which
    would otherwise run through the logo. None while the menu shows (it has its own colour) or is closing. */
@@ -92,7 +92,29 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .header__logo { padding: 10px 0; font-family: var(--sans); font-weight: 700; font-size: 24px; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
 .header__logo span { color: var(--accent); }
 .header__right { display: flex; align-items: center; gap: 14px; }
-.menu-btn { display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 500; font-size: 15px; }
+/* Navbar (laptops and tablets): the main pages, with the service and division pages in drop-down lists. A list
+   opens with the arrow button next to its page (main.js sets aria-expanded) and, with a mouse, on hover. The
+   page that is open is blue; on a service or division page, so is its section (aria-current, from build.mjs). */
+.nav { flex: 1; display: flex; justify-content: center; min-width: 0; }
+.nav__list { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: clamp(16px, 2.2vw, 36px); }
+.nav__item { position: relative; display: flex; align-items: center; }
+.nav__link { display: block; padding: 12px 0; font-size: 15px; font-weight: 500; line-height: 1.4; white-space: nowrap; color: var(--ink); transition: color .3s; }
+.nav__link:hover, .nav__link[aria-current] { color: var(--accent-2); }
+.nav__toggle { display: grid; place-items: center; width: 26px; height: 40px; margin-inline-start: 2px; color: var(--ink-2); transition: color .3s; }
+.nav__toggle:hover { color: var(--ink); }
+.nav__toggle svg, .menu__toggle svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ease); }
+.nav__toggle[aria-expanded="true"] svg, .menu__toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.nav__sub { position: absolute; top: 100%; inset-inline-start: -16px; width: max-content; min-width: 220px; max-width: min(440px, 90vw); margin: 0; padding: 8px; list-style: none; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 30px 60px -30px #0b0c0f4d; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .2s, transform .3s var(--ease), visibility 0s .3s; }
+.nav__toggle[aria-expanded="true"] + .nav__sub { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .3s var(--ease); }
+@media (hover: hover) {
+  .nav__item:hover > .nav__sub { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .3s var(--ease); }
+}
+.nav__sub a { display: flex; align-items: baseline; gap: 12px; padding: 10px 12px; border-radius: 9px; font-size: 14.5px; line-height: 1.35; white-space: nowrap; color: var(--ink); transition: background-color .25s, color .25s; }
+.nav__sub a:hover { background: var(--bg-2); }
+.nav__sub a[aria-current] { color: var(--accent-2); }
+.nav__sub .mono { flex: none; font-size: 11px; color: var(--ink-3); }
+/* the Menu button: phones only (743px wide or less, see below), which have no navbar */
+.menu-btn { display: none; align-items: center; gap: 12px; height: 52px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 500; font-size: 15px; }
 /* Language switch: a round globe button; one tap opens the page in the other language */
 .lang__btn { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid #0b0c0f26; background: #ffffffb3; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); cursor: pointer; transition: background .35s, color .35s, border-color .35s; }
 .lang__btn:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
@@ -112,13 +134,22 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 .menu.is-open .menu__bg { clip-path: circle(150% at calc(100% - 80px) 46px); }
 .menu__inner { position: relative; height: 100%; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: 1.6fr 1fr; align-items: end; gap: 40px; padding: 110px var(--edge) var(--pad); }
 .menu__list { list-style: none; margin: 0; padding: 0; }
-.menu__list li { overflow: hidden; border-top: 1px solid var(--line); }
-.menu__list a { display: flex; align-items: baseline; gap: 24px; padding: max(6px, .12em) 0 6px; font-family: var(--serif); font-size: clamp(36px, min(7vw, 9vh), 104px); line-height: 1.02; transform: translateY(110%); transition: transform .5s var(--ease), color .4s, padding .5s var(--ease); }
-.menu.is-open .menu__list a { transform: none; transition: transform .9s var(--ease) calc(.35s + var(--i, 0) * .06s), color .4s, padding .5s var(--ease); }
-.menu__list li:nth-child(2) a { --i: 1; } .menu__list li:nth-child(3) a { --i: 2; } .menu__list li:nth-child(4) a { --i: 3; } .menu__list li:nth-child(5) a { --i: 4; }
-.menu__list a span { color: var(--ink-3); }
-.menu__list a:hover { color: var(--accent-2); padding-left: 20px; }
-.menu__list a[aria-current="page"] { color: var(--accent-2); }   /* the page that is open */
+.menu__list > li { position: relative; overflow: hidden; border-top: 1px solid var(--line); }
+.menu__link { display: flex; align-items: baseline; gap: 24px; padding: max(6px, .12em) 0 6px; font-family: var(--serif); font-size: clamp(36px, min(7vw, 9vh), 104px); line-height: 1.02; transform: translateY(110%); transition: transform .5s var(--ease), color .4s, padding .5s var(--ease); }
+.menu.is-open .menu__link { transform: none; transition: transform .9s var(--ease) calc(.35s + var(--i, 0) * .06s), color .4s, padding .5s var(--ease); }
+.menu__list > li:nth-child(2) .menu__link { --i: 1; } .menu__list > li:nth-child(3) .menu__link { --i: 2; } .menu__list > li:nth-child(4) .menu__link { --i: 3; } .menu__list > li:nth-child(5) .menu__link { --i: 4; }
+.menu__link span { color: var(--ink-3); }
+.menu__link:hover { color: var(--accent-2); padding-left: 20px; }
+.menu__link[aria-current] { color: var(--accent-2); }   /* the page that is open, or its section */
+/* Services and Divisions: the arrow button shows their pages under them */
+.menu__toggle { position: absolute; top: 0; inset-inline-end: 0; display: grid; place-items: center; width: 48px; height: 48px; color: var(--ink-2); opacity: 0; transition: opacity .3s; }
+.menu.is-open .menu__toggle { opacity: 1; transition: opacity .6s .5s; }
+.menu__toggle svg { width: 18px; height: 18px; }
+.menu__sub { display: none; list-style: none; margin: 0; padding: 2px 0 14px; }
+.menu__toggle[aria-expanded="true"] + .menu__sub { display: block; }
+.menu__sub a { display: flex; align-items: baseline; gap: 12px; padding: 8px 0; font-size: 16px; line-height: 1.4; color: var(--ink-2); }
+.menu__sub a:hover, .menu__sub a[aria-current] { color: var(--accent-2); }
+.menu__sub .mono { flex: none; min-width: 2.4em; color: var(--ink-3); }
 .menu__aside { display: grid; gap: 6px; align-content: end; color: var(--ink-2); opacity: 0; transition: opacity .3s; }
 .menu.is-open .menu__aside { opacity: 1; transition: opacity .6s .55s; }
 .menu__aside .label { margin-top: 24px; }
@@ -170,14 +201,13 @@ p { text-wrap: pretty; }   /* browsers that support it avoid a single word alone
 /* Pages other than home: the title block at the top (.intro). Its breadcrumb (Home ✦ page) takes the
    eyebrow's place, and it plays the opening animation at once, like the hero's title (main.js leaves it alone). */
 main > .section:first-child { padding-top: clamp(128px, 12vw, 184px); }
+.crumbs { flex-wrap: wrap; row-gap: 4px; }
 .crumbs a { display: inline-block; padding: 10px 0; margin: -10px 0; color: var(--ink-3); transition: color .3s; }   /* the padding: a taller tap area */
 .crumbs a:hover { color: var(--ink); }
 .crumbs [aria-current] { color: var(--ink-2); }
 .intro .line > span { animation: intro-rise 1.2s cubic-bezier(.16, 1, .3, 1) .05s backwards; }
 .intro .line:nth-child(2) > span { animation-delay: .15s; }
 .intro .eyebrow, .intro .section-head__note, .intro > p, .intro > dl { animation: intro-fade 1.1s cubic-bezier(.16, 1, .3, 1) .25s backwards; }
-/* divisions page: the title block is on the same grey as the cards under it */
-.page-intro { background: var(--bg-2); padding-bottom: 0; }
 
 /* Home: one big link to each of the other pages */
 .explore__list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
@@ -197,94 +227,74 @@ main > .section:first-child { padding-top: clamp(128px, 12vw, 184px); }
 .next__link:hover { color: var(--accent-2); }
 .next__link:hover svg { transform: translateX(10px); }
 
-/* Services: cards that pile up as you scroll, like a stack of paper. Each card sticks a little lower
-   than the one before, so the cards underneath show as edges above the one on top, and the cards
-   lean slightly, one way then the other. On wide screens the photo of the card on top shows beside
-   the stack. Each card is as tall as its own text: main.js makes a card stick higher where the window
-   is too low for it (--fit), so every card shows its bottom, trims the card under a shorter one
-   (clip-path) and fades the text of a card whose covered part shows (--fade). It gives the photo
-   frame the pile's top and height (--media-top, --stack-h). */
-.svc-stack { --stack-top: 116px; --stack-step: 12px; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 112px); align-items: start; }
-/* the six cards, then room for the last one to stick */
-.svc { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(48px, 10vh, 104px); }
-.svc::after { content: ""; height: 10vh; }
-.scard { position: sticky; top: calc(var(--stack-top) + var(--i, 0) * var(--stack-step) + var(--fit, 0px)); display: flex; flex-direction: column; gap: clamp(14px, 2.6vh, 26px); padding: clamp(24px, 3vw, 48px); background: var(--bg); border: 1px solid var(--line); border-radius: 18px; rotate: var(--tilt, 0deg); translate: var(--shift, 0px) 0;
-  /* a white haze rises from the top edge and fades the card underneath; a soft shadow below */
-  box-shadow: 0 -26px 40px -16px #ffffffe0, 0 28px 56px -32px #0b0c0f3d; }
-.scard:nth-child(2) { --i: 1; }
-.scard:nth-child(3) { --i: 2; }
-.scard:nth-child(4) { --i: 3; }
-.scard:nth-child(5) { --i: 4; }
-.scard:nth-child(6) { --i: 5; }
-.scard:nth-child(odd) { --tilt: -1deg; --shift: 4px; }
-.scard:nth-child(even) { --tilt: 1deg; --shift: -4px; }
-.scard > * { opacity: var(--fade, 1); }
+/* Services page: a card for each service, opening its page. The service's name is the link; it covers the card. */
+.sgrid, .dgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); }
+.scard, .dcard { position: relative; display: flex; flex-direction: column; gap: 18px; padding: clamp(24px, 2.4vw, 36px); background: var(--bg); border: 1px solid var(--line); border-radius: 18px; transition: border-color .35s, box-shadow .5s var(--ease), translate .5s var(--ease); }
+.scard:hover, .dcard:hover { border-color: #0b0c0f40; box-shadow: 0 30px 60px -34px #0b0c0f40; translate: 0 -4px; }
+/* the keyboard focus on a card's link rings the whole card (browsers without :has() ring the link itself) */
+.scard:has(:focus-visible), .dcard:has(:focus-visible) { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+.scard__name a::after, .dcard h2 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+@supports selector(:has(a)) { .scard__name a:focus-visible, .dcard h2 a:focus-visible { outline: none; } }
 .scard__top { display: flex; align-items: center; gap: 14px; margin: 0; color: var(--ink-3); }
-.scard__top::after { content: ""; order: 1; flex: 1; height: 1px; background: var(--line); }   /* a line between the number and the tag */
+.scard__top::after { content: ""; order: 1; flex: 1; height: 1px; background: var(--line); }   /* a line between the number and the division */
 .scard__num { color: var(--accent); }
 .scard__tag { order: 2; }
-.scard__name { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, min(4.2vw, 7.5vh), 68px); line-height: 1; letter-spacing: -.01em; margin: 0; }
-.scard__text { max-width: 580px; margin: 0; color: var(--ink-2); font-size: 17px; }
+a.scard__tag { padding: 10px 0; margin: -10px 0; transition: color .3s; }   /* on a service's page: its division's page */
+a.scard__tag:hover { color: var(--ink); }
+.scard__name { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 2.5vw, 42px); line-height: 1.02; letter-spacing: -.01em; margin: 0; }
+/* a card shows the start of the service's text (four lines); all of it, with the list of what is included
+   (the chips), is on the service's page */
+.scard__text { margin: 0; color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.scard .chips { display: none; }
+.scard__arrow { margin-top: auto; }   /* at the bottom of the card */
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
 .chips li { border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; color: var(--ink-2); }
-.svc-media { position: sticky; top: var(--media-top, var(--stack-top)); height: var(--stack-h, min(60vh, 520px)); display: flex; justify-content: center; }
-/* the frame keeps one size (the tallest card's); its lower part is hidden (--frame-cut, main.js) so it ends with the card on top.
-   Changing its height instead would redraw the photos at every new size, and keep those copies in memory. Its shadow is drawn
-   by ::before, which the hidden part does not cut. */
-.svc-media__frame { position: relative; width: min(100%, calc(var(--stack-h, min(60vh, 520px)) * .8)); height: 100%; border-radius: 18px; overflow: hidden; background: var(--bg-2); rotate: var(--mtilt, 1.5deg); clip-path: inset(0 0 var(--frame-cut, 0px) 0 round 18px); transition: rotate 1s var(--ease), clip-path .7s var(--ease); }
-.svc-media::before { content: ""; position: absolute; top: 0; left: 50%; width: min(100%, calc(var(--stack-h, min(60vh, 520px)) * .8)); height: calc(100% - var(--frame-cut, 0px)); translate: -50% 0; border-radius: 18px; rotate: var(--mtilt, 1.5deg); transform-origin: 50% calc(50% + var(--frame-cut, 0px) / 2); box-shadow: 0 40px 80px -44px #0b0c0f66; transition: rotate 1s var(--ease), height .7s var(--ease), transform-origin .7s var(--ease); }
-.svc-media__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.08; transition: opacity .8s var(--ease), scale 1.4s var(--ease); }
-.svc-media__frame img.is-on { opacity: 1; scale: 1; }
-/* with motion (main.js adds .is-moving): each photo slides up into the frame with its card, over the photo
-   before it, which darkens. The picture inside is taller than the frame and moves a little slower. */
-.svc-media.is-moving .svc-media__frame picture { position: absolute; inset: 0; overflow: hidden; }
-.svc-media.is-moving .svc-media__frame picture + picture { transform: translate3d(0, 100%, 0); }
-.svc-media.is-moving .svc-media__frame picture::after { content: ""; position: absolute; inset: 0; background: #0b0c0f; opacity: var(--dim, 0); pointer-events: none; }
-.svc-media.is-moving .svc-media__frame img { top: -15%; height: 130%; opacity: 1; scale: none; transition: none; }
-.svc-media__count { position: absolute; top: 16px; inset-inline-start: 16px; margin: 0; padding: 7px 12px; border-radius: 999px; background: #ffffffeb; color: var(--ink-2); }
-.svc-media__count span { color: var(--ink); }
-.lite .svc-stack { grid-template-columns: 1fr; }
-.lite .svc-media { display: none; }   /* data saver: no photos */
+.scard__arrow, .dcard__arrow { flex: none; align-self: flex-end; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.4; color: var(--ink-3); transition: transform .5s var(--ease), color .3s; }
+.scard:hover .scard__arrow, .dcard:hover .dcard__arrow { color: var(--accent-2); transform: translateX(6px); }
+/* the cards rise into view (main.js .rv) and still ease on hover */
+.anim .scard.rv, .anim .dcard.rv { transition: opacity 1s var(--ease) var(--d, 0s), transform 1.1s var(--ease) var(--d, 0s), border-color .35s, box-shadow .5s var(--ease), translate .5s var(--ease); }
 
-/* Divisions horizontal */
-.divisions { position: relative; background: var(--bg-2); }
-/* While pinned, the heading, the cards and the bar must fit in one screen height, so their sizes
-   also follow the window height (laptop browser windows are often only 600-700 px tall). */
-.divisions__pin { padding-top: 70px; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; gap: clamp(14px, 4vh, 40px); }
-.divisions__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
-.divisions__head .eyebrow { margin: 0; }
-.divisions__note { max-width: 680px; color: var(--ink-2); margin: 0; }
-.divisions__track { display: flex; gap: clamp(16px, 2vw, 32px); padding: 0 var(--pad); width: max-content; perspective: 1200px; scroll-margin-top: env(safe-area-inset-top, 0px); }   /* read by main.js: phones keep the pinned cards below the status bar */
-.dcard { width: min(78vw, 980px); min-height: min(62vh, 560px); display: grid; grid-template-columns: 1.1fr 1fr; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; transform: perspective(1200px) rotateX(var(--tx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--ty, 0deg))); transition: transform .4s ease-out; will-change: transform; }
-.pin .divisions .divisions__pin { position: sticky; top: 0; }
-/* Not pinned (reduced motion, no script, a window under 340px tall): the cards scroll sideways on
-   their own, by swipe, trackpad or the thin scrollbar */
-.no-pin .divisions { padding: 88px 0 72px; }
-.no-pin .divisions .divisions__pin { height: auto; padding-top: 0; gap: 28px; overflow: visible; }
-.no-pin .divisions .divisions__track { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
-.no-pin .divisions .dcard { scroll-snap-align: center; flex: 0 0 auto; }
-.divisions__track { will-change: transform; }
-.dcard__media { overflow: hidden; position: relative; }
-.dcard__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); filter: grayscale(.4) contrast(1.05); }
-.dcard__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, #2f6bff26, transparent 60%); mix-blend-mode: multiply; }
-.dcard__body { padding: clamp(20px, min(3vw, 5vh), 48px); display: flex; flex-direction: column; justify-content: space-between; gap: clamp(10px, 2.4vh, 20px); }
-/* photo above the text: every text box as tall as the longest (main.js evenDivisionText), so the photos share one size */
-.divisions__track.is-even .dcard__body { min-height: var(--dbody-h); justify-content: flex-start; }
-.dcard__idx { color: var(--ink-3); }
-.dcard h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, min(4vw, 7.5vh), 64px); line-height: .95; margin: 0; }
-.dcard h2 em { color: var(--accent-2); display: block; }
+/* Divisions page: a card for each division, on grey, then one contact for the three teams */
+.divisions, .subnav:has(+ .divisions) { background: var(--bg-2); }
+.dcard__idx { color: var(--ink-3); margin: 0; }
+.dcard h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 3.2vw, 56px); line-height: .95; margin: 0; }
+.dcard h2 em, .division .h2 em { color: var(--accent-2); display: block; }
 .dcard p { color: var(--ink-2); margin: 0; }
-.dcard ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.dcard ul li { padding: clamp(5px, 1.2vh, 10px) 0; border-bottom: 1px solid var(--line); color: var(--ink-2); }
-.dcard--end { width: min(60vw, 640px); grid-template-columns: 1fr; place-content: center; justify-items: start; gap: 32px; padding: 48px; background: transparent; border-style: dashed; }
-.dcard--end .h2 { font-size: clamp(40px, min(6vw, 10vh), 96px); }
-.divisions__progress { margin: 0 var(--pad); height: 1px; background: var(--line); }
-.divisions__progress span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
-/* short laptop windows: the pinned cards must still fit the screen height */
-@media (min-height: 521px) and (max-height: 680px) {
-  .dcard h2 { font-size: clamp(30px, min(4vw, 5.5vh), 64px); }
-  .dcard ul li { padding: 4px 0; }
-}
+.dcard ul, .division__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.dcard ul { margin-top: auto; }
+.dcard ul li, .division__list li { padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+.dcta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px 40px; margin-top: clamp(48px, 6vw, 88px); padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid #0b0c0f1f; }
+.dcta .h2 { font-size: clamp(40px, 5vw, 84px); }
+
+/* The pages of a section (services, divisions): a bar under the header, with the open page in black. On phones
+   it scrolls sideways, and main.js brings the open page into view. */
+.subnav { padding-top: 104px; border-bottom: 1px solid var(--line); }
+.subnav__list { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; max-width: var(--maxw); margin: 0 auto; padding: 0 var(--pad) 18px; }
+.subnav a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 14px; line-height: 1.3; white-space: nowrap; color: var(--ink-2); transition: border-color .3s, color .3s, background-color .3s; }
+.subnav a:hover { border-color: var(--ink); color: var(--ink); }
+.subnav a[aria-current] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.subnav .mono { font-size: 11px; color: var(--ink-3); }
+.subnav a[aria-current] .mono { color: #ffffffb3; }
+.subnav + .section { padding-top: clamp(48px, 5vw, 72px); }
+
+/* A service's or a division's page: its text beside its photo (the photo goes below on tablets and phones) */
+.service__grid, .division__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 112px); align-items: center; }
+.service__text, .division__text { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.service__text .crumbs, .division__text .crumbs { margin-bottom: 4px; }
+.service__text .scard__top { align-self: stretch; max-width: 460px; }
+.service .h2, .division .h2 { font-size: clamp(46px, 5.4vw, 96px); }
+.service__lead, .division__lead { margin: 0; max-width: 560px; color: var(--ink-2); font-size: 18px; }
+.division__list { align-self: stretch; max-width: 560px; }
+.service__text .btn, .division__text .btn { margin-top: 8px; }
+.service__media, .division__media { position: relative; overflow: hidden; border-radius: 18px; background: var(--bg-2); }
+.service__media { aspect-ratio: 4 / 5; max-height: min(68vh, 680px); }   /* on a laptop, the photo fits in the first screen */
+.division__media { aspect-ratio: 3 / 2; }
+.service__media img, .division__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.division__media img { filter: grayscale(.4) contrast(1.05); }
+.division__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, #2f6bff26, transparent 60%); mix-blend-mode: multiply; }
+/* a division's page ends with its services, one big link each */
+.division__more { margin-top: clamp(72px, 9vw, 140px); }
+.explore__list--sm a { font-size: clamp(30px, 3.6vw, 56px); }
 
 /* Steps */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 32px); }
@@ -383,6 +393,7 @@ main > .section:first-child { padding-top: clamp(128px, 12vw, 184px); }
 .hero .reveal-up.hero__lead { animation-name: intro-lift; animation-delay: 0s; }   /* shown at once: it is the main text block on phones */
 .header > * { animation: intro-drop 1s cubic-bezier(.16, 1, .3, 1) backwards; }
 .header > :nth-child(2) { animation-delay: .08s; }
+.header > :nth-child(3) { animation-delay: .14s; }
 .hero__hint, .hero__scroll { animation: intro-fade 1s ease .5s backwards; }
 
 /* Responsive */
@@ -391,13 +402,30 @@ main > .section:first-child { padding-top: clamp(128px, 12vw, 184px); }
   .fact:nth-child(2) { border-right: 0; }
   .fact:nth-child(3) { padding-left: 0; }
   .fact { padding-bottom: 24px; }
-  .steps, .mission__grid, .contact__grid { grid-template-columns: 1fr; }
+  .steps, .mission__grid, .contact__grid, .service__grid, .division__grid { grid-template-columns: 1fr; }
   .menu__inner { grid-template-columns: 1fr; }
-  /* photo above the text: the text keeps the height it needs and the photo fills the rest */
-  .dcard { grid-template-columns: 1fr; grid-template-rows: minmax(120px, 1fr) auto; min-height: min(70vh, 720px); }
-  .svc-stack { --stack-top: 112px; grid-template-columns: 1fr; }
-  .svc-media { display: none; }
+  .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dgrid { grid-template-columns: 1fr; }
+  .service__media { aspect-ratio: 4 / 3; max-height: none; }
   .footer__grid { grid-template-columns: 1fr 1fr; }
+}
+/* Tablets and small laptops: the navbar without the "Start a project" button (Contact is in the navbar) */
+@media (max-width: 1119px) {
+  .header__cta { display: none; }
+  .nav__list { gap: 18px; }
+  .nav__link { font-size: 14px; }
+}
+/* Smaller tablets: a little less room between the navbar's items */
+@media (max-width: 820px) {
+  .header { gap: 16px; }
+  .nav__list { gap: 14px; }
+  .nav__toggle { width: 22px; }
+}
+/* Phones, also turned sideways (743px wide or less): the Menu button instead of the navbar, which needs more
+   room (the narrowest tablet, the iPad mini, is 744px wide) */
+@media (max-width: 743px) {
+  .nav { display: none; }
+  .menu-btn { display: inline-flex; }
 }
 @media (max-width: 680px) {
   .section { padding: 88px 0; }
@@ -412,42 +440,25 @@ main > .section:first-child { padding-top: clamp(128px, 12vw, 184px); }
   .statement__text, .mission__text { font-size: clamp(26px, 7.4vw, 36px); }
   .marquee { padding: 18px 0; }
   .marquee__track { font-size: 44px; gap: 28px; }
-  .svc-stack { --stack-top: 88px; --stack-step: 10px; }
-  .svc { gap: 40px; }
-  .scard { padding: 24px 22px; gap: 16px; border-radius: 16px; }
-  .scard__name { font-size: clamp(30px, 8.6vw, 40px); }
-  .scard__text { font-size: 16px; }
+  /* the cards of the services and divisions pages: number and name (the rest is on each page) */
+  .sgrid { grid-template-columns: 1fr; }
+  .sgrid, .dgrid { gap: 12px; }
+  .scard, .dcard { padding: 20px 22px; gap: 12px; border-radius: 16px; }
+  .scard__text, .dcard p, .dcard ul { display: none; }
+  .scard__name { font-size: clamp(28px, 8vw, 36px); }
+  .dcard h2 { font-size: clamp(30px, 8.6vw, 40px); }
+  .scard__name, .dcard h2 { padding-inline-end: 40px; }
+  .scard__arrow, .dcard__arrow { position: absolute; bottom: 22px; inset-inline-end: 22px; }
   .chips li { font-size: 11px; padding: 7px 12px; }
-  /* divisions: pinned like on laptops (main.js). The heading and note scroll away first: the pin sticks
-     above the top by their height (--head-away; main.js measures it into --lift), so the cards get the whole
-     screen. The photo takes the height the text leaves; the text sizes follow the screen height. */
-  .divisions { --head-away: 1; }
-  .divisions__pin { padding-top: 64px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); gap: clamp(12px, 1.8svh, 16px); justify-content: flex-start; }
-  .pin .divisions .divisions__pin { top: calc(-1 * var(--lift, 0px)); height: calc(100vh + var(--lift, 0px)); height: calc(100svh + var(--lift, 0px)); }
-  .pin .divisions .divisions__track { flex: 1 1 auto; min-height: 0; }
-  .divisions__track { gap: 12px; }
-  .dcard { min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }   /* on the smallest phones the text gets all the room */
-  /* smaller text on phones (the user found it too big for the cards): every word and item stays */
-  .divisions__note { font-size: 14px; line-height: 1.55; }
-  :root[lang="ar"] .divisions__note { line-height: 1.75; }
-  .dcard__body { padding: clamp(14px, 2.2svh, 20px) 18px; gap: clamp(6px, 1.2svh, 10px); }
-  .dcard__idx { font-size: 10.5px; }
-  :root[lang="ar"] .dcard__idx { font-size: 12px; }
-  .dcard h2 { font-size: clamp(24px, 3.5svh, 30px); }
-  .dcard p { font-size: clamp(12.5px, 1.6svh, 13.5px); line-height: 1.5; }
-  .dcard ul { font-size: 10.5px; letter-spacing: .06em; }
-  :root[lang="ar"] .dcard ul { font-size: 12px; }
-  .dcard ul li { padding: clamp(4px, .8svh, 7px) 0; }
-  .dcard--end .h2 { font-size: 40px; }
-  .divisions__progress { margin-top: 0; }
-  /* not pinned: swipe cards that grow with their text */
-  .no-pin .divisions .divisions__track { scrollbar-width: none; }
-  .no-pin .divisions .divisions__track::-webkit-scrollbar { display: none; }
-  .no-pin .divisions .dcard { flex-basis: 84vw; min-height: 520px; grid-template-rows: 200px 1fr; }
-  .no-pin .divisions .dcard__body { padding: 20px; gap: 14px; }
-  .no-pin .divisions .dcard h2 { font-size: 28px; }
-  .no-pin .divisions .dcard ul li { padding: 8px 0; }
-  .no-pin .divisions .dcard--end { flex-basis: 84vw; min-height: 300px; }
+  .dcta .h2 { font-size: 40px; }
+  .dcta .btn { width: 100%; justify-content: center; }
+  .subnav { padding-top: 84px; }
+  .subnav__list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 14px; }
+  .subnav__list::-webkit-scrollbar { display: none; }
+  .subnav + .section { padding-top: 44px; }
+  .service .h2, .division .h2 { font-size: clamp(38px, 11vw, 54px); }
+  .service__lead, .division__lead { font-size: 16px; }
+  .service__text .btn, .division__text .btn { width: 100%; justify-content: center; }
   .step h2 { margin-top: 20px; }
   .contact__dl dd { font-size: 18px; }
   .field input, .field textarea, .field label { font-size: 17px; }
@@ -463,15 +474,11 @@ main > .section:first-child { padding-top: clamp(128px, 12vw, 184px); }
   .header { padding: 16px var(--pad); }
   html { scroll-padding-top: 90px; }
   .header__logo { font-size: 20px; }
-  .header .btn--ghost { display: none; }
   .menu-btn { height: 44px; padding: 0 18px; }
   .hero__hint { top: auto; bottom: 200px; display: none; }
   .hero__scroll { display: none; }
   .section-head__note { justify-self: start; }
   .hero__content::before { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(#ffffff00, #ffffffd9 40%); z-index: -1; }
-  .divisions__head { flex-direction: column; align-items: flex-start; gap: 14px; }
-  .dcard { width: 84vw; }
-  .dcard--end { width: 84vw; padding: 28px; }
   .statement__grid { grid-template-columns: 1fr; }
   .fact, .fact + .fact { padding: 18px 0; border-right: 0; border-bottom: 1px solid var(--line); }
   .footer__base { flex-direction: column; gap: 6px; }
@@ -479,51 +486,23 @@ main > .section:first-child { padding-top: clamp(128px, 12vw, 184px); }
 @media (max-width: 1000px) {
   .hero__hint { display: none; }
 }
-/* the smallest phones held upright (e.g. 320x568): a little tighter, so a whole division card still fits */
-@media (max-width: 680px) and (max-height: 600px) {
-  .pin .divisions .divisions__pin { gap: 10px; }
-}
 @media (max-width: 420px) {
   .footer__grid { grid-template-columns: 1fr; gap: 24px; }
   .btn { height: 48px; padding: 0 20px; }
-  .menu__list a { gap: 14px; }
+  .menu__link { gap: 14px; }
 }
-/* Short landscape screens (phones turned sideways) */
+/* Short landscape screens (phones turned sideways): a lower header */
 @media (max-height: 520px) and (orientation: landscape) {
+  .header { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 12px; }
+  .subnav { padding-top: 84px; }
+  main > .section:first-child { padding-top: 104px; }
   .hero__content { padding-top: 90px; padding-bottom: 28px; }
   .hero__title { font-size: clamp(36px, 15vh, 80px); margin-bottom: 16px; }
   .hero__lead { font-size: 14px; max-width: 380px; }
   .hero__hint, .hero__scroll { display: none; }
   .eyebrow { margin-bottom: 14px; }
-  /* divisions: pinned too (main.js), with compact cards: the photo beside the text. As on phones held
-     upright, the heading and note scroll away before the cards stop; main.js hides the header over them. */
-  .divisions { --head-away: 1; }
-  .divisions__pin { padding-top: 56px; padding-bottom: 10px; gap: 10px; }
-  .pin .divisions .divisions__pin { top: calc(-1 * var(--lift, 0px)); height: calc(100vh + var(--lift, 0px)); height: calc(100svh + var(--lift, 0px)); }
-  .pin .divisions .divisions__track { flex: 1 1 auto; min-height: 0; }
-  .dcard { width: min(84vw, 640px); min-height: 0; grid-template-columns: 1fr 1.2fr; grid-template-rows: none; }
-  .dcard--end { width: min(84vw, 640px); min-height: 0; padding: 28px; }
-  .dcard--end .h2 { font-size: 40px; }
-  .dcard h2 { font-size: 24px; }
-  .dcard h2 em { display: inline; }   /* the name on one line */
-  .dcard p { font-size: 12px; }
-  .dcard ul { font-size: 10.5px; }
-  .dcard ul li { padding: 3px 0; }
-  .dcard__body { padding: 12px 18px; gap: 6px; }
-  .no-pin .divisions { padding: 72px 0 48px; }
-  .no-pin .divisions .divisions__pin { gap: 20px; }
-  .no-pin .divisions .dcard, .no-pin .divisions .dcard--end { flex-basis: min(84vw, 640px); min-height: 0; grid-template-rows: none; }
-  .no-pin .divisions .dcard__body { padding: 16px 20px; gap: 8px; }
-  .no-pin .divisions .dcard h2 { font-size: 30px; }
-  .no-pin .divisions .dcard ul li { padding: 4px 0; }
-  .no-pin .divisions .dcard ul { font-size: 12px; }
-  .no-pin .divisions .dcard h2 em { display: block; }
-  .svc { gap: 32px; }
-  .scard { padding: 18px 24px; gap: 10px; }
-  .scard__name { font-size: 30px; }
-  .scard__text { font-size: 14px; max-width: none; }
   .menu__inner { grid-template-columns: 1.4fr 1fr; padding-top: 80px; }
-  .menu__list a { font-size: 34px; }
+  .menu__link { font-size: 34px; }
 }
 @media (min-width: 1921px) {
   html { font-size: 18px; }
@@ -536,15 +515,15 @@ main > .section:first-child { padding-top: clamp(128px, 12vw, 184px); }
 :root[lang="ar"] { --sans: "Jakarta", "Readex", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; --mono: var(--sans); }
 :root[lang="ar"] body { font-size: 16px; line-height: 1.8; font-weight: 350; }
 :root[lang="ar"] .mono { font-size: 13px; letter-spacing: 0; }
-:root[lang="ar"] .h2, :root[lang="ar"] .hero__title, :root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text, :root[lang="ar"] .scard__name, :root[lang="ar"] .menu__list a, :root[lang="ar"] .marquee__track, :root[lang="ar"] .dcard h2, :root[lang="ar"] .step h2 { letter-spacing: 0; }
+:root[lang="ar"] .h2, :root[lang="ar"] .hero__title, :root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text, :root[lang="ar"] .scard__name, :root[lang="ar"] .menu__link, :root[lang="ar"] .marquee__track, :root[lang="ar"] .dcard h2, :root[lang="ar"] .step h2 { letter-spacing: 0; }
 :root[lang="ar"] .hero__title { line-height: 1.1; }
 :root[lang="ar"] .h2 { line-height: 1.15; }
 :root[lang="ar"] .line { padding-bottom: .28em; margin-bottom: -.14em; }   /* Arabic title letters reach lower (the tail of a final م) */
 :root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text { line-height: 1.5; }
 :root[lang="ar"] .scard__name, :root[lang="ar"] .step h2, :root[lang="ar"] .marquee__track { line-height: 1.25; }
 :root[lang="ar"] .dcard h2 { line-height: 1.1; }
-:root[lang="ar"] .dcard__body p, :root[lang="ar"] .dcard__body ul { line-height: 1.6; }
-:root[lang="ar"] .menu__list a { line-height: 1.2; }
+:root[lang="ar"] .dcard p, :root[lang="ar"] .dcard ul, :root[lang="ar"] .division__list { line-height: 1.6; }
+:root[lang="ar"] .menu__link { line-height: 1.2; }
 :root[lang="ar"] .explore__list a, :root[lang="ar"] .next__name { letter-spacing: 0; line-height: 1.3; }
 :root[lang="ar"] .btn, :root[lang="ar"] .menu-btn, :root[lang="ar"] .actionbar__btn { font-size: 16px; }
 
@@ -559,14 +538,16 @@ main > .section:first-child { padding-top: clamp(128px, 12vw, 184px); }
 [dir="rtl"] .next__link:hover svg { transform: scaleX(-1) translateX(10px); }
 [dir="rtl"] .menu__bg { clip-path: circle(0% at 80px 46px); }
 [dir="rtl"] .menu.is-open .menu__bg { clip-path: circle(150% at 80px 46px); }
-[dir="rtl"] .menu__list a:hover { padding-left: 0; padding-right: 20px; }
+[dir="rtl"] .menu__link:hover { padding-left: 0; padding-right: 20px; }
+[dir="rtl"] .scard__arrow, [dir="rtl"] .dcard__arrow { transform: scaleX(-1); }
+[dir="rtl"] .scard:hover .scard__arrow, [dir="rtl"] .dcard:hover .dcard__arrow { transform: scaleX(-1) translateX(6px); }
 [dir="rtl"] .hero__hint { right: auto; left: var(--edge); text-align: left; }
 [dir="rtl"] .fact { padding: 24px 0 0 24px; border-right: 0; border-left: 1px solid var(--line); }
 [dir="rtl"] .fact + .fact { padding-right: 24px; }
 [dir="rtl"] .fact:last-child { border-left: 0; }
 @keyframes marquee-rtl { to { transform: translateX(50%); } }
 [dir="rtl"] .marquee__track { animation-name: marquee-rtl; }
-[dir="rtl"] .divisions__progress span, [dir="rtl"] .step__line { transform-origin: right; }
+[dir="rtl"] .step__line { transform-origin: right; }
 [dir="rtl"] .field label { left: auto; right: 0; transform-origin: right top; }
 [dir="rtl"] .field input[type="email"], [dir="rtl"] .field input[type="tel"] { direction: ltr; text-align: right; }
 [dir="rtl"] .hp { left: auto; right: -9999px; }
@@ -594,5 +575,5 @@ main > .section:first-child { padding-top: clamp(128px, 12vw, 184px); }
   .hero__title .line > span, .hero .reveal-up, .header > *, .hero__hint, .hero__scroll { animation: none !important; }
   .intro .line > span, .intro .eyebrow, .intro .section-head__note, .intro > p, .intro > dl { animation: none !important; }
   @view-transition { navigation: none; }
-  .menu__bg, .menu__list a, .menu__aside, .dcard, .svc-media__frame, .svc-media::before, .svc-media__frame img { transition: none !important; }
+  .menu__bg, .menu__link, .menu__aside, .menu__toggle, .nav__sub, .scard, .dcard { transition: none !important; }
 }

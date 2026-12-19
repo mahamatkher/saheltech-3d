@@ -1,8 +1,9 @@
-// Looks for text cut off anywhere on the five pages (letters reaching outside a box that hides overflow),
-// on six screen sizes in both languages, also with the services pile complete and the menu open. It measures the
-// letters themselves, so tight headline line spacing does not count as a cut.
-// Run: node tests/cutoff.mjs [http://localhost:5173/]
+// Looks for text cut off anywhere on every page (letters reaching outside a box that hides overflow), on six
+// screen sizes in both languages, also with the menu and its lists open (phones) or the navbar's drop-down lists
+// open (wider screens). It measures the letters themselves, so tight headline line spacing does not count as a cut.
+// Run: node tests/cutoff.mjs [http://localhost:5173/] [fr|ar]
 import { chromium } from 'playwright-core';
+import { SLUGS, nameOf } from './site-pages.mjs';
 const base = process.argv[2] || 'http://localhost:5173/';
 const sizes = [[1366, 657], [1920, 947], [768, 1024, 1], [390, 844, 1], [360, 740, 1], [844, 390, 1]];
 const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
@@ -15,7 +16,8 @@ const measure = (inside) => {
     const cs = getComputedStyle(box);
     if (!hides(cs) || box.clientHeight < 2 || box.clientWidth < 2) continue;
     if (!box.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
-    if (box.closest('.marquee, .divisions__pin, .hero__canvas')) continue; // scroll sideways by design
+    if (box.closest('.marquee, .subnav__list, .hero__canvas')) continue; // scroll sideways by design
+    if (box.matches('.scard__text')) continue; // a service card shows the first four lines of the text by design (all of it is on the service's page)
     const br = box.getBoundingClientRect();
     const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
     let n;
@@ -51,14 +53,16 @@ const measure = (inside) => {
   return [...new Set(out)];
 };
 
-const PAGES = ['', 'services/', 'departements/', 'methode/', 'contact/'];
-for (const lang of ['', 'ar/']) {
+const PAGES = SLUGS;
+// optional second argument: fr or ar, to check one language (each takes about five minutes)
+const LANGS = { fr: [''], ar: ['ar/'] }[process.argv[3]] || ['', 'ar/'];
+for (const lang of LANGS) {
   for (const [w, h, touch] of sizes) {
     // bypassCSP: the test adds its own style (below), which the pages' Content Security Policy would block
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: !!touch, hasTouch: !!touch, bypassCSP: true });
     const report = [];
     for (const slug of PAGES) {
-      const page = await ctx.newPage(), where = slug.replace('/', '') || 'home';
+      const page = await ctx.newPage(), where = nameOf(slug);
       await page.goto(base + lang + slug, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
       // scroll down the whole page so every reveal has run
@@ -69,32 +73,26 @@ for (const lang of ['', 'ar/']) {
       await page.waitForTimeout(200);
       // the whole page as it is
       report.push(...(await page.evaluate(measure)).map((x) => `${where}: ${x}`));
-      // the services pile, just after its last card sticks (from the top of the page, the cards are
-      // still in their places, so their boxes give the scroll position)
-      const pileAt = await page.evaluate(() => {
-        const c = [...document.querySelectorAll('.scard')].pop();
-        if (!c) return null;
-        window.scrollTo(0, 0);
-        const r = c.getBoundingClientRect();
-        return (r.top + r.bottom) / 2 - c.offsetHeight / 2 + window.scrollY - parseFloat(getComputedStyle(c).top) + 2;
-      });
-      if (pileAt !== null) {
-        await page.evaluate((y) => window.scrollTo(0, y), Math.round(pileAt));
-        await page.waitForTimeout(600);
-        report.push(...(await page.evaluate(measure, '.services')).map((x) => 'services pile: ' + x));
-      }
-      // the menu opened (the same on every page: checked on the home page)
+      // the menu with its two lists open (phones), or each of the navbar's lists (wider screens): the same on
+      // every page, so checked on the home page
       if (!slug) {
         await page.evaluate(() => window.scrollTo(0, 0));
-        const mb = await page.$('.menu-btn');
-        if (mb) {
-          await mb.click(); await page.waitForTimeout(1200);
+        await page.waitForTimeout(300);
+        if (await page.isVisible('#menu-btn')) {
+          await page.click('#menu-btn'); await page.waitForTimeout(1200);
+          for (const t of await page.$$('.menu__toggle')) await t.click();
+          await page.waitForTimeout(300);
           report.push(...(await page.evaluate(measure, '.menu')).map((x) => 'menu open: ' + x));
+        } else {
+          for (const t of await page.$$('.nav__toggle')) {
+            await t.click(); await page.waitForTimeout(300);
+            report.push(...(await page.evaluate(measure, '.nav')).map((x) => 'navbar list open: ' + x));
+          }
         }
       }
       await page.close();
     }
-    console.log(`${lang ? 'AR' : 'FR'} ${w}x${h}: ${report.length ? '\n   ' + report.join('\n   ') : 'nothing cut on the 5 pages'}`);
+    console.log(`${lang ? 'AR' : 'FR'} ${w}x${h}: ${report.length ? '\n   ' + report.join('\n   ') : `nothing cut on the ${PAGES.length} pages`}`);
     await ctx.close();
   }
 }

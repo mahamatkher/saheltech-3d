@@ -1,6 +1,6 @@
 // Language switch: which page opens for whom, the globe in the header (one tap opens the same page in
 // the other language), that a visitor's choice is remembered, and that links to the parts of the old
-// one-page site (#services...) open those parts' own pages.
+// one-page site (#services, #about...) open those parts' own pages.
 // Run: node tests/lang.mjs [http://localhost:5173/]
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
@@ -58,12 +58,12 @@ for (const [locale, want] of [['fr-TD', '/'], ['ar-TD', '/ar/']]) {
   await ctx.close();
 }
 
-// old links to the parts of the one-page site open their pages (#about is still on the home page)
+// old links to the parts of the one-page site open their pages
 {
   const ctx = await browser.newContext({ locale: 'fr-TD' });
   const page = await ctx.newPage();
-  for (const [from, to] of [['#services', '/services/'], ['#divisions', '/departements/'], ['#approach', '/methode/'], ['#contact', '/contact/'], ['#about', '/#about'],
-    ['ar/#services', '/ar/services/'], ['ar/#divisions', '/ar/departements/'], ['ar/#approach', '/ar/methode/'], ['ar/#contact', '/ar/contact/']]) {
+  for (const [from, to] of [['#services', '/services/'], ['#divisions', '/departements/'], ['#approach', '/methode/'], ['#contact', '/contact/'], ['#about', '/a-propos/'],
+    ['ar/#services', '/ar/services/'], ['ar/#divisions', '/ar/departements/'], ['ar/#approach', '/ar/methode/'], ['ar/#contact', '/ar/contact/'], ['ar/#about', '/ar/a-propos/']]) {
     await page.goto(root + from, { waitUntil: 'load' });
     await page.waitForURL((u) => u.pathname + u.hash === new URL(to.slice(1), root).pathname + (to.match(/#.*/) || [''])[0], { timeout: 5000 }).catch(() => {});
     show(`old link ${from}`, where(page), to);
@@ -99,8 +99,8 @@ for (const [locale, want] of [['fr-TD', '/'], ['ar-TD', '/ar/']]) {
 }
 
 // desktop, with a mouse: the globe's tooltip names the language it opens; and the keyboard (on the
-// services page: the globe opens the services page in the other language)
-for (const path of ['services/', 'ar/services/']) {
+// services page, a service's page and a division's page: the globe opens the same page in the other language)
+for (const path of ['services/', 'ar/services/', 'services/paiement-numerique/', 'ar/departements/voyages/']) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: path.startsWith('ar/') ? 'ar' : 'fr' });
   await page.goto(root + path, { waitUntil: 'load' });
   await page.waitForTimeout(1300);
@@ -118,7 +118,7 @@ for (const path of ['services/', 'ar/services/']) {
   await page.mouse.move(700, 600);
   await page.evaluate(() => { document.activeElement && document.activeElement.blur(); });
   let tabs = 0;
-  while (tabs++ < 10 && !(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('lang__btn')))) await page.keyboard.press('Tab');
+  while (tabs++ < 20 && !(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('lang__btn')))) await page.keyboard.press('Tab');
   await Promise.all([page.waitForURL(atPath(otherOf('/' + path))), page.keyboard.press('Enter')]);
   await page.waitForTimeout(600);
   show(`${path} keyboard: Tab x${tabs - 1} then Enter opens`, where(page), otherOf('/' + path));

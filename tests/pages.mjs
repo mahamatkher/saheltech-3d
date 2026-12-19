@@ -1,11 +1,11 @@
-// All ten pages (five pages, French and Arabic), on a laptop and a phone: errors, security-policy violations, headings, links that go nowhere,
+// Every page (French and Arabic, as listed in site/sitemap.xml), on a laptop and a phone: errors, security-policy violations, headings, links that go nowhere,
 // and a screenshot of the first screen and the whole page (laptop and phone).
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
+import { SLUGS, nameOf } from './site-pages.mjs';
 const base = process.argv[2] || 'http://localhost:5173/';
 const out = process.argv[3] || 'shots/pages';   // screenshots (not kept in git)
 mkdirSync(out, { recursive: true });
-const SLUGS = ['', 'services/', 'departements/', 'methode/', 'contact/'];
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 let bad = 0;
 for (const lang of ['', 'ar/']) for (const slug of SLUGS) for (const [w, h, mobile] of [[1440, 900, false], [390, 844, true]]) {
@@ -20,7 +20,7 @@ for (const lang of ['', 'ar/']) for (const slug of SLUGS) for (const [w, h, mobi
   const u = base + lang + slug;
   await page.goto(u, { waitUntil: 'load' });
   await page.waitForTimeout(1800);
-  const name = `${lang ? 'ar' : 'fr'}-${slug.replace('/', '') || 'home'}-${w}`;
+  const name = `${lang ? 'ar' : 'fr'}-${nameOf(slug)}-${w}`;
   await page.screenshot({ path: `${out}/${name}-top.png` });
   const H = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y <= H; y += h * 0.5) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(90); }
@@ -41,7 +41,7 @@ for (const lang of ['', 'ar/']) for (const slug of SLUGS) for (const [w, h, mobi
   if (skips) problems.push(`heading levels skipped (${info.order.join('')})`);
   if (info.over > 0) problems.push(`${info.over}px wider than the window`);
   if (problems.length) bad++;
-  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${name.padEnd(24)} ${info.url.padEnd(26)} h=${String(info.height).padStart(5)} h1="${info.h1[0] || ''}" current=[${info.current.join(', ')}]${problems.length ? '\n      ' + problems.join('\n      ') : ''}`);
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${name.padEnd(44)} ${info.url.padEnd(42)} h=${String(info.height).padStart(5)} h1="${info.h1[0] || ''}" current=[${info.current.join(', ')}]${problems.length ? '\n      ' + problems.join('\n      ') : ''}`);
   await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/${name}-full.png`, fullPage: true });
   await ctx.close();

@@ -1,8 +1,11 @@
 // © 2026 SahelTech. All rights reserved. Do not copy or reuse without written permission.
-// Builds the website from src/ into site/: five pages (home, services, divisions, how we work, contact),
-// each in French (at the root) and Arabic (in ar/).
+// Builds the website from src/ into site/: fifteen pages (home, about, services and a page per service,
+// divisions and a page per division, how we work, contact), each in French (at the root) and Arabic (in ar/).
 // - Pages are put together from src/components/: layout.html is the shell, header.html and footer.html go on
-//   every page, and each page has its own parts (PAGES below).
+//   every page, and each page has its own parts (MAIN below). The service and division pages are made from
+//   the cards of their overview page (services.html, divisions.html) with one template each (service.html,
+//   division.html); the cards also fill the navbar's drop-down lists, the phone menu and the bar above the
+//   pages of each section.
 // - The components are written in English; src/i18n/fr.json and ar.json hold the French and Arabic text,
 //   keyed by the English. The build stops if any text has no translation, so nothing is left in English.
 // - Links in the components are written from the site root (/contact/, /#about) and made relative here, so
@@ -10,7 +13,7 @@
 //   stops the build.
 // - Search engines: each page gets its own title, description, canonical address, its other-language version
 //   (hreflang), link-preview tags and schema.org data (the company, the page, its breadcrumb, the services);
-//   sitemap.xml lists the ten pages with their other-language version and the date each last changed.
+//   sitemap.xml lists every page with its other-language version and the date each last changed.
 // - Security: GitHub Pages sends no security headers except HSTS, and a site cannot add any. So each page
 //   carries what works from inside the page: a Content Security Policy and a referrer policy in <meta> tags,
 //   and a script that hides the page when another site shows it in a frame (the header that forbids
@@ -33,19 +36,23 @@ const LANGS = [   // preload: fonts the first screen needs
   // uses Jakarta the same way
   { code: 'ar', prefix: 'ar/', preload: ['katibeh-arabic.woff2', 'readex-arabic.woff2', 'instrument-serif-latin-400-normal.woff2', 'instrument-serif-latin-400-italic.woff2', 'jakarta.woff2'] },
 ];
-// The pages, in the order of their "Next" links. parts: files in src/components/. name: the page's name in the
-// menu. title and description: what search results and link previews show (keep titles under about 65
-// characters and descriptions under about 160). All in English; the translations are in src/i18n/.
-// type: the schema.org page type.
-const PAGES = [
-  { slug: '', parts: ['hero', 'about', 'mission', 'explore'], type: 'WebPage',
+// The pages written by hand, in the order of their "Next" links. parts: files in src/components/. name: the
+// page's name in the "Next" link. title and description: what search results and link previews show (keep
+// titles under about 65 characters and descriptions under about 160). All in English; the translations are in
+// src/i18n/. type: the schema.org page type. sub: the page's cards each make a page (services, divisions),
+// which follow it in the "Next" order (see "the service and division pages" below).
+const MAIN = [
+  { slug: '', parts: ['hero', 'explore'], type: 'WebPage',
     title: 'SahelTech · Technology at the service of Chad',
     description: "SahelTech is a technology and business-services company in N'Djamena: websites and apps, business software, IT support, CCTV and security, digital payments, travel and visas.",
     social: "Technology, digital and business services from N'Djamena." },
-  { slug: 'services/', parts: ['services'], name: 'Services', type: 'WebPage',
+  { slug: 'a-propos/', parts: ['about', 'mission'], name: 'About', type: 'AboutPage',
+    title: 'Who we are: mission, vision and values · SahelTech',
+    description: "SahelTech brings software, IT support, security, digital payments and travel together in one company in N'Djamena. Our mission, vision and values." },
+  { slug: 'services/', parts: ['services'], name: 'Services', type: 'CollectionPage', sub: 'services',
     title: "IT, payment and travel services in N'Djamena · SahelTech",
     description: "Websites and mobile apps, business software, IT support and training, CCTV and security, digital payments, travel and visas: six SahelTech services in N'Djamena, Chad." },
-  { slug: 'departements/', parts: ['divisions'], name: 'Divisions', type: 'WebPage',
+  { slug: 'departements/', parts: ['divisions'], name: 'Divisions', type: 'CollectionPage', sub: 'divisions',
     title: 'Our divisions: Technology, Digital and Travel · SahelTech',
     description: 'SahelTech Technology, SahelTech Digital and SahelTech Travel: three divisions and one contact person for your projects in Chad.' },
   { slug: 'methode/', parts: ['approach'], name: 'How we work', type: 'WebPage',
@@ -55,8 +62,21 @@ const PAGES = [
     title: "Contact us in N'Djamena · SahelTech",
     description: "Contact SahelTech in N'Djamena: +235 65 22 70 59, saheltechtchad@gmail.com, or send us a message about your project." },
 ];
+// The titles of the service and division pages (their address comes from their card's link, their description is
+// the card's text)
+const SUB_TITLES = {
+  'services/sites-web-applications/': "Websites and mobile apps in N'Djamena · SahelTech",
+  'services/logiciels-de-gestion/': "Business software in N'Djamena · SahelTech",
+  'services/support-informatique/': "IT support and training in N'Djamena · SahelTech",
+  'services/videosurveillance-securite/': "CCTV and security systems in N'Djamena · SahelTech",
+  'services/paiement-numerique/': "Digital payment solutions in N'Djamena · SahelTech",
+  'services/voyages-visas/': "Travel and visas from N'Djamena · SahelTech",
+  'departements/technologie/': 'Technology division: software, IT and security · SahelTech',
+  'departements/numerique/': 'Digital division: digital payments and mobile money · SahelTech',
+  'departements/voyages/': 'Travel division: visas, flights and hotels · SahelTech',
+};
 // Addresses of the old one-page site (its sections) open the page that holds that section now
-const MOVED = { '#services': 'services/', '#divisions': 'departements/', '#approach': 'methode/', '#contact': 'contact/' };
+const MOVED = { '#about': 'a-propos/', '#services': 'services/', '#divisions': 'departements/', '#approach': 'methode/', '#contact': 'contact/' };
 // Where the contact form sends messages (allowed by the Content Security Policy). Change it here if the form
 // moves to another service.
 const FORM_SERVICE = 'https://formsubmit.co';
@@ -79,6 +99,10 @@ const component = (name) => {
   return read(f).replace(/\n+$/, '');
 };
 const layout = component('layout'), header = component('header'), footer = component('footer');
+const fill = (file, values) => component(file).replace(/\{\{(\w+)\}\}/g, (m, k) => {
+  if (!(k in values)) throw new Error(`build: src/components/${file}.html: nothing to put in {{${k}}}`);
+  return values[k];
+});
 // scripts: compressed copies for the site; the /*! copyright notices are kept
 const SCRIPTS = ['main.js', 'scene.js'];
 mkdirSync('site/assets/js', { recursive: true });
@@ -137,6 +161,91 @@ function attrList(html, el) {
   }
   return out;
 }
+
+// ---------- the service and division pages, made from the cards of their overview page ----------
+// Each <li class="scard"> in services.html and <li class="dcard"> in divisions.html makes one page, with
+// service.html or division.html (their double-brace markers filled from the card). The link in the card's
+// name gives the page's address. The cards also fill the lists of the navbar, the phone menu and the bar
+// above each section's pages (the <!--list:...--> markers).
+function cardsOf(file, cls) {
+  const src = component(file), found = [];
+  (function walk(node) {
+    for (const el of node.children) {
+      if (el.type !== 'el') continue;
+      const c = (attrList(src, el).find((a) => a.name === 'class') || {}).value || '';
+      if (el.tag === 'li' && c.split(/\s+/).includes(cls)) found.push(el); else walk(el);
+    }
+  })(parse(src));
+  if (!found.length) throw new Error(`build: src/components/${file}.html has no ${cls} cards`);
+  return found.map((el) => {
+    const inner = src.slice(el.openEnd, el.closeStart);
+    const attrs = Object.fromEntries(attrList(src, el).map((a) => [a.name, a.value]));
+    const get = (re, what) => {
+      const m = inner.match(re);
+      if (!m) throw new Error(`build: src/components/${file}.html: a ${cls} card has no ${what}`);
+      return m[1].trim();
+    };
+    const data = (name) => {
+      if (!attrs[name]) throw new Error(`build: src/components/${file}.html: a ${cls} card has no ${name}=""`);
+      return attrs[name];
+    };
+    return { get, data };
+  });
+}
+// a photo in its sizes (site/assets/img/<name>-<width>.avif and .webp); decorative, so no alt text
+function picture(name, widths, w, h, sizes) {
+  for (const x of widths) for (const ext of ['avif', 'webp']) {
+    if (!existsSync(`site/assets/img/${name}-${x}.${ext}`)) throw new Error(`build: photo missing: site/assets/img/${name}-${x}.${ext}`);
+  }
+  const set = (ext) => widths.map((x) => `assets/img/${name}-${x}.${ext} ${x}w`).join(', ');
+  return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img src="assets/img/${name}-${widths[0]}.webp" srcset="${set('webp')}" sizes="${sizes}" width="${w}" height="${h}" alt="" decoding="async"></picture>`;
+}
+const SERVICES = cardsOf('services', 'scard').map(({ get, data }) => ({
+  slug: get(/<h2 class="scard__name"><a href="\/([^"]+)">/, 'link in its name'),
+  name: get(/<h2 class="scard__name"><a [^>]*>([\s\S]*?)<\/a><\/h2>/, 'name'),
+  num: get(/<span class="scard__num">([^<]+)<\/span>/, 'number'),
+  tag: get(/<span class="scard__tag">([^<]+)<\/span>/, 'division name'),
+  text: get(/<p class="scard__text">([\s\S]*?)<\/p>/, 'text'),
+  chips: get(/<ul class="chips mono">([\s\S]*?)<\/ul>/, 'details'),
+  photo: data('data-photo'), division: data('data-division'),
+}));
+const DIVISIONS = cardsOf('divisions', 'dcard').map(({ get, data }) => ({
+  slug: get(/<h2><a href="\/([^"]+)">/, 'link in its name'),
+  name: get(/<h2><a [^>]*>([\s\S]*?)<\/a><\/h2>/, 'name'),
+  idx: get(/<span class="mono dcard__idx">([^<]+)<\/span>/, 'number'),
+  text: get(/<p>([\s\S]*?)<\/p>/, 'text'),
+  list: get(/<ul class="mono">([\s\S]*?)<\/ul>/, 'list'),
+  photo: data('data-photo'), tag: data('data-tag'),
+}));
+for (const s of SERVICES) {
+  if (!DIVISIONS.some((d) => d.slug === s.division)) throw new Error(`build: the service ${s.slug} belongs to a division with no page: ${s.division}`);
+}
+for (const d of DIVISIONS) {
+  if (!SERVICES.some((s) => s.division === d.slug)) throw new Error(`build: no service belongs to the division ${d.slug}`);
+}
+const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const subPage = (parent, card, body) => {
+  if (!card.slug.startsWith(parent.slug) || !card.slug.endsWith('/')) throw new Error(`build: the page of a card on /${parent.slug} must be in that folder: /${card.slug}`);
+  if (!SUB_TITLES[card.slug]) throw new Error(`build: SUB_TITLES has no title for /${card.slug}`);
+  return { slug: card.slug, parent: parent.slug, name: card.name, type: 'WebPage', title: SUB_TITLES[card.slug], description: card.text, card, body };
+};
+const PAGES = MAIN.flatMap((p) => [p, ...(
+  p.sub === 'services' ? SERVICES.map((s) => subPage(p, s, fill('service', {
+    ...s, photo: picture(s.photo, [520, 960], 520, 650, '(max-width: 1000px) 92vw, 42vw'),
+  })))
+  : p.sub === 'divisions' ? DIVISIONS.map((d) => subPage(p, d, fill('division', {
+    ...d, photo: picture(d.photo, [560, 720, 960], 560, 373, '(max-width: 1000px) 92vw, 46vw'),
+    services: SERVICES.filter((s) => s.division === d.slug)
+      .map((s) => `<li><a href="/${s.slug}"><span class="mono">${s.num}</span><span class="explore__name">${s.name}</span>${ARROW}</a></li>`).join(''),
+  })))
+  : [])]);
+for (const slug of Object.keys(SUB_TITLES)) if (!PAGES.some((p) => p.slug === slug)) throw new Error(`build: SUB_TITLES has a title for /${slug}, which no card links to`);
+const overview = (sub) => MAIN.find((p) => p.sub === sub);
+const LISTS = {
+  services: SERVICES.map((s) => `<li><a href="/${s.slug}"><span class="mono">${s.num}</span>${s.name}</a></li>`).join(''),
+  divisions: DIVISIONS.map((d) => `<li><a href="/${d.slug}">${d.tag}</a></li>`).join(''),
+};
+for (const sub of ['services', 'divisions']) LISTS[`subnav-${sub}`] = `<li><a href="/${overview(sub).slug}">${overview(sub).name}</a></li>${LISTS[sub]}`;
 
 // ---------- translating a page ----------
 const decode = (s) => s.replace(/&nbsp;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
@@ -220,15 +329,8 @@ const SLUGS = new Set(PAGES.map((p) => p.slug));
 // - a visitor arriving from an Arabic page has just switched to French: stay, and remember it (this also works
 //   when they tap before the page's script has loaded)
 // - the Back button never sends anyone forward again
-// On the divisions page it also decides, before the first frame, whether the cards will be pinned (the same
-// test as main.js: a window at least 340px tall, motion allowed, and a browser that runs main.js). The page
-// starts as <html class="no-pin"> (the swipe row, also without JavaScript); "pin" gives the pinned layout at
-// once, so nothing moves when main.js starts (it used to switch the layout after the first frame).
 async function headScript(lang, page) {
   const first = lang === LANGS[0], home = page.slug === '', other = LANGS[1], toRoot = '../'.repeat(depth(folder(lang, page)));
-  const pin = page.parts.includes('divisions') ? `try {
-      if ('noModule' in document.createElement('script') && matchMedia('(min-height: 340px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.replace('no-pin', 'pin');
-    } catch (e) {}` : '';
   const redirects = !home && !first ? '' : `try {
       var page = ${JSON.stringify(page.slug)}, hash = location.hash, go = false;
       ${home ? `var moved = ${JSON.stringify(MOVED)}; if (moved[hash]) { page = moved[hash]; hash = ''; go = true; }` : ''}
@@ -246,7 +348,6 @@ async function headScript(lang, page) {
     var d = document.documentElement;
     d.classList.add('js');
     if (window.top !== window.self) { d.classList.add('framed'); try { window.top.location.replace(location.href); } catch (e) {} }
-    ${pin}
     ${redirects}
   })();`;
   return (await transform(code, { loader: 'js', minify: true, target: 'es2015' })).code.trim();
@@ -301,22 +402,31 @@ for (const lang of LANGS) {
     const here = folder(lang, page), toRoot = '../'.repeat(depth(here)), next = n > 0 ? PAGES[n + 1] : null;
     // the English page from its components
     const foot = next
-      ? footer.replace('{{next.href}}', `/${next.slug}`).replace('{{next.name}}', next.name)
+      ? footer.replace('{{next.href}}', () => `/${next.slug}`).replace('{{next.name}}', () => next.name)
       : footer.replace(/<!--next:start-->[\s\S]*?<!--next:end-->\n?/, '');
     let html = layout
-      .replace(/\{\{title\}\}/g, page.title).replace('{{description}}', page.description).replace('{{social}}', page.social || page.description)
-      .replace('{{header}}', header).replace('{{footer}}', foot)
-      .replace('{{parts}}', page.parts.map(component).join('\n\n'));
+      .replace(/\{\{title\}\}/g, () => page.title).replace('{{description}}', () => page.description).replace('{{social}}', () => page.social || page.description)
+      .replace('{{header}}', () => header).replace('{{footer}}', () => foot)
+      .replace('{{parts}}', () => page.body || page.parts.map(component).join('\n\n'));
     if (/\{\{/.test(html)) throw new Error(`build: ${here || 'home'}: a {{marker}} was left: ${html.match(/\{\{[^}]*\}\}/)[0]}`);
+    // the lists made from the cards; the cards' data-* attributes were only for the build
+    html = html.replace(/<!--list:([\w-]+)-->/g, (m, k) => {
+      if (!LISTS[k]) throw new Error(`build: ${here || 'home'}: unknown list ${m}`);
+      return LISTS[k];
+    }).replace(/\sdata-(?:photo|division|tag)="[^"]*"/g, '');
     const t = translate(html, d.t, missing, usedKeys[lang.code]);
     html = t.html;
-    html = swap(html, '<html lang="en">', `<html lang="${L.code}" dir="${L.dir}"${page.parts.includes('divisions') ? ' class="no-pin"' : ''}>`);
+    html = swap(html, '<html lang="en">', `<html lang="${L.code}" dir="${L.dir}">`);
 
     // links written from the site root become relative; a link to this same page goes to its top, and in the
-    // menus (not on buttons) it is marked as the page that is open
+    // menus (not on buttons) it is marked as the page that is open. In the navbar and the phone menu, the
+    // section of a service or division page (Services, Divisions) is marked too (aria-current="true").
     html = html.replace(/<a\s[^>]*>/g, (tag) => tag.replace(/(\shref=")\/(?!\/)([^"#]*)(#[^"]*)?"/, (m, a, slug, hash = '') => {
       if (!SLUGS.has(slug)) throw new Error(`build: link to a page that does not exist: /${slug}${hash}`);
-      if (slug !== page.slug) return `${a}${rel(here, lang.prefix + slug)}${hash}"`;
+      if (slug !== page.slug) {
+        const section = slug && page.parent === slug && /\bclass="[^"]*\b(nav__link|menu__link)\b/.test(tag);
+        return `${a}${rel(here, lang.prefix + slug)}${hash}"${section ? ' aria-current="true"' : ''}`;
+      }
       if (hash) return `${a}${hash}"`;
       return /\bclass="[^"]*\b(btn|actionbar__btn)\b/.test(tag) ? `${a}#top"` : `${a}#top" aria-current="page"`;
     }));
@@ -368,22 +478,34 @@ for (const lang of LANGS) {
         ...(profiles.length ? { sameAs: profiles } : {}),
       }, { '@type': 'WebSite', '@id': WEBSITE, url: SITE, name: 'SahelTech', inLanguage: LANGS.map((l) => l.code), publisher: { '@id': ORG } });
     } else {
-      const crumbs = html.match(/<nav class="eyebrow mono crumbs"[^>]*><a [^>]*>([^<]+)<\/a>[\s\S]*?<span aria-current="page">([^<]+)<\/span><\/nav>/);
+      // the breadcrumb: home, the section (on a service or division page), this page
+      const crumbs = html.match(/<nav class="eyebrow mono crumbs"[^>]*>([\s\S]*?)<\/nav>/);
       if (!crumbs) throw new Error(`build: ${here}: no breadcrumb (nav.crumbs) on the page`);
+      const names = [...crumbs[1].matchAll(/<a [^>]*>([\s\S]*?)<\/a>|<span aria-current="page">([\s\S]*?)<\/span>/g)].map((m) => plain(m[1] ?? m[2]).trim());
+      const trail = [PAGES[0], ...(page.parent ? [PAGES.find((p) => p.slug === page.parent)] : []), page];
+      if (names.length !== trail.length) throw new Error(`build: ${here}: the breadcrumb has ${names.length} steps for a page ${trail.length} deep`);
       webpage.breadcrumb = { '@id': `${url(lang, page)}#breadcrumb` };
-      graph.push({ '@type': 'BreadcrumbList', '@id': `${url(lang, page)}#breadcrumb`, itemListElement: [
-        { '@type': 'ListItem', position: 1, name: decode(crumbs[1]), item: url(lang, PAGES[0]) },
-        { '@type': 'ListItem', position: 2, name: decode(crumbs[2]), item: url(lang, page) },
-      ] });
+      graph.push({ '@type': 'BreadcrumbList', '@id': `${url(lang, page)}#breadcrumb`,
+        itemListElement: trail.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: names[i], item: url(lang, p) })) });
     }
-    const svcNames = [...html.matchAll(/<h2 class="scard__name">([\s\S]*?)<\/h2>/g)].map((m) => plain(m[1]));
-    if (svcNames.length) {
-      const svcTexts = [...html.matchAll(/<p class="scard__text">([\s\S]*?)<\/p>/g)].map((m) => plain(m[1]));
+    const area = { '@type': 'Country', name: 'Chad' };
+    if (page.sub === 'services') {
+      // the services page: the six services, each with its page
+      const svcNames = [...html.matchAll(/<h2 class="scard__name">([\s\S]*?)<\/h2>/g)].map((m) => plain(m[1]).trim());
+      const svcTexts = [...html.matchAll(/<p class="scard__text">([\s\S]*?)<\/p>/g)].map((m) => plain(m[1]).trim());
+      if (svcNames.length !== SERVICES.length) throw new Error(`build: ${here}: ${svcNames.length} service names for ${SERVICES.length} services`);
       webpage.mainEntity = { '@id': `${url(lang, page)}#services` };
       graph.push({ '@type': 'ItemList', '@id': `${url(lang, page)}#services`, itemListElement: svcNames.map((name, i) => ({
-        '@type': 'ListItem', position: i + 1,
-        item: { '@type': 'Service', name, description: svcTexts[i], provider: { '@id': ORG }, areaServed: { '@type': 'Country', name: 'Chad' } },
+        '@type': 'ListItem', position: i + 1, url: url(lang, SERVICES[i]),
+        item: { '@type': 'Service', name, description: svcTexts[i], url: url(lang, SERVICES[i]), provider: { '@id': ORG }, areaServed: area },
       })) });
+    }
+    if (page.parent && SERVICES.includes(page.card)) {
+      // a service's page: the service itself
+      const name = plain(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]).replace(/\s+/g, ' ').trim();
+      webpage.mainEntity = { '@id': `${url(lang, page)}#service` };
+      graph.push({ '@type': 'Service', '@id': `${url(lang, page)}#service`, name, description, url: url(lang, page),
+        category: d.t[page.card.tag], provider: { '@id': ORG }, areaServed: area });
     }
     if (!title || !description) throw new Error(`build: ${here || 'home'}: no translation for the page title or description`);
     html = swap(html, '</head>', `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>\n</head>`);
