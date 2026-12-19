@@ -102,7 +102,7 @@ if (part(2, 'slow 3G (400 kbit/s, 400 ms) on a phone with a 4x slower processor,
 }
 
 // ---------- 3. data saver ----------
-if (part(3, "data saver on (phones and browsers that ask for less data): home (no 3D), services, a service's page (its photo only)")) {
+if (part(3, "data saver on (phones and browsers that ask for less data): home (no dunes drawing), services, a service's page (its photo only)")) {
   for (const [lang, path] of LANGS) for (const [w, h, touch] of [[1440, 900, false], [390, 844, true]]) for (const slug of ['', SVC, SVC_PAGE]) {
     const ctx = await chrome.newContext({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch });
     await ctx.addInitScript(() => Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true, effectiveType: '4g', addEventListener() {}, removeEventListener() {} } }));
@@ -112,11 +112,11 @@ if (part(3, "data saver on (phones and browsers that ask for less data): home (n
     const H = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y <= H; y += h * 0.6) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(150); }
     await page.waitForTimeout(1500);
-    const st = await page.evaluate(() => { const c = document.querySelector('.hero__canvas'); return { lite: document.documentElement.classList.contains('lite'), canvas: c ? getComputedStyle(c).display : 'none' }; });
+    const st = await page.evaluate(() => { const d = document.querySelector('.hero__dunes'); return { lite: document.documentElement.classList.contains('lite'), dunes: d ? getComputedStyle(d).backgroundImage : 'none' }; });
     const label = `${lang} ${nameOf(slug)} ${w}x${h}`;
     const photos = got.filter((g) => /\/assets\/img\//.test(g.u)).length;
-    check(st.lite && st.canvas === 'none', `${label}: light mode on${slug ? '' : ', 3D dunes off'}`);
-    check(!got.some((g) => /scene\.js/.test(g.u)) && photos === (slug === SVC_PAGE ? 1 : 0), `${label}: no 3D script, ${photos} photo${photos === 1 ? '' : 's'} downloaded`);
+    check(st.lite && st.dunes === 'none', `${label}: light mode on${slug ? '' : ', no dunes drawing'}`);
+    check(!got.some((g) => /dunes-/.test(g.u)) && photos === (slug === SVC_PAGE ? 1 : 0), `${label}: no dunes drawing, ${photos} photo${photos === 1 ? '' : 's'} downloaded`);
     console.log(`     ${label}: whole page scrolled: ${kb(got.reduce((a, g) => a + g.n, 0))} in ${got.length} files`);
     check(!errs.length, `${label}: no errors${errs.length ? ': ' + errs.join(' | ') : ''}`);
     await ctx.close();

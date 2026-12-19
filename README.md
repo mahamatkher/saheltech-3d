@@ -1,8 +1,9 @@
 # SahelTech 3D site
 
 A fifteen-page SahelTech site (home, about, services with a page for each service, divisions with a
-page for each division, how we work, contact) with a WebGL dune field in the home page's hero. It is built to be light for slow connections: no libraries (plain
-WebGL, CSS transitions, IntersectionObserver). With data saver on or on 2G, the 3D is skipped. It's
+page for each division, how we work, contact) with a line drawing of dunes in the home page's hero. It is built to be light,
+in download and in memory: no libraries (CSS transitions, IntersectionObserver), and nothing keeps moving
+once a page has opened. With data saver on or on 2G, the dunes drawing is not downloaded. It's
 an original design in the style of award-winning studio sites.
 
 The site is in two languages: French at the root (`/`) and Arabic under `/ar/`, read right to left.
@@ -109,15 +110,25 @@ go nowhere. WhatsApp is already a link.
 - Messages sent through the form say which language the visitor used, so you can reply in it.
 
 ## Speed and best practices
-- Text first: the stylesheet is inside the page (one less download), the fonts the first screen
-  needs are requested at once, and the first paragraph is visible from the first frame.
-- The 3D starts after the page has loaded, its first frame is on screen and the opening
-  animation has played. Where the browser allows it, the dunes are drawn in a background thread
-  (a worker with an OffscreenCanvas), so scrolling stays smooth while they move.
+- The whole site stays under 1 MB: every page, photo, font and file in `site/` came to 972 KB on
+  2026-12-19 (2.9 MB before), and `node build.mjs` prints the total and warns above 1 MB. For that,
+  the stylesheet and the footer's social icons are one shared file each (`assets/css/style.css`,
+  `assets/img/social.svg`) instead of a copy inside every page, each photo is one file, and the
+  form's messages are only on the contact page. The cost: the first page of a visit needs the
+  stylesheet before it shows (on a slow 3G connection about 0.9 s later than when every page
+  carried its own copy); every page after that is lighter, because the stylesheet is already there.
+- The fonts the first screen needs are requested at once, and the first paragraph is visible from
+  the first frame.
+- The home page's dunes are a still drawing of the 3D scene the site first had: `src/dunes.mjs` works out
+  the same lines, and the build writes them to `site/assets/img/dunes-wide.svg` and `dunes-tall.svg`
+  (screens taller than 4:5, such as phones, get the tall one; the stylesheet picks, so only one is
+  downloaded). Until 2026-12-19 the dunes were live WebGL (`src/js/scene.js`, in git history), which
+  kept the processor and graphics chip working for as long as the page was open.
 - Scroll effects measure sizes only when the browser reports them (no forced layouts).
-- Photos are AVIF (about a third smaller), with WebP for browsers that cannot show AVIF, one on each
-  service and division page. The service photos come in two sizes (520 and 960 px), the division
-  photos in three (560, 720 and 960 px); the browser picks the one the screen needs.
+- Photos: one on each service and division page, one WebP each, 720 px wide (what most phones and
+  laptops picked from the earlier sizes). WebP shows in every browser of recent years; AVIF does not
+  on older iPhones or in UC Browser. Until 2026-12-19 each photo came as AVIF and WebP in two or three
+  sizes (in git history).
 - The Latin fonts are cut down to the letters the pages use (commands in CREDITS.md); the build
   warns if new text needs a letter they lack.
 - The hero's faint grain is drawn once by the script into a small tile that repeats (it was a live
@@ -127,9 +138,13 @@ go nowhere. WhatsApp is already a link.
   grids of cards, with a page for each service and division, so every page is about two to four
   screens long and nothing is held or pinned while scrolling.
 - Memory: the site uses the computer's own mouse pointer (the drawn ring that followed it, which
-  needed work on every frame, was removed on 2026-12-17). The 3D has no depth buffer (it never needed
-  one), headline lines no longer keep a graphics layer each, and the sliding words and scroll hint
-  pause off screen. `tests/memory.mjs` measures it (graphics memory about 20-35% lower than before).
+  needed work on every frame, was removed on 2026-12-17). Headline lines no longer keep a graphics layer each,
+  the sliding words pause off screen, and the Scroll line under the hero runs three times, then rests.
+  `tests/memory.mjs` measures it. The still dunes (2026-12-19, median of three fresh Chrome runs, home
+  page before and after): graphics memory 105 to 86 MB on a laptop and 65 to 43 MB on a phone; all of
+  Chrome 409 to 348 MB and 310 to 283 MB. Processor time with the page left alone: about 5.5 s in 10 s
+  before, 0.05 s after (the same as a blank page). The drawing itself costs about 11 MB of graphics
+  memory on a laptop and nothing measurable on a phone.
 - Scripts and styles are compressed by the build; the page loses its comments and indentation.
 - Offline copy and fast repeat visits: `site/sw.js` (a service worker, written by the build) keeps
   the files a visitor has downloaded. The next visit loads from the phone, and the site still
@@ -224,7 +239,7 @@ the Arabic page).
     npm i                         # playwright-core, lighthouse and esbuild (uses installed Chrome)
     node tests/pages.mjs          # every page, laptop and phone: errors, anything the security policy blocks,
                                   # one h1 and heading order, width; screenshots in shots/pages
-    node tests/check.mjs          # the home page with its 3D, then every other page: screenshots in shots/ (made when
+    node tests/check.mjs          # the home page and its dunes drawing, then every other page: screenshots in shots/ (made when
                                   # needed, not kept), console errors, anything blocked, title lines, width
     node tests/nav.mjs            # the navbar (from 744 px) or the Menu button (below), checked every 8 px; the navbar's
                                   # lists with a mouse, the keyboard and a finger; the menu's lists; the open page marked
@@ -269,10 +284,10 @@ their metadata. The globe icon is drawn for this site.
 - `CREDITS.md`: photos, fonts and logos that belong to others, with their licenses
 - `src/components/`: the parts of the pages, in English (one small HTML file each, see above)
 - `src/i18n/fr.json`, `src/i18n/ar.json`: French and Arabic text
-- `src/style.css`: design system and layout (compressed and inlined by `build.mjs`)
+- `src/style.css`: design system and layout (compressed by `build.mjs` into `site/assets/css/style.css`, shared by every page)
 - `src/js/main.js`: navbar lists and menu, language switch, scroll animations, form
-- `src/js/scene.js`: WebGL hero in plain WebGL (dune lines, drifting sand, hover and hold); runs
-  in a background worker or on the page
+- `src/dunes.mjs`: the home page's dunes drawing (the lines of the site's former 3D scene, worked out
+  the way the graphics chip did); `build.mjs` writes it to `site/assets/img/`
 - `src/social.mjs`: social media addresses
 - `build.mjs`: the list of pages; builds the thirty pages (with their search-engine and security tags),
   the compressed scripts, `site/sw.js`, `site/sitemap.xml` and `site/404.html`

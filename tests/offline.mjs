@@ -18,7 +18,7 @@ await page.evaluate(() => navigator.serviceWorker.ready);
 await page.waitForFunction(async () => {
   const keys = await caches.keys(); if (!keys.length) return false;
   const c = await caches.open(keys[0]); const reqs = await c.keys();
-  return reqs.some((r) => r.url.includes('scene.js')) && reqs.some((r) => r.url.endsWith('/'));
+  return reqs.some((r) => r.url.includes('dunes-')) && reqs.some((r) => r.url.endsWith('/'));
 }, null, { timeout: 20000, polling: 300 });
 const saved = await page.evaluate(async () => {
   const keys = await caches.keys(); const c = await caches.open(keys[0]);
@@ -34,8 +34,12 @@ await page.reload({ waitUntil: 'load' });
 const title = await page.title();
 const hero = await page.textContent('.hero__title');
 console.log(`offline reload: ${Date.now() - t0} ms, title "${title}", hero "${hero.replace(/\s+/g, ' ').trim()}"`);
-await page.waitForFunction(() => { const c = document.querySelector('#dunes').classList; return c.contains('is-ready') || c.contains('no-webgl'); }, null, { timeout: 15000 }).catch(() => {});
-console.log('offline 3D:', await page.evaluate(() => (document.querySelector('#dunes').classList.contains('is-ready') ? 'drawing' : 'not drawing')));
+console.log('offline dunes drawing:', (await page.evaluate(async () => {
+  const url = (getComputedStyle(document.querySelector('.hero__dunes')).backgroundImage.match(/url\("?([^")]+)/) || [])[1];
+  if (!url) return false;
+  const img = new Image(); img.src = url;
+  return img.decode().then(() => url.split('/').pop(), () => false);
+})) || 'missing');
 const fonts = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family + ' ' + f.style).join(', '));
 console.log('offline fonts loaded:', fonts);
 await ctx.setOffline(false);

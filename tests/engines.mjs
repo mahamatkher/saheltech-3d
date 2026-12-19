@@ -3,7 +3,7 @@
 // laptop window, phone-sized window, iPhone 13 and iPhone SE (WebKit with Safari's phone settings).
 // For each, through the pages (home, services and a service's page, divisions and a division's page,
 // how we work, contact): no errors and nothing blocked by the pages' Content Security Policy, nothing
-// wider than the window, fonts and photos load; on the home page the 3D dunes start; the navbar's list of
+// wider than the window, fonts and photos load; on the home page the dunes drawing and the social icons show; the navbar's list of
 // services opens and closes (laptop), or the menu and its list of services (phones); the service cards
 // all show once scrolled to; the form checks its fields and sends (FormSubmit is mocked: no real email);
 // and the globe opens the same page in the other language.
@@ -72,13 +72,25 @@ for (const [name, type, launchOptions, sizes] of ENGINES) {
     }, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => null);
     const photoText = (imgs) => (imgs ? `${imgs.length}/${imgs.length} photos shown (${[...new Set(imgs.map((i) => i.fmt))].join('+')})` : 'some photos did not arrive within 8 s');
 
-    // ---- home: the 3D dunes, then the menu
+    // ---- home: the dunes drawing, then the menu
     await open('');
-    const dunes = await page.waitForFunction(() => document.querySelector('#dunes').classList.contains('is-ready'), null, { timeout: 10000 }).then(() => true, () => false);
+    const dunes = await page.evaluate(async () => {
+      const url = (getComputedStyle(document.querySelector('.hero__dunes')).backgroundImage.match(/url\("?([^")]+)/) || [])[1];
+      if (!url) return false;
+      const img = new Image(); img.src = url;
+      return img.decode().then(() => url.split('/').pop(), () => false);
+    });
     const doc = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir }));
     check(doc.lang === lang && doc.dir === (lang === 'ar' ? 'rtl' : 'ltr'), `${label}: page is ${doc.lang} ${doc.dir}`);
-    check(dunes, `${label}: 3D dunes started`);
+    check(dunes, `${label}: dunes drawing shown${dunes ? ` (${dunes})` : ''}`);
     await scrollThrough('');
+    // the footer's social icons come from one shared file (assets/img/social.svg): each one is drawn
+    const icons = await page.waitForFunction(() => {
+      const uses = [...document.querySelectorAll('.social svg use')];
+      const drawn = uses.filter((u) => { try { const r = u.getBBox(); return r.width > 5 && r.height > 5; } catch { return false; } }).length;
+      return uses.length && drawn === uses.length ? `${drawn}/${uses.length}` : false;
+    }, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => null);
+    check(icons, `${label}: social icons drawn from the shared file${icons ? ` (${icons})` : ''}`);
     await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(700);
     if (await page.isVisible('#menu-btn')) {
       // phones: the menu, with its list of services

@@ -16,7 +16,7 @@ const measure = (inside) => {
     const cs = getComputedStyle(box);
     if (!hides(cs) || box.clientHeight < 2 || box.clientWidth < 2) continue;
     if (!box.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
-    if (box.closest('.marquee, .subnav__list, .hero__canvas')) continue; // scroll sideways by design
+    if (box.closest('.marquee, .subnav__list')) continue; // scroll sideways by design
     if (box.matches('.scard__text')) continue; // a service card shows the first four lines of the text by design (all of it is on the service's page)
     const br = box.getBoundingClientRect();
     const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);

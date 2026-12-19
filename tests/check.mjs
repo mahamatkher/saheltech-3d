@@ -1,4 +1,4 @@
-// The main check, on a laptop and a phone: the home page with its 3D, then every other page (site/sitemap.xml), with
+// The main check, on a laptop and a phone: the home page with its dunes, then every other page (site/sitemap.xml), with
 // screenshots of each part in shots/. It reports console errors and warnings, files that fail to load,
 // anything the pages' Content Security Policy blocks, title lines that never show and pages wider than
 // the window.
@@ -44,15 +44,17 @@ async function run(name, viewport, mobile = false) {
     document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI || ''} ${e.sample || ''}`.trim()));
   });
   const H = viewport.height;
-  // home page: the 3D starts after the opening animation; wait until it is drawing (or has given up)
+  // home page: the dunes drawing (a picture in the stylesheet, the one for this screen's shape) is there
   let page = await open(ctx, `${name} home`, '');
-  const t0 = Date.now();
-  await page.waitForFunction(() => { const c = document.querySelector('#dunes').classList; return c.contains('is-ready') || c.contains('no-webgl'); }, null, { timeout: 15000 }).catch(() => {});
-  console.log(name, '3D ready', ((Date.now() - t0) / 1000).toFixed(1), 's after load');
-  await page.waitForTimeout(1300);
-  const webgl = await page.evaluate(() => { const c = document.querySelector('#dunes').classList; return c.contains('no-webgl') ? 'failed' : c.contains('is-ready') ? 'drawing' : 'not started'; });
-  const worker = page.workers().some((w) => w.url().includes('scene.js'));
-  console.log(name, '3D:', webgl, worker ? '(in a background worker)' : '(on the page)');
+  const dunes = await page.evaluate(async () => {
+    const url = (getComputedStyle(document.querySelector('.hero__dunes')).backgroundImage.match(/url\("?([^")]+)/) || [])[1];
+    if (!url) return false;
+    const img = new Image(); img.src = url;
+    return img.decode().then(() => url.split('/').pop(), () => false);
+  });
+  console.log(name, 'dunes drawing:', dunes || 'missing');
+  if (!dunes) errors.push(`[${name} home] the dunes drawing did not load`);
+  await page.waitForTimeout(1500);   // the opening animation
   await page.mouse.move(viewport.width * 0.45, viewport.height * 0.55);
   await page.waitForTimeout(800);
   await page.screenshot({ path: `shots/${name}-home-1-hero.png` });

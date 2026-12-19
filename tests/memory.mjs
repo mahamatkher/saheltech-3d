@@ -1,8 +1,8 @@
 // Memory used by the site in a fresh Chrome, on a laptop size and a phone size.
-// It opens the page, waits for the 3D, scrolls down the whole page the way a visitor does (so every photo
+// It opens the page, scrolls down the whole page the way a visitor does (so every photo
 // loads and every effect runs), waits, then reads:
 // - the page's JavaScript memory in use, the number of page elements and of event listeners,
-// - the memory of the page's process (with its 3D worker), of the graphics process, and of all of this
+// - the memory of the page's process, of the graphics process, and of all of this
 //   Chrome's processes together (private bytes),
 // - the graphics memory Windows counts for Chrome's graphics process (dedicated + shared).
 // Give two addresses to compare two builds (each run alternates between them, same machine):
@@ -55,13 +55,12 @@ async function measure(url, [name, viewport, mobile]) {
     if (mobile) await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await cdp.send('Performance.enable');
     await page.goto(url + path, { waitUntil: 'load' });
-    await page.waitForFunction(() => { const c = document.querySelector('#dunes'); return !c || c.classList.contains('is-ready') || c.classList.contains('no-webgl'); }, null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(1500);
     // scroll down the whole page in small steps, like a visitor
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < height; y += 160) { await page.mouse.wheel(0, 160); await page.waitForTimeout(25); }
     await page.waitForTimeout(2500);
-    // back to the top (the 3D is drawing again), then let the browser settle
+    // back to the top, then let the browser settle
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(2500);
     await cdp.send('HeapProfiler.collectGarbage');

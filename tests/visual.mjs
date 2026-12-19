@@ -1,4 +1,4 @@
-// Full-page screenshots of every page with motion and the 3D turned off, so two versions of the
+// Full-page screenshots of every page with motion turned off, so two versions of the
 // site can be compared pixel by pixel (proves a change left the look untouched).
 // Usage: node tests/visual.mjs <output folder> [url]   (saves <folder>/<desktop|phone>-<page>.png)
 import { chromium } from 'playwright-core';
@@ -16,7 +16,6 @@ for (const [name, w, h, mobile] of [['desktop', 1440, 900, false], ['phone', 390
   for (const [k, slug] of PAGES) {
     const page = await ctx.newPage();
     await page.goto(new URL(slug, url).href, { waitUntil: 'load' });
-    await page.addStyleTag({ content: '#dunes { visibility: hidden !important; }' });
     // scroll through once so lazy images load, then back to the top
     const total = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < total; y += h / 2) { await page.evaluate((v) => window.scrollTo(0, v), y); await page.waitForTimeout(60); }

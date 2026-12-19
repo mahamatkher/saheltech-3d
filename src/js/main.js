@@ -1,7 +1,7 @@
 /*! © 2026 SahelTech. All rights reserved. Do not copy or reuse without written permission. */
-// SahelTech site behaviour: navbar and menu, scroll animations, the 3D dunes, form.
-// One script for every page: each part runs only on the pages that have it (the 3D dunes on the home page,
-// the form on the contact page, and so on).
+// SahelTech site behaviour: navbar and menu, scroll animations, form.
+// One script for every page: each part runs only on the pages that have it (the form on the contact page,
+// and so on). The home page's dunes are a still drawing in style.css: nothing here draws them.
 // No libraries: everything uses built-in browser features to keep the pages light.
 // Edit this file in src/js/; node build.mjs writes the compressed copy the site loads.
 const $ = (s, r = document) => r.querySelector(s);
@@ -11,10 +11,6 @@ const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // Messages in the page's language (written into each page by build.mjs from src/i18n/)
 const T = JSON.parse($('#i18n').textContent);
-// Very slow connection or data saver on: skip the 3D.
-const conn = navigator.connection || {};
-const lite = !!(conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''));
-if (lite) document.documentElement.classList.add('lite');
 
 // ---------- Hero grain ----------
 // The faint noise over the hero, drawn once into a 160px tile that repeats. It used to be an SVG
@@ -48,71 +44,6 @@ const scrollTo = (target) => {
   const el = $(target);
   if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior });
 };
-
-// ---------- Hero 3D (WebGL) ----------
-// Starts once the page has loaded, its first frame is on screen and the opening animation has
-// played: setting up the graphics chip then never delays the text. Where the browser allows it,
-// the dunes are drawn in a background thread (a worker with an OffscreenCanvas), so scrolling
-// stays smooth while they move.
-let dunes = null;
-let canvas = $('#dunes');
-const sceneURL = new URL('./scene.js' + new URL(import.meta.url).search, import.meta.url);
-const onReady = () => requestAnimationFrame(() => canvas.classList.add('is-ready'));
-const onFail = () => canvas.classList.add('no-webgl');
-// pointer position across the canvas, from -1 to 1
-const ndc = (e) => { const r = canvas.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1]; };
-function wireDunes(d) {
-  dunes = d;
-  canvas.addEventListener('pointermove', (e) => d.move(...ndc(e)));
-  canvas.addEventListener('pointerdown', (e) => d.down(...ndc(e), e.button === 0 || e.pointerType !== 'mouse'));
-  canvas.addEventListener('pointerleave', () => d.leave());
-  new ResizeObserver(([en]) => d.resize(en.contentRect.width, en.contentRect.height, window.devicePixelRatio)).observe(canvas);
-  new IntersectionObserver(([en]) => d.visible(en.isIntersecting)).observe(canvas);
-}
-window.addEventListener('pointerup', () => dunes && dunes.up());
-window.addEventListener('blur', () => dunes && dunes.up());
-// on the page itself, for browsers that cannot draw in a worker
-function dunesOnPage() {
-  import(sceneURL.href).then(({ createDunes }) => {
-    const d = createDunes(canvas, { small: window.innerWidth < 700, reduce, onReady, onFail });
-    if (d) { d.resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio); wireDunes(d); }
-  }).catch(onFail);
-}
-function startDunes() {
-  if (!('transferControlToOffscreen' in canvas) || !window.Worker) return dunesOnPage();
-  let worker;
-  try { worker = new Worker(sceneURL, { type: 'module' }); } catch (err) { return dunesOnPage(); }
-  let gaveUp = false;
-  const fallBack = () => {   // the worker could not draw: try again on the page, with a fresh canvas
-    if (gaveUp) return;
-    gaveUp = true; worker.terminate(); dunes = null;
-    const fresh = canvas.cloneNode(false);
-    canvas.replaceWith(fresh); canvas = fresh;
-    dunesOnPage();
-  };
-  worker.onmessage = ({ data: m }) => {
-    if (m.type === 'ready') onReady();
-    else if (m.type === 'fail') fallBack();
-  };
-  worker.onerror = (e) => { e.preventDefault(); fallBack(); };
-  const off = canvas.transferControlToOffscreen();
-  worker.postMessage({ type: 'init', canvas: off, w: canvas.clientWidth, h: canvas.clientHeight, dpr: window.devicePixelRatio, small: window.innerWidth < 700, reduce }, [off]);
-  const post = (type) => (...args) => worker.postMessage({ type, args });
-  wireDunes({ move: post('move'), down: post('down'), up: post('up'), leave: post('leave'), resize: post('resize'), visible: post('visible'), setScroll: post('setScroll') });
-}
-const INTRO_MS = 1000;   // the opening animation (intro keyframes in style.css) has mostly played by then
-if (canvas && !lite) {
-  const loaded = new Promise((done) => (document.readyState === 'complete' ? done() : window.addEventListener('load', done, { once: true })));
-  const painted = new Promise((done) => {
-    setTimeout(done, 4000);   // in case the browser does not report paints
-    if (!window.PerformanceObserver || !(PerformanceObserver.supportedEntryTypes || []).includes('paint')) return;
-    const po = new PerformanceObserver((list) => { if (list.getEntriesByName('first-contentful-paint').length) { po.disconnect(); done(); } });
-    po.observe({ type: 'paint', buffered: true });
-  });
-  Promise.all([loaded, painted]).then(() => setTimeout(() => {
-    if ('requestIdleCallback' in window) requestIdleCallback(startDunes, { timeout: 1000 }); else startDunes();
-  }, INTRO_MS));
-}
 
 // ---------- Overlay menu (phones; CSS transitions, see .menu.is-open) ----------
 const header = $('#header');
@@ -254,7 +185,7 @@ if (!reduce && 'IntersectionObserver' in window) {
 }
 
 // ---------- Scroll-driven effects (one rAF per frame) ----------
-const heroContent = $('.hero__content'), heroHints = $$('.hero__hint, .hero__scroll');
+const heroContent = $('.hero__content'), heroHints = $$('.hero__scroll');
 const DIM = 0.46;   // faintest a word gets before it brightens: still readable (3:1 contrast for large text)
 // lastY starts unknown: reading the scroll position while the page starts would force a layout
 let lastY = Infinity, ticking = false;
@@ -273,7 +204,7 @@ function update() {
   }
   header.classList.toggle('is-solid', y > 40);
   lastY = y;
-  // hero drifts and fades away, 3D camera follows
+  // the hero's text drifts and fades away
   if (heroContent && y < vh * 1.2) {
     const p = clamp(y / vh);
     if (!reduce) {
@@ -281,7 +212,6 @@ function update() {
       heroContent.style.opacity = String(1 - p);
       heroHints.forEach((h) => { h.style.opacity = String(1 - clamp(p / 0.3)); });
     }
-    if (dunes) dunes.setScroll(p);
   }
   // words brighten as they scroll through
   splits.forEach(({ words }, k) => {
@@ -440,7 +370,6 @@ if ('serviceWorker' in navigator && window.isSecureContext && (!localPreview || 
       .then((reg) => {
         // save this page and what it has loaded so far: they are still in the browser's cache
         const urls = [location.href.split(/[?#]/)[0], ...performance.getEntriesByType('resource').map((r) => r.name)];
-        if (canvas && !lite) urls.push(sceneURL.href);   // the 3D, on the home page only
         // the tab icon: the browser fetches it on its own, so it is not in the list above
         const icon = document.querySelector('link[rel="icon"]');
         if (icon) urls.push(icon.href);

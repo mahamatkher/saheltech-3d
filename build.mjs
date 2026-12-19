@@ -18,16 +18,20 @@
 //   carries what works from inside the page: a Content Security Policy and a referrer policy in <meta> tags,
 //   and a script that hides the page when another site shows it in a frame (the header that forbids
 //   framing, frame-ancestors / X-Frame-Options, has no <meta> form).
-// - Light and fast: scripts and the stylesheet are compressed with esbuild; the stylesheet is inlined (one
-//   less download) and script addresses carry a content hash, so browsers pick up changes; pages lose their
-//   comments and indentation; each page preloads its main fonts; sw.js keeps a visitor's downloaded files for
-//   fast repeat visits and offline use.
+// - Light and fast, the whole site under 1 MB: scripts and the stylesheet are compressed with esbuild; the
+//   stylesheet and the social icons are one shared file each (downloaded once, not copied into every page);
+//   their addresses carry a content hash, so browsers pick up changes; each photo is one WebP of 720 px;
+//   pages lose their comments and indentation; each page preloads its main fonts; sw.js keeps a visitor's
+//   downloaded files for fast repeat visits and offline use.
+// - The home page's dunes are a still drawing (site/assets/img/dunes-*.svg), written here from src/dunes.mjs:
+//   no 3D, no animation, nothing for the graphics chip to keep drawing.
 // Run: node build.mjs
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { transform } from 'esbuild';
 import social from './src/social.mjs';
+import { dunesSVG } from './src/dunes.mjs';
 
 const SITE = 'https://mahamatkher.github.io/saheltech-3d/';
 const LANGS = [   // preload: fonts the first screen needs
@@ -104,7 +108,7 @@ const fill = (file, values) => component(file).replace(/\{\{(\w+)\}\}/g, (m, k) 
   return values[k];
 });
 // scripts: compressed copies for the site; the /*! copyright notices are kept
-const SCRIPTS = ['main.js', 'scene.js'];
+const SCRIPTS = ['main.js'];
 mkdirSync('site/assets/js', { recursive: true });
 const minJs = {};
 for (const f of SCRIPTS) {
@@ -112,9 +116,18 @@ for (const f of SCRIPTS) {
   writeFileSync(`site/assets/js/${f}`, minJs[f]);
 }
 const v = createHash('sha1').update(Object.values(minJs).join('')).digest('hex').slice(0, 8);
-const css = (await transform(read('src/style.css'), { loader: 'css', minify: true, legalComments: 'inline' })).code
-  .replace(/url\((["']?)\.\.\/fonts\//g, 'url($1assets/fonts/')
-  .trim();
+// the dunes drawings (see src/dunes.mjs): wide screens, and screens taller than wide
+mkdirSync('site/assets/img', { recursive: true });
+for (const tall of [false, true]) writeFileSync(`site/assets/img/dunes-${tall ? 'tall' : 'wide'}.svg`, dunesSVG(tall));
+// the stylesheet: one shared file (every page used to carry its own copy, 34 KB each), with its version
+mkdirSync('site/assets/css', { recursive: true });
+const css = (await transform(read('src/style.css'), { loader: 'css', minify: true, legalComments: 'inline' })).code.trim() + '\n';
+writeFileSync('site/assets/css/style.css', css);
+const cssV = createHash('sha1').update(css).digest('hex').slice(0, 8);
+// main.js's messages for the contact form (only the page with the form gets them)
+const FORM_STRINGS = ['errName', 'errEmail', 'errPhone', 'errTopic', 'errMessage', 'sent', 'failed', 'slow', 'byWhatsApp', 'byEmail'];
+// the social icons of the footer, collected from the pages into one shared file (site/assets/img/social.svg)
+const SOCIAL_ICONS = {};
 const dicts = Object.fromEntries(LANGS.map((l) => [l.code, JSON.parse(read(`src/i18n/${l.code}.json`))]));
 
 // ---------- a small HTML reader, enough for our own well-formed pages ----------
@@ -192,13 +205,13 @@ function cardsOf(file, cls) {
     return { get, data };
   });
 }
-// a photo in its sizes (site/assets/img/<name>-<width>.avif and .webp); decorative, so no alt text
-function picture(name, widths, w, h, sizes) {
-  for (const x of widths) for (const ext of ['avif', 'webp']) {
-    if (!existsSync(`site/assets/img/${name}-${x}.${ext}`)) throw new Error(`build: photo missing: site/assets/img/${name}-${x}.${ext}`);
-  }
-  const set = (ext) => widths.map((x) => `assets/img/${name}-${x}.${ext} ${x}w`).join(', ');
-  return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img src="assets/img/${name}-${widths[0]}.webp" srcset="${set('webp')}" sizes="${sizes}" width="${w}" height="${h}" alt="" decoding="async"></picture>`;
+// a photo: one WebP, 720 px wide (site/assets/img/<name>-720.webp). WebP shows in every browser of recent years
+// (AVIF does not: older iPhones, UC Browser), and one copy per photo keeps the whole site under 1 MB. 720 px
+// is what most screens picked from the old sizes (phones, laptops). Decorative, so no alt text
+function picture(name, w, h) {
+  const file = `assets/img/${name}-720.webp`;
+  if (!existsSync(`site/${file}`)) throw new Error(`build: photo missing: site/${file}`);
+  return `<picture><img src="${file}" width="${w}" height="${h}" alt="" decoding="async"></picture>`;
 }
 const SERVICES = cardsOf('services', 'scard').map(({ get, data }) => ({
   slug: get(/<h2 class="scard__name"><a href="\/([^"]+)">/, 'link in its name'),
@@ -231,10 +244,10 @@ const subPage = (parent, card, body) => {
 };
 const PAGES = MAIN.flatMap((p) => [p, ...(
   p.sub === 'services' ? SERVICES.map((s) => subPage(p, s, fill('service', {
-    ...s, photo: picture(s.photo, [520, 960], 520, 650, '(max-width: 1000px) 92vw, 42vw'),
+    ...s, photo: picture(s.photo, 720, 900),
   })))
   : p.sub === 'divisions' ? DIVISIONS.map((d) => subPage(p, d, fill('division', {
-    ...d, photo: picture(d.photo, [560, 720, 960], 560, 373, '(max-width: 1000px) 92vw, 46vw'),
+    ...d, photo: picture(d.photo, 720, 480),
     services: SERVICES.filter((s) => s.division === d.slug)
       .map((s) => `<li><a href="/${s.slug}"><span class="mono">${s.num}</span><span class="explore__name">${s.name}</span>${ARROW}</a></li>`).join(''),
   })))
@@ -323,7 +336,9 @@ function rel(from, to) {
 const SLUGS = new Set(PAGES.map((p) => p.slug));
 
 // ---------- the script at the top of every page ----------
-// Runs before anything shows: marks that scripts work (style.css), hides the page inside another site's frame,
+// Runs before anything shows: marks that scripts work (style.css) and whether the visitor asked for less data
+// (data saver, or a 2G connection: class lite, so the dunes drawing is never downloaded), hides the page inside
+// another site's frame,
 // sends old one-page addresses (/#contact) to their page, and on French pages opens the Arabic version for
 // visitors who chose it before or whose phone is in Arabic:
 // - a visitor arriving from an Arabic page has just switched to French: stay, and remember it (this also works
@@ -347,6 +362,8 @@ async function headScript(lang, page) {
   const code = `(function () {
     var d = document.documentElement;
     d.classList.add('js');
+    var c = navigator.connection;
+    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) d.classList.add('lite');
     if (window.top !== window.self) { d.classList.add('framed'); try { window.top.location.replace(location.href); } catch (e) {} }
     ${redirects}
   })();`;
@@ -372,7 +389,7 @@ function csp(html, { plain = false } = {}) {
   return [
     "default-src 'none'",
     `script-src 'self' ${scripts.join(' ')}`.trim(),
-    `style-src ${styles.join(' ') || "'none'"}`,
+    `style-src 'self'${styles.length ? ' ' + styles.join(' ') : ''}`,
     "img-src 'self' blob:",
     "font-src 'self'",
     `connect-src 'self' ${FORM_SERVICE}`,
@@ -521,9 +538,19 @@ for (const lang of LANGS) {
     });
     if (socialCount !== Object.keys(social).length) throw new Error(`build: found ${socialCount} social icons in src/components/footer.html but src/social.mjs lists ${Object.keys(social).length}`);
 
-    // stylesheet inlined; translations for main.js; scripts with their version
-    const strings = JSON.stringify({ ...d.js, langName: L.name }).replace(/</g, '\\u003c');
-    html = html.replace(/<link rel="stylesheet" href="assets\/css\/style\.css[^"]*">/, () => `<style>\n${css}\n</style>`)
+    // each social icon becomes a pointer into the shared icons file (same look: it takes the link's colour)
+    html = html.replace(/(class="(?:is-soon )?s-(\w+)"[^>]*><svg viewBox="0 0 24 24" aria-hidden="true">)([\s\S]*?)(<\/svg>)/g, (m, open, name, icon, close) => {
+      if (SOCIAL_ICONS[name] !== undefined && SOCIAL_ICONS[name] !== icon) throw new Error(`build: two different ${name} icons`);
+      SOCIAL_ICONS[name] = icon;
+      return `${open}<use href="assets/img/social.svg#${name}"/>${close}`;
+    });
+
+    // the stylesheet and scripts with their versions; translations for main.js (the form's messages only on the
+    // page that has the form; "soon" is for the build's social icons)
+    const hasForm = html.includes('id="contact-form"');
+    const strings = JSON.stringify(Object.fromEntries(Object.entries({ ...d.js, langName: L.name })
+      .filter(([k]) => k !== 'soon' && (hasForm || !FORM_STRINGS.includes(k))))).replace(/</g, '\\u003c');
+    html = html.replace(/<link rel="stylesheet" href="assets\/css\/style\.css[^"]*">/, () => `<link rel="stylesheet" href="assets/css/style.css?v=${cssV}">`)
       .replace(/<script type="module" src="assets\/js\/main\.js[^"]*"><\/script>/,
         () => `<script type="application/json" id="i18n">${strings}</script>\n  <script type="module" src="assets/js/main.js?v=${v}"></script>`);
     if (toRoot) {
@@ -562,6 +589,10 @@ ${PAGES.flatMap((p) => LANGS.map((l) => `<url><loc>${url(l, p)}</loc><lastmod>${
 ].join('')}</url>`)).join('\n')}
 </urlset>
 `);
+
+// the shared social icons (see the page assembly above)
+for (const k of Object.keys(social)) if (!SOCIAL_ICONS[k]) throw new Error(`build: the footer has no ${k} icon`);
+writeFileSync('site/assets/img/social.svg', `<svg xmlns="http://www.w3.org/2000/svg">${Object.entries(SOCIAL_ICONS).map(([k, icon]) => `<symbol id="${k}" viewBox="0 0 24 24">${icon}</symbol>`).join('')}</svg>\n`);
 
 // ---------- page for addresses that do not exist (GitHub Pages shows site/404.html) ----------
 // It can show at any address, so its links are full addresses. No downloads: system fonts, inline style.
@@ -654,3 +685,7 @@ async function file(e) {
 }
 `);
 console.log(`site/sitemap.xml (${PAGES.length * LANGS.length} pages), site/404.html and site/sw.js written (saved-files version ${sv})`);
+// the whole site stays under 1 MB (the owner's limit, 2026-12-19): every page, photo, font and file in site/
+const siteBytes = listFiles('site').reduce((n, f) => n + readFileSync(f).length, 0);
+console.log(`whole site: ${(siteBytes / 1024).toFixed(1)} KB (${siteBytes.toLocaleString('en')} bytes, limit 1 MB = 1,000,000 bytes)`);
+if (siteBytes > 1e6) console.warn(`WARNING: the site is over 1 MB by ${((siteBytes - 1e6) / 1024).toFixed(1)} KB`);
