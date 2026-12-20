@@ -5,7 +5,8 @@
 //   every page, and each page has its own parts (MAIN below). The service and division pages are made from
 //   the cards of their overview page (services.html, divisions.html) with one template each (service.html,
 //   division.html); the cards also fill the navbar's drop-down lists, the phone menu and the bar above the
-//   pages of each section.
+//   pages of each section. The home page sums up the company (brief.html) with the text of the other pages'
+//   parts, taken from them here, so it always says the same as they do.
 // - The components are written in English; src/i18n/fr.json and ar.json hold the French and Arabic text,
 //   keyed by the English. The build stops if any text has no translation, so nothing is left in English.
 // - Links in the components are written from the site root (/contact/, /#about) and made relative here, so
@@ -46,7 +47,7 @@ const LANGS = [   // preload: fonts the first screen needs
 // src/i18n/. type: the schema.org page type. sub: the page's cards each make a page (services, divisions),
 // which follow it in the "Next" order (see "the service and division pages" below).
 const MAIN = [
-  { slug: '', parts: ['hero', 'explore'], type: 'WebPage',
+  { slug: '', parts: ['hero', 'brief'], type: 'WebPage',
     title: 'SahelTech · Technology at the service of Chad',
     description: "SahelTech is a technology and business-services company in N'Djamena: websites and apps, business software, IT support, CCTV and security, digital payments, travel and visas.",
     social: "Technology, digital and business services from N'Djamena." },
@@ -259,6 +260,29 @@ const LISTS = {
   divisions: DIVISIONS.map((d) => `<li><a href="/${d.slug}">${d.tag}</a></li>`).join(''),
 };
 for (const sub of ['services', 'divisions']) LISTS[`subnav-${sub}`] = `<li><a href="/${overview(sub).slug}">${overview(sub).name}</a></li>${LISTS[sub]}`;
+// the home page's summary of the company (brief.html), in the words of the other pages, taken from their parts:
+// the about page's text, facts and values, the mission and vision, the titles of the services, divisions, method
+// and contact pages, the method's steps, and a short card for each service and division (name, text, link)
+const take = (file, re, what) => {
+  const found = [...component(file).matchAll(new RegExp(re.source, 'g'))].map((m) => m[1].trim());
+  if (!found.length) throw new Error(`build: src/components/${file}.html: no ${what} found for the home page's summary`);
+  return found;
+};
+const [mission, vision] = take('mission', /<p class="mission__text[^"]*">([\s\S]*?)<\/p>/, 'mission and vision');
+const values = take('about', /<div class="marquee__track">([\s\S]*?)<\/div>/, 'values')[0];
+Object.assign(LISTS, {
+  'brief-statement': take('about', /<p class="statement__text[^"]*">([\s\S]*?)<\/p>/, 'text')[0],
+  'brief-facts': take('about', /(<div class="fact">[\s\S]*?<\/div>)/, 'facts').join(''),
+  'brief-mission': mission, 'brief-vision': vision,
+  // the values slide by twice in a row on the about page; each once here
+  'brief-values': [...new Set([...values.matchAll(/<span>(?:<em>)?([^<]+?)(?:<\/em>)?<\/span>/g)].map((m) => m[1]))].map((x) => `<li>${x}</li>`).join(''),
+  // h2 on the method page, h3 here (under the row's heading)
+  'brief-steps': take('approach', /(<li class="step">[\s\S]*?<\/li>)/, 'steps').map((x) => x.replace(/<(\/?)h2>/g, '<$1h3>')).join(''),
+  'brief-services': SERVICES.map((x) => `<li class="brief__card"><p class="brief__top mono"><span>${x.num}</span><span>${x.tag}</span></p><h3><a href="/${x.slug}">${x.name}</a></h3><p>${x.text}</p></li>`).join(''),
+  'brief-divisions': DIVISIONS.map((x) => `<li class="brief__card"><p class="brief__top mono"><span>${x.idx}</span></p><h3><a href="/${x.slug}">${x.name}</a></h3><p>${x.text}</p></li>`).join(''),
+});
+for (const file of ['services', 'divisions', 'approach', 'contact']) LISTS[`brief-title-${file}`] = take(file, /<h1 class="h2[^"]*">([\s\S]*?)<\/h1>/, 'title')[0];
+if (!LISTS['brief-values'] || !vision) throw new Error('build: the home page\'s summary found no values, or no vision');
 
 // ---------- translating a page ----------
 const decode = (s) => s.replace(/&nbsp;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
@@ -479,9 +503,10 @@ for (const lang of LANGS) {
       `<link rel="alternate" hreflang="x-default" href="${url(LANGS[0], page)}">`,
     ].join('\n  '));
 
-    // schema.org data, in the page's language: the company (home page), the page, its breadcrumb, the services
+    // schema.org data, in the page's language: the company (home page), the page, its breadcrumb, the services.
+    // A page's description is in its description tag, and a service's on its own page, so neither is repeated here
     const ORG = `${SITE}#organization`, WEBSITE = `${SITE}#website`, PAGE = `${url(lang, page)}#webpage`;
-    const webpage = { '@type': page.type, '@id': PAGE, url: url(lang, page), name: title, description, inLanguage: L.code, isPartOf: { '@id': WEBSITE }, about: { '@id': ORG } };
+    const webpage = { '@type': page.type, '@id': PAGE, url: url(lang, page), name: title, inLanguage: L.code, isPartOf: { '@id': WEBSITE }, about: { '@id': ORG } };
     const graph = [webpage];
     if (page.slug === '') {
       const profiles = Object.values(social).filter(Boolean);
@@ -509,12 +534,11 @@ for (const lang of LANGS) {
     if (page.sub === 'services') {
       // the services page: the six services, each with its page
       const svcNames = [...html.matchAll(/<h2 class="scard__name">([\s\S]*?)<\/h2>/g)].map((m) => plain(m[1]).trim());
-      const svcTexts = [...html.matchAll(/<p class="scard__text">([\s\S]*?)<\/p>/g)].map((m) => plain(m[1]).trim());
       if (svcNames.length !== SERVICES.length) throw new Error(`build: ${here}: ${svcNames.length} service names for ${SERVICES.length} services`);
       webpage.mainEntity = { '@id': `${url(lang, page)}#services` };
       graph.push({ '@type': 'ItemList', '@id': `${url(lang, page)}#services`, itemListElement: svcNames.map((name, i) => ({
         '@type': 'ListItem', position: i + 1, url: url(lang, SERVICES[i]),
-        item: { '@type': 'Service', name, description: svcTexts[i], url: url(lang, SERVICES[i]), provider: { '@id': ORG }, areaServed: area },
+        item: { '@type': 'Service', name, url: url(lang, SERVICES[i]), provider: { '@id': ORG }, areaServed: area },
       })) });
     }
     if (page.parent && SERVICES.includes(page.card)) {
@@ -580,13 +604,12 @@ for (const lang of LANGS) {
 }
 console.log(`scripts v=${v}`);
 
-// ---------- sitemap for search engines: every page, each with its other-language version ----------
+// ---------- sitemap for search engines: every page and the date it last changed ----------
+// (each page names its other-language version itself, in its hreflang links; search engines read either, so
+// the sitemap does not repeat them: 10 KB less)
 writeFileSync('site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${PAGES.flatMap((p) => LANGS.map((l) => `<url><loc>${url(l, p)}</loc><lastmod>${lastmod[url(l, p)]}</lastmod>${[
-  ...LANGS.map((x) => `<xhtml:link rel="alternate" hreflang="${x.code}" href="${url(x, p)}"/>`),
-  `<xhtml:link rel="alternate" hreflang="x-default" href="${url(LANGS[0], p)}"/>`,
-].join('')}</url>`)).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${PAGES.flatMap((p) => LANGS.map((l) => `<url><loc>${url(l, p)}</loc><lastmod>${lastmod[url(l, p)]}</lastmod></url>`)).join('\n')}
 </urlset>
 `);
 

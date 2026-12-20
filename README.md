@@ -44,7 +44,11 @@ Getting around:
 - The services and divisions pages are short grids of cards, one per service or division, each
   opening its page. A service's page has its full text, what it includes, its division and its photo;
   a division's page has its text, its photo and its services. A big "Next" link at the bottom of each
-  page leads on, and the home page ends with a link to each main page.
+  page leads on.
+- The home page, after the hero, sums up the whole company, a row each with a link to its page: who
+  we are (the company in a few lines, its office, divisions, services and clients, the mission,
+  vision and values), the six services and the three divisions (name and a few lines each), how we
+  work (the three steps) and the contact details (phone, WhatsApp, email, office).
 
 Links to the parts of the old one-page site still work: `/#about`, `/#services`, `/#divisions`,
 `/#approach` and `/#contact` (and the same under `/ar/`) open the matching page.
@@ -54,7 +58,9 @@ The pages are put together from `src/components/`, one small HTML file per part,
 
 - `layout.html`: the frame every page shares (head, header, main part, footer, scripts)
 - `header.html`, `footer.html`: the header with its navbar and menu, and the footer (with the "Next" link)
-- `hero.html`, `explore.html`: the home page; `about.html`, `mission.html`: the about page
+- `hero.html`, `brief.html`: the home page. `brief.html` holds only the layout of the summary: the
+  build fills it with the text of the other parts (about, mission, the cards, the method, the page
+  titles), so it always says the same as the pages; `about.html`, `mission.html`: the about page
 - `services.html`, `divisions.html`: the services and divisions pages. Their cards are also where
   each service and division is written: its name, text, what it includes, its address (the card's
   link), its photo (`data-photo`) and, for a service, its division (`data-division`)
@@ -110,11 +116,13 @@ go nowhere. WhatsApp is already a link.
 - Messages sent through the form say which language the visitor used, so you can reply in it.
 
 ## Speed and best practices
-- The whole site stays under 1 MB: every page, photo, font and file in `site/` came to 972 KB on
-  2026-12-19 (2.9 MB before), and `node build.mjs` prints the total and warns above 1 MB. For that,
-  the stylesheet and the footer's social icons are one shared file each (`assets/css/style.css`,
-  `assets/img/social.svg`) instead of a copy inside every page, each photo is one file, and the
-  form's messages are only on the contact page. The cost: the first page of a visit needs the
+- The whole site stays under 1 MB: every page, photo, font and file in `site/` came to 971 KB on
+  2026-12-20, with the home page's summary of the company (2.9 MB before the site was slimmed on
+  2026-12-19), and `node build.mjs` prints the total and warns above 1 MB. For that, the stylesheet
+  and the footer's social icons are one shared file each (`assets/css/style.css`,
+  `assets/img/social.svg`) instead of a copy inside every page, each photo is one file, the form's
+  messages are only on the contact page, and the sitemap and the schema.org data do not repeat what
+  the pages already say (the other-language addresses, the descriptions). The cost: the first page of a visit needs the
   stylesheet before it shows (on a slow 3G connection about 0.9 s later than when every page
   carried its own copy); every page after that is lighter, because the stylesheet is already there.
 - The fonts the first screen needs are requested at once, and the first paragraph is visible from
@@ -173,12 +181,14 @@ each, the median went from 79 to 85 on Notre méthode and from 71 to 72 on the h
 ## Search engines
 - Each page has its own title and description (see the table above). It names its own address
   (canonical) and the address of the same page in the other language (hreflang; French is the default).
-- `site/sitemap.xml` lists the thirty pages, each with its other-language address and the date it last
-  changed (the build keeps the old date for a page that has not changed).
+- `site/sitemap.xml` lists the thirty pages and the date each last changed (the build keeps the old date
+  for a page that has not changed). The other-language address is in each page (hreflang), which search
+  engines read as well as a sitemap, so the sitemap does not repeat it.
 - Structured data (schema.org JSON-LD): on the home page, the business (name, phone, email,
   N'Djamena) and the site; on the other pages, the page and its breadcrumb (Home > page, or Home >
   Services > the service); on the services page, the six services with their pages, each provided by
-  SahelTech in Chad; on each service's page, that service. The about page is marked as an about page,
+  SahelTech in Chad; on each service's page, that service and its description (a page's own
+  description is in its description tag, so the data does not repeat it). The about page is marked as an about page,
   the services and divisions pages as collections, the contact page as a contact page.
 - Link previews (Open Graph and X cards): title, description and picture on every page.
 - One main title (h1) per page; the cards and steps under it are h2.

@@ -216,6 +216,34 @@ main > .section:first-child { padding-top: clamp(128px, 12vw, 184px); }
 .explore__list svg { flex: none; width: clamp(28px, 3.4vw, 52px); height: clamp(28px, 3.4vw, 52px); fill: none; stroke: currentColor; stroke-width: 1.2; transition: transform .5s var(--ease); }
 .explore__list a:hover { color: var(--accent-2); padding-inline-start: 20px; }
 .explore__list a:hover svg { transform: translateX(8px); }
+/* The company in brief (home page): a row per subject, its name and a link to its page on one side, the summary
+   on the other (one column on tablets and phones) */
+.brief { padding-top: clamp(64px, 8vw, 128px); }
+.brief__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 24px clamp(32px, 5vw, 96px); padding: clamp(44px, 5.5vw, 88px) 0; border-top: 1px solid var(--line); }
+.brief__row:last-child { padding-bottom: 0; }
+.brief__side { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.brief__side .eyebrow { margin: 0; }
+.brief__more { display: inline-flex; align-items: center; gap: 10px; color: var(--accent); font-weight: 500; }
+.brief__more svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform .5s var(--ease); }
+.brief__more:hover svg { transform: translateX(4px); }
+.h2.brief__title { font-size: clamp(36px, 4.4vw, 72px); margin-bottom: clamp(28px, 3.4vw, 52px); }
+.brief__lead { font-family: var(--serif); font-size: clamp(26px, 2.5vw, 40px); line-height: 1.12; letter-spacing: -.01em; margin: 0; }
+.brief .statement__grid { margin-top: clamp(32px, 4vw, 56px); }
+.brief__duo { display: grid; grid-template-columns: 1fr 1fr; gap: 28px clamp(24px, 4vw, 64px); margin-top: clamp(32px, 4vw, 56px); }
+.brief__duo p { margin: 0; font-size: 17px; color: var(--ink-2); max-width: 46ch; }
+.brief__values { margin-top: clamp(28px, 3vw, 44px); }
+.brief__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(20px, 3vw, 48px); }
+.brief__card { position: relative; padding: 22px 0 30px; border-top: 1px solid var(--line); }
+.brief__top { display: flex; gap: 14px; margin: 0; color: var(--ink-3); }
+.brief__top span:first-child { color: var(--accent); }
+.brief__card h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.1vw, 34px); line-height: 1.04; margin: 14px 0 10px; transition: color .3s; }
+.brief__card h3 em { color: var(--accent-2); }
+.brief__card h3 a::after { content: ""; position: absolute; inset: 0; }   /* the whole card opens its page */
+.brief__card:hover h3 { color: var(--accent-2); }
+.brief__card > p:last-child { margin: 0; color: var(--ink-2); font-size: 15px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }   /* as on the services page: the rest is on its page */
+.brief .step h3 { font-size: clamp(26px, 2.4vw, 38px); margin-top: 28px; }
+.brief__dl { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 20px clamp(28px, 4vw, 64px); margin: 0 0 clamp(32px, 4vw, 48px); }
+.brief__dl dd { margin: 0; font-size: 19px; }
 
 /* Pages other than home and contact: a big link to the next page, above the footer */
 .next { border-top: 1px solid var(--line); }
@@ -300,7 +328,7 @@ a.scard__tag:hover { color: var(--ink); }
 .step { position: relative; padding: 32px 0 0; border-top: 1px solid var(--line); }
 .step__line { position: absolute; top: -1px; left: 0; height: 1px; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 .step__n { color: var(--accent-2); }
-.step h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 3.4vw, 52px); margin: 40px 0 12px; line-height: 1; }
+.step h2, .step h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 3.4vw, 52px); margin: 40px 0 12px; line-height: 1; }
 .step p { color: var(--ink-2); margin: 0; max-width: 34ch; }
 
 /* Mission */
@@ -372,8 +400,8 @@ a.scard__tag:hover { color: var(--ink); }
 .anim .rv-step { opacity: 1; transform: none; }
 .anim .rv-step .step__line { transition: transform 1.2s cubic-bezier(.7, 0, .2, 1) var(--d, 0s); }
 .anim .rv-step.in .step__line { transform: scaleX(1); }
-.anim .rv-step .step__n, .anim .rv-step h2, .anim .rv-step p { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease) calc(var(--d, 0s) + .6s), transform .9s var(--ease) calc(var(--d, 0s) + .6s); }
-.anim .rv-step.in .step__n, .anim .rv-step.in h2, .anim .rv-step.in p { opacity: 1; transform: none; }
+.anim .rv-step .step__n, .anim .rv-step h2, .anim .rv-step h3, .anim .rv-step p { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease) calc(var(--d, 0s) + .6s), transform .9s var(--ease) calc(var(--d, 0s) + .6s); }
+.anim .rv-step.in .step__n, .anim .rv-step.in h2, .anim .rv-step.in h3, .anim .rv-step.in p { opacity: 1; transform: none; }
 
 /* Phone action bar */
 .actionbar { display: none; }
@@ -403,6 +431,11 @@ a.scard__tag:hover { color: var(--ink); }
   .menu__inner { grid-template-columns: 1fr; }
   .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dgrid { grid-template-columns: 1fr; }
+  .brief__row { grid-template-columns: 1fr; gap: 28px; }
+  .brief__side { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+  .brief__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brief__grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .brief__dl { grid-template-columns: repeat(2, auto); }
   .service__media { aspect-ratio: 4 / 3; max-height: none; }
   .footer__grid { grid-template-columns: 1fr 1fr; }
 }
@@ -455,7 +488,14 @@ a.scard__tag:hover { color: var(--ink); }
   .service .h2, .division .h2 { font-size: clamp(38px, 11vw, 54px); }
   .service__lead, .division__lead { font-size: 16px; }
   .service__text .btn, .division__text .btn { width: 100%; justify-content: center; }
-  .step h2 { margin-top: 20px; }
+  .step h2, .step h3 { margin-top: 20px; }
+  .h2.brief__title { font-size: clamp(34px, 10vw, 46px); }
+  .brief__lead { font-size: clamp(24px, 6.6vw, 30px); }
+  .brief__grid, .brief__grid--3, .brief__duo, .brief__dl { grid-template-columns: 1fr; }
+  .brief__card { padding: 18px 0 22px; }
+  .brief__duo p { font-size: 16px; }
+  .brief__dl dd { font-size: 18px; }
+  .brief .btn { width: 100%; justify-content: center; }
   .contact__dl dd { font-size: 18px; }
   .field input, .field textarea, .field label { font-size: 17px; }
   .form__foot .btn { width: 100%; justify-content: center; }
@@ -507,12 +547,12 @@ a.scard__tag:hover { color: var(--ink); }
 :root[lang="ar"] { --sans: "Jakarta", "Readex", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; --mono: var(--sans); }
 :root[lang="ar"] body { font-size: 16px; line-height: 1.8; font-weight: 350; }
 :root[lang="ar"] .mono { font-size: 13px; letter-spacing: 0; }
-:root[lang="ar"] .h2, :root[lang="ar"] .hero__title, :root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text, :root[lang="ar"] .scard__name, :root[lang="ar"] .menu__link, :root[lang="ar"] .marquee__track, :root[lang="ar"] .dcard h2, :root[lang="ar"] .step h2 { letter-spacing: 0; }
+:root[lang="ar"] .h2, :root[lang="ar"] .hero__title, :root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text, :root[lang="ar"] .scard__name, :root[lang="ar"] .menu__link, :root[lang="ar"] .marquee__track, :root[lang="ar"] .dcard h2, :root[lang="ar"] .step h2, :root[lang="ar"] .step h3, :root[lang="ar"] .brief__lead, :root[lang="ar"] .brief__card h3 { letter-spacing: 0; }
 :root[lang="ar"] .hero__title { line-height: 1.1; }
 :root[lang="ar"] .h2 { line-height: 1.15; }
 :root[lang="ar"] .line { padding-bottom: .28em; margin-bottom: -.14em; }   /* Arabic title letters reach lower (the tail of a final م) */
-:root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text { line-height: 1.5; }
-:root[lang="ar"] .scard__name, :root[lang="ar"] .step h2, :root[lang="ar"] .marquee__track { line-height: 1.25; }
+:root[lang="ar"] .statement__text, :root[lang="ar"] .mission__text, :root[lang="ar"] .brief__lead { line-height: 1.5; }
+:root[lang="ar"] .scard__name, :root[lang="ar"] .step h2, :root[lang="ar"] .step h3, :root[lang="ar"] .brief__card h3, :root[lang="ar"] .marquee__track { line-height: 1.25; }
 :root[lang="ar"] .dcard h2 { line-height: 1.1; }
 :root[lang="ar"] .dcard p, :root[lang="ar"] .dcard ul, :root[lang="ar"] .division__list { line-height: 1.6; }
 :root[lang="ar"] .menu__link { line-height: 1.2; }
@@ -528,6 +568,8 @@ a.scard__tag:hover { color: var(--ink); }
 [dir="rtl"] .explore__list svg, [dir="rtl"] .next__link svg { transform: scaleX(-1); }
 [dir="rtl"] .explore__list a:hover svg { transform: scaleX(-1) translateX(8px); }
 [dir="rtl"] .next__link:hover svg { transform: scaleX(-1) translateX(10px); }
+[dir="rtl"] .brief__more svg { transform: scaleX(-1); }
+[dir="rtl"] .brief__more:hover svg { transform: scaleX(-1) translateX(4px); }
 [dir="rtl"] .menu__bg { clip-path: circle(0% at 80px 46px); }
 [dir="rtl"] .menu.is-open .menu__bg { clip-path: circle(150% at 80px 46px); }
 [dir="rtl"] .menu__link:hover { padding-left: 0; padding-right: 20px; }

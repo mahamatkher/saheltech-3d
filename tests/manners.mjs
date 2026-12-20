@@ -156,7 +156,7 @@ if (part(5, `JavaScript switched off: everything still readable, on the ${SLUGS.
     const page = await ctx.newPage();
     const hidden = [];
     // phones show a card's number and name only (the rest is on its page), and the Menu button instead of the navbar
-    const sel = ['.hero__title, .hero__lead, .statement__text, .fact, .h2, .crumbs, .explore__list a, .scard__name, .dcard h2, .subnav a, .service__lead, .division__lead, .division__list li, .service__text .chips li, .step h2, .step p, .mission__text, .contact__dl, .form .field, .topics label, .next__link, .footer__grid',
+    const sel = ['.hero__title, .hero__lead, .statement__text, .fact, .h2, .crumbs, .explore__list a, .scard__name, .dcard h2, .subnav a, .service__lead, .division__lead, .division__list li, .service__text .chips li, .step h2, .step h3, .step p, .mission__text, .contact__dl, .brief__more, .brief__lead, .brief__duo p, .brief__values li, .brief__card h3, .brief__card p, .brief__dl, .form .field, .topics label, .next__link, .footer__grid',
       w > 743 ? '.nav__link' : '', w > 680 ? '.scard__text, .dcard p, .dcard li' : ''].filter(Boolean).join(', ');
     for (const slug of SLUGS) {
       // (the title block's opening fade takes 1.35 s, also without JavaScript)

@@ -63,7 +63,7 @@ async function run(name, viewport, mobile = false) {
     await page.screenshot({ path: `shots/${name}-home-2-hold.png` });
     await page.mouse.up();
   }
-  for (const [k, sel] of Object.entries({ explore: '.explore' })) {
+  for (const [k, sel] of Object.entries({ brief: '.brief', services: '.brief__row:nth-child(2)', contact: '.brief__row:last-child' })) {
     const y = await page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top + window.scrollY, sel);
     await page.evaluate((yy) => window.scrollTo(0, yy), y + H * 0.15);
     await page.waitForTimeout(1600);

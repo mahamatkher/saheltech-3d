@@ -153,7 +153,7 @@ if (!reduce && 'IntersectionObserver' in window) {
   const groups = [
     ['.section .h2 .line > span', 0.1, 'rv-line'],
     ['.statement__grid .fact', 0.08],
-    ['.sgrid .scard, .dgrid .dcard', 0.06],
+    ['.sgrid .scard, .dgrid .dcard, .brief__card', 0.06],
     ['.section-head__note', 0],
     ['.section .eyebrow', 0],
     ['.step', 0.15, 'rv-step'],
@@ -170,7 +170,7 @@ if (!reduce && 'IntersectionObserver' in window) {
     const byParent = new Map();
     $$(sel).forEach((el) => {
       if (el.closest('.intro')) return;   // the title at the top of a page plays the opening animation instead (style.css)
-      const key = el.closest('.h2, .statement__grid, .sgrid, .dgrid, .steps') || el;
+      const key = el.closest('.h2, .statement__grid, .sgrid, .dgrid, .brief__grid, .steps') || el;
       const i = byParent.get(key) || 0; byParent.set(key, i + 1);
       el.classList.add('rv'); if (extra) el.classList.add(extra);
       el.style.setProperty('--d', `${i * stagger}s`);
