@@ -2,7 +2,7 @@
 // Written by build.mjs. Keeps the files a visitor has downloaded, so the next visit loads from
 // the phone and the site still opens offline. Pages come from the network first, so changes
 // show at once; the saved page is used when the network is down or very slow.
-const CACHE = 'saheltech-002449d3';
+const CACHE = 'saheltech-e58e4aea';
 const SLOW_MS = 4000;
 const inScope = (u) => typeof u === 'string' && u.startsWith(self.registration.scope);
 self.addEventListener('install', () => self.skipWaiting());
