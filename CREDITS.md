@@ -18,8 +18,15 @@ compressing the photos does not change who owns them.
 | `site/assets/img/svc-cctv-*.webp` | Pexels: https://www.pexels.com/photo/37591149/ | Pexels License |
 | `site/assets/img/svc-payments-*.webp` | Pexels: https://www.pexels.com/photo/5332468/ | Pexels License |
 | `site/assets/img/svc-travel-*.webp` | Pexels: https://www.pexels.com/photo/37751474/ | Pexels License |
+| `site/assets/img/home-about-600.webp` | StockSnap: https://stocksnap.io/photo/team-meeting-2R1OMUFVO5 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `site/assets/img/home-mission-600.webp` | StockSnap: https://stocksnap.io/photo/work-business-J5LXKNDREC | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `site/assets/img/home-vision-600.webp` | StockSnap: https://stocksnap.io/photo/tree-nature-KCD42VQU63 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `site/assets/img/home-contact-600.webp` | StockSnap: https://stocksnap.io/photo/browsing-smartphone-DWWVTA8R8H | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `site/assets/img/step-early-600.webp` | StockSnap: https://stocksnap.io/photo/working-together-DKO3B7QNG7 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `site/assets/img/step-parts-600.webp` | StockSnap: https://stocksnap.io/photo/design-wireframe-20VFXOOUWG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `site/assets/img/step-phone-600.webp` | StockSnap: https://stocksnap.io/photo/technology-gadgets-53ZHDXTL23 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
-Neither license requires a credit on the website. See each license for its limits; for
+None of these licenses requires a credit on the website. See each license for its limits; for
 example, the photos may not be resold as they are.
 
 ## Fonts

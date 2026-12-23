@@ -8,7 +8,9 @@ const out = process.argv[3] || 'shots/pages';   // screenshots (not kept in git)
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 let bad = 0;
-for (const lang of ['', 'ar/']) for (const slug of SLUGS) for (const [w, h, mobile] of [[1440, 900, false], [390, 844, true]]) {
+// optional third argument, fr or ar: only that language (the two halves can run at the same time)
+const only = process.argv[4];
+for (const lang of only ? [only === 'ar' ? 'ar/' : ''] : ['', 'ar/']) for (const slug of SLUGS) for (const [w, h, mobile] of [[1440, 900, false], [390, 844, true]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1, locale: lang ? 'ar' : 'fr-FR' });
   await ctx.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sample || ''}`)); });
   const page = await ctx.newPage();

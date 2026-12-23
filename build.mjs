@@ -21,7 +21,7 @@
 //   framing, frame-ancestors / X-Frame-Options, has no <meta> form).
 // - Light and fast, the whole site under 1 MB: scripts and the stylesheet are compressed with esbuild; the
 //   stylesheet and the social icons are one shared file each (downloaded once, not copied into every page);
-//   their addresses carry a content hash, so browsers pick up changes; each photo is one WebP of 720 px;
+//   their addresses carry a content hash, so browsers pick up changes; each photo is one WebP of 600 px;
 //   pages lose their comments and indentation; each page preloads its main fonts; sw.js keeps a visitor's
 //   downloaded files for fast repeat visits and offline use.
 // - The home page's dunes are a still drawing (site/assets/img/dunes-*.svg), written here from src/dunes.mjs:
@@ -206,13 +206,13 @@ function cardsOf(file, cls) {
     return { get, data };
   });
 }
-// a photo: one WebP, 720 px wide (site/assets/img/<name>-720.webp). WebP shows in every browser of recent years
-// (AVIF does not: older iPhones, UC Browser), and one copy per photo keeps the whole site under 1 MB. 720 px
+// a photo: one WebP, 600 px wide (site/assets/img/<name>-600.webp). WebP shows in every browser of recent years
+// (AVIF does not: older iPhones, UC Browser), and one copy per photo keeps the whole site under 1 MB. 600 px
 // is what most screens picked from the old sizes (phones, laptops). Decorative, so no alt text
-function picture(name, w, h) {
-  const file = `assets/img/${name}-720.webp`;
+function picture(name, w, h, cls = '') {
+  const file = `assets/img/${name}-600.webp`;
   if (!existsSync(`site/${file}`)) throw new Error(`build: photo missing: site/${file}`);
-  return `<picture><img src="${file}" width="${w}" height="${h}" alt="" decoding="async"></picture>`;
+  return `<picture${cls && ` class="${cls}"`}><img src="${file}" width="${w}" height="${h}" alt=""${cls && ' loading="lazy"'} decoding="async"></picture>`;
 }
 const SERVICES = cardsOf('services', 'scard').map(({ get, data }) => ({
   slug: get(/<h2 class="scard__name"><a href="\/([^"]+)">/, 'link in its name'),
@@ -245,10 +245,10 @@ const subPage = (parent, card, body) => {
 };
 const PAGES = MAIN.flatMap((p) => [p, ...(
   p.sub === 'services' ? SERVICES.map((s) => subPage(p, s, fill('service', {
-    ...s, photo: picture(s.photo, 720, 900),
+    ...s, photo: picture(s.photo, 600, 750),
   })))
   : p.sub === 'divisions' ? DIVISIONS.map((d) => subPage(p, d, fill('division', {
-    ...d, photo: picture(d.photo, 720, 480),
+    ...d, photo: picture(d.photo, 600, 400),
     services: SERVICES.filter((s) => s.division === d.slug)
       .map((s) => `<li><a href="/${s.slug}"><span class="mono">${s.num}</span><span class="explore__name">${s.name}</span>${ARROW}</a></li>`).join(''),
   })))
@@ -268,6 +268,12 @@ const take = (file, re, what) => {
   if (!found.length) throw new Error(`build: src/components/${file}.html: no ${what} found for the home page's summary`);
   return found;
 };
+// each text of the summary has its photo, downloaded only when the visitor gets near it, and shows its first lines
+// (data-more: main.js adds a "Read more" button that opens the rest in place)
+const homePhoto = (name) => picture(name, 600, 400, 'brief__photo');
+const cardPhoto = (x, h) => picture(x.photo, 600, h, `brief__photo p-${x.photo}`);
+const STEP_PHOTOS = ['step-early', 'step-parts', 'step-phone'];   // in the order of the steps in approach.html
+for (const name of ['about', 'mission', 'vision', 'contact']) LISTS[`brief-photo-${name}`] = homePhoto(`home-${name}`);
 const [mission, vision] = take('mission', /<p class="mission__text[^"]*">([\s\S]*?)<\/p>/, 'mission and vision');
 const values = take('about', /<div class="marquee__track">([\s\S]*?)<\/div>/, 'values')[0];
 Object.assign(LISTS, {
@@ -277,9 +283,12 @@ Object.assign(LISTS, {
   // the values slide by twice in a row on the about page; each once here
   'brief-values': [...new Set([...values.matchAll(/<span>(?:<em>)?([^<]+?)(?:<\/em>)?<\/span>/g)].map((m) => m[1]))].map((x) => `<li>${x}</li>`).join(''),
   // h2 on the method page, h3 here (under the row's heading)
-  'brief-steps': take('approach', /(<li class="step">[\s\S]*?<\/li>)/, 'steps').map((x) => x.replace(/<(\/?)h2>/g, '<$1h3>')).join(''),
-  'brief-services': SERVICES.map((x) => `<li class="brief__card"><p class="brief__top mono"><span>${x.num}</span><span>${x.tag}</span></p><h3><a href="/${x.slug}">${x.name}</a></h3><p>${x.text}</p></li>`).join(''),
-  'brief-divisions': DIVISIONS.map((x) => `<li class="brief__card"><p class="brief__top mono"><span>${x.idx}</span></p><h3><a href="/${x.slug}">${x.name}</a></h3><p>${x.text}</p></li>`).join(''),
+  'brief-steps': take('approach', /(<li class="step">[\s\S]*?<\/li>)/, 'steps').map((x, i) => {
+    if (!STEP_PHOTOS[i]) throw new Error(`build: STEP_PHOTOS has no photo for step ${i + 1}`);
+    return x.replace('<h2>', () => `${homePhoto(STEP_PHOTOS[i])}<h2>`).replace('<p>', '<p data-more>').replace(/<(\/?)h2>/g, '<$1h3>');
+  }).join(''),
+  'brief-services': SERVICES.map((x) => `<li class="brief__card">${cardPhoto(x, 750)}<p class="brief__top mono"><span>${x.num}</span><span>${x.tag}</span></p><h3><a href="/${x.slug}">${x.name}</a></h3><p data-more>${x.text}</p></li>`).join(''),
+  'brief-divisions': DIVISIONS.map((x) => `<li class="brief__card">${cardPhoto(x, 400)}<p class="brief__top mono"><span>${x.idx}</span></p><h3><a href="/${x.slug}">${x.name}</a></h3><p data-more>${x.text}</p></li>`).join(''),
 });
 for (const file of ['services', 'divisions', 'approach', 'contact']) LISTS[`brief-title-${file}`] = take(file, /<h1 class="h2[^"]*">([\s\S]*?)<\/h1>/, 'title')[0];
 if (!LISTS['brief-values'] || !vision) throw new Error('build: the home page\'s summary found no values, or no vision');
@@ -573,7 +582,7 @@ for (const lang of LANGS) {
     // page that has the form; "soon" is for the build's social icons)
     const hasForm = html.includes('id="contact-form"');
     const strings = JSON.stringify(Object.fromEntries(Object.entries({ ...d.js, langName: L.name })
-      .filter(([k]) => k !== 'soon' && (hasForm || !FORM_STRINGS.includes(k))))).replace(/</g, '\\u003c');
+      .filter(([k]) => k !== 'soon' && (hasForm || !FORM_STRINGS.includes(k)) && (html.includes(' data-more') || !['more', 'less'].includes(k))))).replace(/</g, '\\u003c');
     html = html.replace(/<link rel="stylesheet" href="assets\/css\/style\.css[^"]*">/, () => `<link rel="stylesheet" href="assets/css/style.css?v=${cssV}">`)
       .replace(/<script type="module" src="assets\/js\/main\.js[^"]*"><\/script>/,
         () => `<script type="application/json" id="i18n">${strings}</script>\n  <script type="module" src="assets/js/main.js?v=${v}"></script>`);

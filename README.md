@@ -60,7 +60,8 @@ The pages are put together from `src/components/`, one small HTML file per part,
 - `header.html`, `footer.html`: the header with its navbar and menu, and the footer (with the "Next" link)
 - `hero.html`, `brief.html`: the home page. `brief.html` holds only the layout of the summary: the
   build fills it with the text of the other parts (about, mission, the cards, the method, the page
-  titles), so it always says the same as the pages; `about.html`, `mission.html`: the about page
+  titles), so it always says the same as the pages. Texts marked `data-more` show their first lines, with
+  a "Read more" button (`main.js`) that opens the rest in place; `about.html`, `mission.html`: the about page
 - `services.html`, `divisions.html`: the services and divisions pages. Their cards are also where
   each service and division is written: its name, text, what it includes, its address (the card's
   link), its photo (`data-photo`) and, for a service, its division (`data-division`)
@@ -116,8 +117,8 @@ go nowhere. WhatsApp is already a link.
 - Messages sent through the form say which language the visitor used, so you can reply in it.
 
 ## Speed and best practices
-- The whole site stays under 1 MB: every page, photo, font and file in `site/` came to 971 KB on
-  2026-12-20, with the home page's summary of the company (2.9 MB before the site was slimmed on
+- The whole site stays under 1 MB: every page, photo, font and file in `site/` came to 969 KB on
+  2026-12-23, with a photo for each text of the home page (2.9 MB before the site was slimmed on
   2026-12-19), and `node build.mjs` prints the total and warns above 1 MB. For that, the stylesheet
   and the footer's social icons are one shared file each (`assets/css/style.css`,
   `assets/img/social.svg`) instead of a copy inside every page, each photo is one file, the form's
@@ -133,8 +134,8 @@ go nowhere. WhatsApp is already a link.
   downloaded). Until 2026-12-19 the dunes were live WebGL (`src/js/scene.js`, in git history), which
   kept the processor and graphics chip working for as long as the page was open.
 - Scroll effects measure sizes only when the browser reports them (no forced layouts).
-- Photos: one on each service and division page, one WebP each, 720 px wide (what most phones and
-  laptops picked from the earlier sizes). WebP shows in every browser of recent years; AVIF does not
+- Photos: one on each service and division page and one for each text of the home page, one WebP each,
+  600 px wide (720 px until 2026-12-23). The home page's load only when the visitor gets near them. WebP shows in every browser of recent years; AVIF does not
   on older iPhones or in UC Browser. Until 2026-12-19 each photo came as AVIF and WebP in two or three
   sizes (in git history).
 - The Latin fonts are cut down to the letters the pages use (commands in CREDITS.md); the build

@@ -166,6 +166,8 @@
   "js": {
     "menu": "Menu",
     "close": "Fermer",
+    "more": "Lire la suite",
+    "less": "Réduire",
     "soon": "(bientôt)",
     "errName": "Indiquez votre nom.",
     "errEmail": "Indiquez une adresse e-mail valide.",

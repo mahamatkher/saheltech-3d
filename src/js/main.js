@@ -125,6 +125,36 @@ if (fine && !reduce) {
   });
 }
 
+// ---------- Read more ----------
+// Texts marked data-more show their first lines (style.css). Each gets a button that opens the rest in place, and
+// closes it again; a text that fits as it is gets none (checked again when its size changes). Without JavaScript
+// the whole text shows.
+const moreTexts = $$('[data-more]').map((text) => {
+  const btn = document.createElement('button');
+  const title = $('h2, h3', text.closest('.brief__card, .step, .brief__duo > div, .brief__row'));
+  const name = title.textContent.replace('✦', '').trim();
+  const set = (open) => {
+    text.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? T.less : T.more;
+    btn.setAttribute('aria-label', `${btn.textContent}: ${name}`);   // says which text, for screen readers
+  };
+  btn.type = 'button'; btn.className = 'more';
+  set(false);
+  btn.addEventListener('click', () => set(!text.classList.contains('is-open')));
+  text.after(btn);
+  return { text, btn };
+});
+if (moreTexts.length && window.ResizeObserver) {
+  const fit = () => {
+    const cut = moreTexts.map(({ text }) => text.classList.contains('is-open') || text.scrollHeight > text.clientHeight + 6);
+    moreTexts.forEach(({ btn }, i) => { btn.hidden = !cut[i]; });
+  };
+  const sizes = new ResizeObserver(fit);
+  moreTexts.forEach(({ text }) => sizes.observe(text));
+  if (document.fonts) document.fonts.ready.then(fit);   // the fonts change where lines break
+}
+
 // ---------- Endless animations rest off screen ----------
 // The sliding words (marquee) and the scroll hint move all the time; off screen they pause, so the
 // browser does no work for them there.
