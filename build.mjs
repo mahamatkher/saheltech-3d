@@ -209,6 +209,14 @@ function cardsOf(file, cls) {
 // a photo: one WebP, 600 px wide (site/assets/img/<name>-600.webp). WebP shows in every browser of recent years
 // (AVIF does not: older iPhones, UC Browser), and one copy per photo keeps the whole site under 1 MB. 600 px
 // is what most screens picked from the old sizes (phones, laptops). Decorative, so no alt text
+// In the components, <!--photo:name--> puts a photo next to a text (loaded when the visitor gets near it;
+// <!--photo:name!--> at once, for the top of a page). Texts marked data-more show their first lines, and
+// main.js adds a "Read more" button that opens the rest in place
+const CROPPED = ['svc-cctv', 'svc-payments', 'svc-travel'];   // style.css picks the part of these to show
+const photo = (name, now) => {
+  const html = picture(name, 600, name.startsWith('svc-') ? 750 : 400, CROPPED.includes(name) ? `photo p-${name}` : 'photo');
+  return now ? html.replace(' loading="lazy"', '') : html;
+};
 function picture(name, w, h, cls = '') {
   const file = `assets/img/${name}-600.webp`;
   if (!existsSync(`site/${file}`)) throw new Error(`build: photo missing: site/${file}`);
@@ -219,7 +227,7 @@ const SERVICES = cardsOf('services', 'scard').map(({ get, data }) => ({
   name: get(/<h2 class="scard__name"><a [^>]*>([\s\S]*?)<\/a><\/h2>/, 'name'),
   num: get(/<span class="scard__num">([^<]+)<\/span>/, 'number'),
   tag: get(/<span class="scard__tag">([^<]+)<\/span>/, 'division name'),
-  text: get(/<p class="scard__text">([\s\S]*?)<\/p>/, 'text'),
+  text: get(/<p class="scard__text" data-more>([\s\S]*?)<\/p>/, 'text'),
   chips: get(/<ul class="chips mono">([\s\S]*?)<\/ul>/, 'details'),
   photo: data('data-photo'), division: data('data-division'),
 }));
@@ -227,7 +235,7 @@ const DIVISIONS = cardsOf('divisions', 'dcard').map(({ get, data }) => ({
   slug: get(/<h2><a href="\/([^"]+)">/, 'link in its name'),
   name: get(/<h2><a [^>]*>([\s\S]*?)<\/a><\/h2>/, 'name'),
   idx: get(/<span class="mono dcard__idx">([^<]+)<\/span>/, 'number'),
-  text: get(/<p>([\s\S]*?)<\/p>/, 'text'),
+  text: get(/<p data-more>([\s\S]*?)<\/p>/, 'text'),
   list: get(/<ul class="mono">([\s\S]*?)<\/ul>/, 'list'),
   photo: data('data-photo'), tag: data('data-tag'),
 }));
@@ -250,7 +258,7 @@ const PAGES = MAIN.flatMap((p) => [p, ...(
   : p.sub === 'divisions' ? DIVISIONS.map((d) => subPage(p, d, fill('division', {
     ...d, photo: picture(d.photo, 600, 400),
     services: SERVICES.filter((s) => s.division === d.slug)
-      .map((s) => `<li><a href="/${s.slug}"><span class="mono">${s.num}</span><span class="explore__name">${s.name}</span>${ARROW}</a></li>`).join(''),
+      .map((s) => `<li><a href="/${s.slug}"><span class="mono">${s.num}</span><!--photo:${s.photo}--><span class="explore__name">${s.name}</span>${ARROW}</a></li>`).join(''),
   })))
   : [])]);
 for (const slug of Object.keys(SUB_TITLES)) if (!PAGES.some((p) => p.slug === slug)) throw new Error(`build: SUB_TITLES has a title for /${slug}, which no card links to`);
@@ -268,27 +276,18 @@ const take = (file, re, what) => {
   if (!found.length) throw new Error(`build: src/components/${file}.html: no ${what} found for the home page's summary`);
   return found;
 };
-// each text of the summary has its photo, downloaded only when the visitor gets near it, and shows its first lines
-// (data-more: main.js adds a "Read more" button that opens the rest in place)
-const homePhoto = (name) => picture(name, 600, 400, 'brief__photo');
-const cardPhoto = (x, h) => picture(x.photo, 600, h, `brief__photo p-${x.photo}`);
-const STEP_PHOTOS = ['step-early', 'step-parts', 'step-phone'];   // in the order of the steps in approach.html
-for (const name of ['about', 'mission', 'vision', 'contact']) LISTS[`brief-photo-${name}`] = homePhoto(`home-${name}`);
-const [mission, vision] = take('mission', /<p class="mission__text[^"]*">([\s\S]*?)<\/p>/, 'mission and vision');
+const [mission, vision] = take('mission', /<p class="mission__text[^>]*>([\s\S]*?)<\/p>/, 'mission and vision');
 const values = take('about', /<div class="marquee__track">([\s\S]*?)<\/div>/, 'values')[0];
 Object.assign(LISTS, {
-  'brief-statement': take('about', /<p class="statement__text[^"]*">([\s\S]*?)<\/p>/, 'text')[0],
+  'brief-statement': take('about', /<p class="statement__text[^>]*>([\s\S]*?)<\/p>/, 'text')[0],
   'brief-facts': take('about', /(<div class="fact">[\s\S]*?<\/div>)/, 'facts').join(''),
   'brief-mission': mission, 'brief-vision': vision,
   // the values slide by twice in a row on the about page; each once here
   'brief-values': [...new Set([...values.matchAll(/<span>(?:<em>)?([^<]+?)(?:<\/em>)?<\/span>/g)].map((m) => m[1]))].map((x) => `<li>${x}</li>`).join(''),
   // h2 on the method page, h3 here (under the row's heading)
-  'brief-steps': take('approach', /(<li class="step">[\s\S]*?<\/li>)/, 'steps').map((x, i) => {
-    if (!STEP_PHOTOS[i]) throw new Error(`build: STEP_PHOTOS has no photo for step ${i + 1}`);
-    return x.replace('<h2>', () => `${homePhoto(STEP_PHOTOS[i])}<h2>`).replace('<p>', '<p data-more>').replace(/<(\/?)h2>/g, '<$1h3>');
-  }).join(''),
-  'brief-services': SERVICES.map((x) => `<li class="brief__card">${cardPhoto(x, 750)}<p class="brief__top mono"><span>${x.num}</span><span>${x.tag}</span></p><h3><a href="/${x.slug}">${x.name}</a></h3><p data-more>${x.text}</p></li>`).join(''),
-  'brief-divisions': DIVISIONS.map((x) => `<li class="brief__card">${cardPhoto(x, 400)}<p class="brief__top mono"><span>${x.idx}</span></p><h3><a href="/${x.slug}">${x.name}</a></h3><p data-more>${x.text}</p></li>`).join(''),
+  'brief-steps': take('approach', /(<li class="step">[\s\S]*?<\/li>)/, 'steps').map((x) => x.replace(/<(\/?)h2>/g, '<$1h3>')).join(''),
+  'brief-services': SERVICES.map((x) => `<li class="brief__card"><!--photo:${x.photo}--><p class="brief__top mono"><span>${x.num}</span><span>${x.tag}</span></p><h3><a href="/${x.slug}">${x.name}</a></h3><p data-more>${x.text}</p></li>`).join(''),
+  'brief-divisions': DIVISIONS.map((x) => `<li class="brief__card"><!--photo:${x.photo}--><p class="brief__top mono"><span>${x.idx}</span></p><h3><a href="/${x.slug}">${x.name}</a></h3><p data-more>${x.text}</p></li>`).join(''),
 });
 for (const file of ['services', 'divisions', 'approach', 'contact']) LISTS[`brief-title-${file}`] = take(file, /<h1 class="h2[^"]*">([\s\S]*?)<\/h1>/, 'title')[0];
 if (!LISTS['brief-values'] || !vision) throw new Error('build: the home page\'s summary found no values, or no vision');
@@ -463,7 +462,7 @@ for (const lang of LANGS) {
     html = html.replace(/<!--list:([\w-]+)-->/g, (m, k) => {
       if (!LISTS[k]) throw new Error(`build: ${here || 'home'}: unknown list ${m}`);
       return LISTS[k];
-    }).replace(/\sdata-(?:photo|division|tag)="[^"]*"/g, '');
+    }).replace(/<!--photo:([\w-]+)(!?)-->/g, (m, k, now) => photo(k, now)).replace(/\sdata-(?:photo|division|tag)="[^"]*"/g, '');
     const t = translate(html, d.t, missing, usedKeys[lang.code]);
     html = t.html;
     html = swap(html, '<html lang="en">', `<html lang="${L.code}" dir="${L.dir}">`);

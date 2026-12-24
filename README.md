@@ -117,8 +117,8 @@ go nowhere. WhatsApp is already a link.
 - Messages sent through the form say which language the visitor used, so you can reply in it.
 
 ## Speed and best practices
-- The whole site stays under 1 MB: every page, photo, font and file in `site/` came to 969 KB on
-  2026-12-23, with a photo for each text of the home page (2.9 MB before the site was slimmed on
+- The whole site stays under 1 MB: every page, photo, font and file in `site/` came to 975 KB on
+  2026-12-23, with a photo for each text (2.9 MB before the site was slimmed on
   2026-12-19), and `node build.mjs` prints the total and warns above 1 MB. For that, the stylesheet
   and the footer's social icons are one shared file each (`assets/css/style.css`,
   `assets/img/social.svg`) instead of a copy inside every page, each photo is one file, the form's
@@ -134,8 +134,8 @@ go nowhere. WhatsApp is already a link.
   downloaded). Until 2026-12-19 the dunes were live WebGL (`src/js/scene.js`, in git history), which
   kept the processor and graphics chip working for as long as the page was open.
 - Scroll effects measure sizes only when the browser reports them (no forced layouts).
-- Photos: one on each service and division page and one for each text of the home page, one WebP each,
-  600 px wide (720 px until 2026-12-23). The home page's load only when the visitor gets near them. WebP shows in every browser of recent years; AVIF does not
+- Photos: one on each service and division page and one for each text of the other pages, one WebP each,
+  600 px wide (720 px until 2026-12-23). Most load only when the visitor gets near them. WebP shows in every browser of recent years; AVIF does not
   on older iPhones or in UC Browser. Until 2026-12-19 each photo came as AVIF and WebP in two or three
   sizes (in git history).
 - The Latin fonts are cut down to the letters the pages use (commands in CREDITS.md); the build

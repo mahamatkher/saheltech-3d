@@ -131,7 +131,7 @@ if (fine && !reduce) {
 // the whole text shows.
 const moreTexts = $$('[data-more]').map((text) => {
   const btn = document.createElement('button');
-  const title = $('h2, h3', text.closest('.brief__card, .step, .brief__duo > div, .brief__row'));
+  const title = $('h1, h2, h3', text.closest('.brief__card, .scard, .dcard, .step, .brief__duo > div, .mission__grid > div, .brief__row, .section'));
   const name = title.textContent.replace('✦', '').trim();
   const set = (open) => {
     text.classList.toggle('is-open', open);
@@ -141,8 +141,9 @@ const moreTexts = $$('[data-more]').map((text) => {
   };
   btn.type = 'button'; btn.className = 'more';
   set(false);
-  btn.addEventListener('click', () => set(!text.classList.contains('is-open')));
+  btn.addEventListener('click', () => { set(!text.classList.contains('is-open')); requestTick(); });   // requestTick: the words that brighten on scroll
   text.after(btn);
+  text.classList.add('has-more');
   return { text, btn };
 });
 if (moreTexts.length && window.ResizeObserver) {
